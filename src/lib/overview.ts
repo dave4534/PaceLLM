@@ -104,30 +104,36 @@ export const allowanceUsd = [...personSummaries.values()]
   .filter(p => p.status !== 'Deactivated')
   .reduce((s, p) => s + (p.effective_limit_usd ?? 0), 0);
 
-// The month so far plus a dashed forecast to the month's end, at the last seven days' pace.
-export const DAYS = DAYS_IN_MONTH;
-export const paceUsd = pace;
-export const forecastSeries = (() => {
-  const last = daily[daily.length - 1];
-  const rows: {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number}[] = daily.map(d => ({
-    day: d.day,
-    label: d.label,
-    cumulative: d.cumulative,
-    daily: d.daily,
-  }));
-  // The forecast starts where the actuals end, so the two lines join.
-  rows[rows.length - 1].forecastCumulative = last.cumulative;
-  rows[rows.length - 1].forecastDaily = last.daily;
-  for (let day = last.day + 1; day <= DAYS_IN_MONTH; day++) {
-    rows.push({
-      day,
-      label: `Nov ${day}`,
-      forecastCumulative: Math.round(last.cumulative + pace * (day - last.day)),
-      forecastDaily: Math.round(pace),
-    });
+// November so far, then a dashed forecast for December (Dave, 2026-11-30): today is Nov 30, the day before
+// every budget resets, so the useful question is how December will go. The forecast repeats a normal
+// November week (weekdays and weekends apart), from before Thanksgiving week's dip. Cumulative starts again
+// at $0 on Dec 1, because budgets are monthly.
+// x is a running day number: Nov 1 = 1, Nov 30 = 30, Dec 1 = 31, Dec 31 = 61.
+export const DAYS = 61;
+export const NOW_DAY = 30;
+export const DEC_1 = 31;
+const novStart = new Date(Date.UTC(2026, 10, 1));
+const weekdayOf = (x: number) => new Date(novStart.getTime() + (x - 1) * 864e5).getUTCDay();
+const isWeekend = (x: number) => weekdayOf(x) === 0 || weekdayOf(x) === 6;
+export const dayLabel = (x: number) => (x <= 30 ? `Nov ${x}` : `Dec ${x - 30}`);
+const normal = daily.filter(d => d.day < 23);
+const avg = (rows: typeof daily) => rows.reduce((t, d) => t + d.daily, 0) / Math.max(rows.length, 1);
+export const weekdayPaceUsd = Math.round(avg(normal.filter(d => !isWeekend(d.day))));
+export const weekendPaceUsd = Math.round(avg(normal.filter(d => isWeekend(d.day))));
+export const paceUsd = weekdayPaceUsd;
+type SeriesRow = {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number};
+export const forecastSeries: SeriesRow[] = (() => {
+  const rows: SeriesRow[] = daily.map(d => ({day: d.day, label: d.label, cumulative: d.cumulative, daily: d.daily}));
+  // Nov 30 is today: no complete data yet, so it has no point. December starts from $0.
+  let total = 0;
+  for (let x = DEC_1; x <= DAYS; x++) {
+    const usdToday = isWeekend(x) ? weekendPaceUsd : weekdayPaceUsd;
+    total += usdToday;
+    rows.push({day: x, label: dayLabel(x), forecastCumulative: Math.round(total), forecastDaily: usdToday});
   }
   return rows;
 })();
+export const decemberForecastUsd = forecastSeries[forecastSeries.length - 1].forecastCumulative ?? 0;
 
 // Each group or org budget against its limit. Per-user budgets compare everyone's consumption with everyone's allowance.
 export type BudgetBar = {id: string; name: string; consumedUsd: number; limitUsd: number; percent: number; unusedUsd: number; overUsd: number; status: BudgetRow['status']; budget: BudgetRow};

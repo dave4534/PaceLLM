@@ -1,0 +1,76 @@
+'use client';
+
+// The one avatar for everything in a row: a person, a group, the whole org, an agent or a model.
+// Every avatar in the product comes from here, so size and shape change in one place.
+// People get a photo. Everything else gets a light circle (tone 90) with a slightly darker ring
+// (tone 80) and a regular-weight Phosphor glyph inside (tone 30), all from the Neutral palette.
+import {Avatar} from '@astryxdesign/core/Avatar';
+import type {ComponentProps} from 'react';
+import {neutralPalettes} from '@astryxdesign/theme-neutral';
+import {glyphs} from './avatar-glyphs';
+
+export type AvatarSize = NonNullable<ComponentProps<typeof Avatar>['size']>;
+// One size for every list row in the product. Change it here and every row follows.
+export const ROW_AVATAR: AvatarSize = 32;
+
+const hues = ['red', 'orange', 'yellow', 'green', 'teal', 'cyan', 'blue', 'purple', 'pink'] as const;
+const PHOTOS = 50;
+
+function hash(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+export type EntityKind = 'person' | 'group' | 'org' | 'agent' | 'model';
+
+// Ids say what something is: p_ a person, g_ a group, a_ an agent, k_ an API key.
+export function kindOfId(id: string): EntityKind {
+  if (id === 'g_everyone' || id === 'org') return 'org';
+  if (id.startsWith('p_')) return 'person';
+  if (id.startsWith('g_')) return 'group';
+  if (id.startsWith('a_') || id.startsWith('k_')) return 'agent';
+  return 'model';
+}
+
+const glyphOf: Record<Exclude<EntityKind, 'person'>, readonly string[]> = {
+  group: glyphs.UsersThree,
+  org: glyphs.Buildings,
+  agent: glyphs.Robot,
+  model: glyphs.Cube,
+};
+
+export function photoOf(personId: string): string {
+  const n = (hash(personId) % PHOTOS) + 1;
+  return `/avatars/avatar-${String(n).padStart(3, '0')}.jpg`;
+}
+
+// A circle with the glyph inside, drawn as an image so Astryx's Avatar crops and sizes it like a photo.
+// The glyph sits in the middle half of the circle, leaving room around it.
+function glyphImage(id: string, kind: Exclude<EntityKind, 'person'>): string {
+  const hue = hues[hash(id) % hues.length];
+  const tone = neutralPalettes[hue].light;
+  const paths = glyphOf[kind].map(d => `<path d="${d}"/>`).join('');
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">` +
+    `<circle cx="128" cy="128" r="122" fill="${tone[90]}" stroke="${tone[80]}" stroke-width="12"/>` +
+    `<g transform="translate(64 64) scale(0.5)" fill="${tone[30]}">${paths}</g>` +
+    `</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export function EntityAvatar({
+  id,
+  name,
+  size = ROW_AVATAR,
+  kind,
+}: {
+  id: string;
+  name: string;
+  size?: AvatarSize;
+  kind?: EntityKind;
+}) {
+  const k = kind ?? kindOfId(id);
+  const src = k === 'person' ? photoOf(id) : glyphImage(id, k);
+  return <Avatar src={src} name={name} size={size} shape="circle" tooltip={false} />;
+}

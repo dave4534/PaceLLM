@@ -8,9 +8,9 @@ import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
-import {daily, DAYS, forecastSeries, paceUsd, type BudgetBar} from '@/lib/overview';
+import {daily, DAYS, DEC_1, NOW_DAY, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
-import {compactUsd, usd} from '@/lib/format';
+import {compactUsd, percent, usd} from '@/lib/format';
 
 const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
@@ -39,21 +39,20 @@ function Tip({active, payload, label, unit}: {active?: boolean; payload?: {value
 // Charts get a starting size (initialDimension), so they draw on the first paint instead of waiting to be measured.
 const ticks = [1, 5, 10, 15, 20, 25, 29];
 
-// The month so far (solid, shaded) and a dashed forecast to Nov 30 at the last seven days' pace, with a "Now" marker.
+// November (solid, shaded), then December's forecast (dashed), with "Now" on Nov 30 and the Dec 1 reset marked.
+const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
 export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
   const last = daily[daily.length - 1];
   const peak = daily.reduce((a, b) => (b.daily > a.daily ? b : a));
-  const end = forecastSeries[forecastSeries.length - 1];
-  const actualKey = mode;
   const forecastKey = mode === 'cumulative' ? 'forecastCumulative' : 'forecastDaily';
-  const endValue = (mode === 'cumulative' ? end.forecastCumulative : end.forecastDaily) ?? 0;
-  const top = mode === 'cumulative' ? Math.ceil(Math.max(limitUsd, endValue) / 10000) * 10000 : ('auto' as const);
+  const top = mode === 'cumulative' ? Math.ceil(Math.max(limitUsd, decemberForecastUsd, last.cumulative) / 10000) * 10000 : ('auto' as const);
+  const share = percent(decemberForecastUsd, limitUsd);
   return (
     <VStack gap={2}>
       <VisuallyHidden as="p">
         {mode === 'cumulative'
-          ? `Line chart. Consumption grew from ${usd(daily[0].cumulative)} on Nov 1 to ${usd(last.cumulative)} on ${last.label}. At the last 7 days' pace it ends the month near ${usd(endValue)}, against a shared limit of ${usd(limitUsd)} for everyone.`
-          : `Line chart of consumption per day. The highest day was ${peak.label} at ${usd(peak.daily)}. The latest day, ${last.label}, was ${usd(last.daily)}. The forecast is ${usd(paceUsd)} a day.`}
+          ? `Line chart. November's consumption grew to ${usd(last.cumulative)} by ${last.label}. Budgets reset on Dec 1. At a normal November week's pace, December ends near ${usd(decemberForecastUsd)}, ${share}% of the ${usd(limitUsd)} shared limit for everyone.`
+          : `Line chart of consumption per day. The highest November day was ${peak.label} at ${usd(peak.daily)}. December's forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={280} initialDimension={{width: 720, height: 280}}>
         <ComposedChart data={forecastSeries} margin={{top: 24, right: 12, left: 0, bottom: 4}} accessibilityLayer={false}>
@@ -64,21 +63,22 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
             </linearGradient>
           </defs>
           <CartesianGrid horizontal vertical={false} stroke={grid} />
-          <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={ticks} tickFormatter={(v: number) => `Nov ${v}`} tick={tick} axisLine={false} tickLine={false} />
+          <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
           <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
           {mode === 'cumulative' && (
-            <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 4" label={{value: `Limit ${compactUsd(limitUsd)}`, position: 'insideTopLeft', ...labelStyle}} />
+            <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 4" label={{value: `Limit ${compactUsd(limitUsd)} a month`, position: 'insideTopLeft', ...labelStyle}} />
           )}
-          <ReferenceLine x={last.day} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
-          <Area type="linear" dataKey={actualKey} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
+          <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
+          <ReferenceLine x={DEC_1} stroke={ink} strokeOpacity={0} label={{value: 'Reset Dec 1', position: 'insideBottomLeft', ...labelStyle}} />
+          <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
           <Line type="linear" dataKey={forecastKey} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
         </ComposedChart>
       </ResponsiveContainer>
       <Text type="supporting" color="secondary">
         {mode === 'cumulative'
-          ? `Solid: consumed to ${last.label} (${usd(last.cumulative)}). Dashed: forecast to Nov ${DAYS} (about ${usd(endValue)}) at the last 7 days' pace. Dotted: Everyone · Shared limit (${usd(limitUsd)}).`
-          : `Solid: consumed per day. Dashed: forecast of ${usd(paceUsd)} a day. It falls after ${peak.label} as more people reach a Block limit.`}
+          ? `Solid: November, consumed to ${last.label} (${usd(last.cumulative)}). Dashed: December forecast, about ${usd(decemberForecastUsd)} (${share}% of the ${usd(limitUsd)} limit), at a normal November week's pace. Budgets reset Dec 1.`
+          : `Solid: consumed per day in November. Dashed: December forecast, ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day, from a normal November week.`}
       </Text>
     </VStack>
   );
