@@ -86,7 +86,7 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 - **Data guild:** $80 per person (Monitor).
 - **Contractors:** $30 per person, hard cap.
 - **AI pilot:** $100 per person, but the group has no members.
-- **Product, Customer support:** no budget of their own, so the org default applies. Customer support owns the Ticket triage agent, which no Block budget can stop.
+- **Product, Customer support:** no budget of their own, so the org default applies. Customer support owns the Ticket triage agent, which no Block budget can stop. Product owns the Meeting notes agent, a steady $11 a weekday.
 - **Overrides:** 18 short exceptions the budget agent approved (+20%, ending Dec 1), plus the named people's overrides above.
 
 ## Budget agent

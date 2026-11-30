@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -11,17 +11,30 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
+import {Selector} from '@astryxdesign/core/Selector';
+import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
-import {compactUsd, percent, tokens, usd} from '@/lib/format';
+import {countByStatus, groups, personName, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {barVariant, KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
-import {BarRow, RankList, StatTile} from '@/components/overview/parts';
-import {CustomizeIcon, InfoIcon} from '@/components/icons';
+import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
+import {CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
+import {SidePanel} from '@/components/SidePanel';
+import {PersonDetail} from '@/components/budgets/PersonDetail';
 import {EntityAvatar} from '@/components/EntityAvatar';
+
+// The date ranges on offer. Only "This month" has real mock data behind it.
+const ranges = {
+  month: {label: 'This month', dates: 'Nov 1 – 30, 2026'},
+  last: {label: 'Last month', dates: 'Oct 1 – 31, 2026'},
+  quarter: {label: 'Last 3 months', dates: 'Sep 1 – Nov 30, 2026'},
+  year: {label: 'This year', dates: 'Jan 1 – Nov 30, 2026'},
+} as const;
+type RangeId = keyof typeof ranges;
 
 export default function OverviewPage() {
   const router = useRouter();
@@ -52,21 +65,35 @@ export default function OverviewPage() {
     ui.openBudget(b.id);
     router.push('/budgets');
   };
-  const openPerson = (id: string) => {
-    ui.setTab('active');
-    ui.openPerson(id);
-    router.push('/budgets');
-  };
+  // A person's details open as the same side panel as on the Budgets page, right here over the Overview.
+  const openPerson = ui.openPerson;
 
   const limit = everyone?.limitUsd ?? 40000;
   const {crossing} = limitOverlay(limit);
   const forecastLine = crossing
-    ? `Forecast: December passes the ${compactUsd(limit)} limit on ${crossing.label}`
-    : `Forecast: December stays under the ${compactUsd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
+    ? `Usage forecasted to pass ${usd(limit)} limit on December ${crossing.day - 30}`
+    : `Usage forecasted to stay under ${usd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
   // The banner's action jumps to the lists that explain the forecast.
   const showSpenders = () => document.getElementById('top-spenders')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 
+  // Date range. The mock data only holds November in full, so picking another range reloads the view
+  // (the top bar, the menu and Pace Assistant stay) and then shows the same numbers.
+  const [range, setRange] = useState<RangeId>('month');
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const pickRange = (v: string) => {
+    setRange(v as RangeId);
+    setLoading(true);
+    scroller.current?.scrollTo({top: 0});
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setLoading(false), 900);
+  };
+  const people = kpis.people_active.toLocaleString('en-US');
+
   return (
+    <VStack height="100%" style={{position: 'relative'}}>
     <Layout
       header={
         <LayoutHeader padding={6} paddingBlockEnd={4}>
@@ -74,16 +101,38 @@ export default function OverviewPage() {
             <VStack gap={1}>
               <Heading level={1}>Overview</Heading>
               <Text color="secondary">
-                {kpis.people_active.toLocaleString('en-US')} people and {groups.size} groups
+                {people} people • {groups.size} groups • {ranges[range].dates}
               </Text>
             </VStack>
-            {/* Not part of this prototype yet: shows a hover state and does nothing, like the other menu items. */}
-            <Button label="Customize" icon={<Icon icon={CustomizeIcon} />} tooltip="Choose what this page shows" onClick={() => {}} />
+            <HStack gap={2} vAlign="center">
+              <Selector
+                label="Date range"
+                isLabelHidden
+                startIcon={<Icon icon={CalendarIcon} />}
+                variant="secondary"
+                value={range}
+                onChange={v => v && pickRange(v)}
+                options={Object.entries(ranges).map(([value, r]) => ({value, label: r.label}))}
+              />
+              {/* Not part of this prototype yet: shows a hover state and does nothing, like the other menu items. */}
+              <Button label="Customize" icon={<Icon icon={CustomizeIcon} />} tooltip="Choose what this page shows" onClick={() => {}} />
+            </HStack>
           </HStack>
         </LayoutHeader>
       }
       content={
-        <LayoutContent padding={6}>
+        <LayoutContent padding={6} ref={scroller}>
+          {loading ? (
+            <VStack gap={5} aria-busy="true" aria-label="Loading the new date range">
+              <Grid columns={{minWidth: 170, max: 4, repeat: 'fit'}} gap={3}>
+                {[0, 1, 2, 3].map(i => (
+                  <Skeleton key={i} height={180} index={i} />
+                ))}
+              </Grid>
+              <Skeleton height={420} index={4} />
+              <Skeleton height={320} index={5} />
+            </VStack>
+          ) : (
           <VStack gap={5}>
             {/* Stats: one shared tile, four equal columns across the page. */}
             <Grid columns={{minWidth: 170, max: 4, repeat: 'fit'}} gap={3}>
@@ -105,19 +154,22 @@ export default function OverviewPage() {
 
             {/* 1 column: one continuous line, solid to now, dashed for the forecast. */}
             <Card>
-              <VStack gap={4}>
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Heading level={2}>Consumed this month</Heading>
-                  <SegmentedControl label="Chart view" size="sm" value={mode} onChange={v => setMode(v as typeof mode)}>
-                    <SegmentedControlItem value="cumulative" label="Cumulative" />
-                    <SegmentedControlItem value="daily" label="Daily" />
-                  </SegmentedControl>
-                </HStack>
-                {/* A light gray note with the forecast in one line, and a jump to what drives it. */}
-                <Card variant="muted" padding={3}>
+              <VStack gap={3}>
+                <CardTitle
+                  title="Overall consumption"
+                  detail={`Everyone • ${people} people`}
+                  action={
+                    <SegmentedControl label="Chart view" size="sm" value={mode} onChange={v => setMode(v as typeof mode)}>
+                      <SegmentedControlItem value="cumulative" label="Cumulative" />
+                      <SegmentedControlItem value="daily" label="Daily" />
+                    </SegmentedControl>
+                  }
+                />
+                {/* The forecast in one line, in the same warning colours as a Warning chip, with a jump to what drives it. */}
+                <Card variant={crossing ? 'orange' : 'muted'} padding={3}>
                   <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
                     <HStack gap={2} vAlign="center">
-                      <Icon icon={InfoIcon} />
+                      <Icon icon={crossing ? WarningIcon : InfoIcon} />
                       <Text weight="medium">{forecastLine}</Text>
                     </HStack>
                     <Button size="sm" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />
@@ -131,13 +183,13 @@ export default function OverviewPage() {
             <Grid columns={{minWidth: 460, max: 2, repeat: 'fit'}} gap={3}>
               <Card height="100%">
                 <VStack gap={3}>
-                  <Heading level={2}>Consumed against budget</Heading>
+                  <CardTitle title="Consumed against budget" />
                   <BudgetBulletChart rows={bars} />
                 </VStack>
               </Card>
               <Card height="100%">
                 <VStack gap={3}>
-                  <Heading level={2}>Unused vs past the limit</Heading>
+                  <CardTitle title="Unused vs past the limit" />
                   <UnusedOverChart rows={byGap} />
                 </VStack>
               </Card>
@@ -156,7 +208,7 @@ export default function OverviewPage() {
             <Grid columns={{minWidth: 460, max: 2, repeat: 'fit'}} gap={3}>
               <Card height="100%">
                 <VStack gap={3}>
-                  <Heading level={2}>Budgets at risk</Heading>
+                  <CardTitle title="Budgets at risk" action={<ViewAll of="budgets at risk" />} />
                   {/* The same counts as the Budgets list (decision 14). Each opens the list filtered. */}
                   <HStack gap={2} wrap="wrap">
                     {(['Blocked', 'Exceeded', 'Near limit'] as BudgetStatus[]).map(st => (
@@ -186,7 +238,7 @@ export default function OverviewPage() {
 
               <Card height="100%">
                 <VStack gap={3}>
-                  <Heading level={2}>Top users by consumption</Heading>
+                  <CardTitle title="Top users by consumption" action={<ViewAll of="users" />} />
                   {users.map(u => {
                     const pct = percent(u.consumedUsd, u.limitUsd);
                     return (
@@ -194,7 +246,7 @@ export default function OverviewPage() {
                         key={u.id}
                         avatar={<EntityAvatar id={u.id} name={u.name} />}
                         name={u.name}
-                        labelWidth={110}
+                        labelWidth={88}
                         percent={pct}
                         variant={pct >= 100 ? 'error' : pct >= 80 ? 'warning' : 'success'}
                         onView={() => openPerson(u.id)}
@@ -208,18 +260,20 @@ export default function OverviewPage() {
             {/* 1 column: who was stopped, day by day. Click a day to open the blocked budgets. */}
             <Card>
               <VStack gap={3}>
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Heading level={2}>People blocked per day</Heading>
-                  <Text type="supporting" color="secondary">
-                    {last.blocked} on {last.label}
-                  </Text>
-                </HStack>
+                <CardTitle title="People blocked per day" detail={`${last.blocked} on ${last.label}`} />
                 <BlockedChart onOpen={() => showStatus('Blocked')} />
               </VStack>
             </Card>
           </VStack>
+          )}
         </LayoutContent>
       }
     />
+      {ui.personOpen && ui.personId && (
+        <SidePanel label={`${personName(ui.personId)}'s budgets`} onClose={ui.closePanels}>
+          <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} variant="panel" />
+        </SidePanel>
+      )}
+    </VStack>
   );
 }

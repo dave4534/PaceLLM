@@ -418,6 +418,12 @@
     line-height: var(--text-display-3-leading);
   }
 
+  .astryx-text[data-type="stat"] {
+    font-size: 2.0625rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
   .astryx-text[data-color="negative"] {
     color: var(--color-text-error);
   }
@@ -510,6 +516,10 @@
   .astryx-badge[data-variant="gray"] {
     background-color: var(--color-background-gray);
     color: var(--color-text-gray);
+  }
+
+  .astryx-badge {
+    padding-block-end: 2px;
   }
 
   .astryx-segmented-control {
@@ -631,6 +641,10 @@
 
   .astryx-side-nav-item[data-selected="selected"] {
     font-weight: 600;
+  }
+
+  .astryx-token {
+    padding-block-end: 2px;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

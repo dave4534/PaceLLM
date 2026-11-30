@@ -83,6 +83,7 @@ SOURCES = [
     {"id": "copilot", "name": "GitHub Copilot", "type": "copilot", "models": ["gpt-5-mini", "claude-haiku-5-5"]},
     {"id": "a_log_summarizer", "name": "Log summarizer agent", "type": "agent", "owner": {"group": "g_platform"}, "models": ["claude-sonnet-5-5"]},
     {"id": "a_code_review", "name": "Code review agent", "type": "agent", "owner": {"person": "p_ava"}, "models": ["claude-sonnet-5-5"]},
+    {"id": "a_meeting_notes", "name": "Meeting notes agent", "type": "agent", "owner": {"group": "g_product"}, "models": ["claude-haiku-5-5"]},
     {"id": "a_ticket_triage", "name": "Ticket triage agent", "type": "agent", "owner": {"group": "g_support"}, "models": ["gpt-5-mini"]},
     {"id": "a_campaign", "name": "Campaign agent", "type": "agent", "owner": {"person": "p_jill"}, "models": ["gpt-5"]},
     {"id": "k_notebook", "name": "Notebook key", "type": "api_key", "owner": {"group": "g_datasci"}, "models": ["claude-sonnet-5-5", "gpt-5"]},
@@ -489,6 +490,7 @@ def source_plans(rng, vacationers):
     plans["a_code_review"] = [2.0 if d.weekday() < 5 else 0.0 for d in DAYS]
     plans["a_ticket_triage"] = [26.0 if d.weekday() < 5 else 14.0 for d in DAYS]
     plans["a_ticket_triage"][19] = 160.0            # Nov 20: a burst nobody's budget stops
+    plans["a_meeting_notes"] = [11.0 if d.weekday() < 5 else 0.0 for d in DAYS]   # steady: summarizes Product's meetings
     plans["a_campaign"] = [1.6 if d.weekday() < 5 else 0.4 for d in DAYS]
     plans["a_campaign"][26] = 300.0                 # Nov 27: loops unattended while Jill is away
     plans["a_campaign"][27] = 160.0
@@ -503,6 +505,14 @@ def source_plans(rng, vacationers):
 # ---------------------------------------------------------------------------
 # Simulation
 # ---------------------------------------------------------------------------
+def blocked_count(blocked_usd, cpr, src_id, days=1):
+    """Refused requests. A blocked person tries a few times and stops; an agent or key retries with a backoff.
+    (Dave, 2026-11-30: counting every request the blocked spend would have paid for gave 93,976, far too many.)"""
+    wanted = int(round(blocked_usd / cpr))
+    per_day = 120 if src_id.startswith(("a_", "k_")) else 6
+    return min(wanted, per_day * days)
+
+
 def tokens_for(cost, model_id):
     pr = MODEL[model_id]["price_per_million"]
     per_token = (0.55 * pr["input"] + 0.20 * pr["cached_input"] + 0.25 * pr["output"]) / 1e6
@@ -565,7 +575,7 @@ def simulate(world, people, vacationers, plans_people, plans_sources, extra_budg
         tin, tcache, tout = tokens_for(allowed, model)
         rec = {"date": iso(day), "owner": owner, "source": src_id, "model": model,
                "input_tokens": tin, "cached_input_tokens": tcache, "output_tokens": tout,
-               "cost_usd": money(allowed), "requests": int(round(allowed / cpr)), "blocked_requests": int(round(blocked / cpr))}
+               "cost_usd": money(allowed), "requests": int(round(allowed / cpr)), "blocked_requests": blocked_count(blocked, cpr, src_id)}
         if rec["cost_usd"] > 0 or rec["blocked_requests"] > 0:
             records.append(rec)
         # Alerts on the person's own budget
@@ -854,7 +864,7 @@ def past_months(world, people, plans, src_plans, vacationers, rng):
                 tin, tc, tout = tokens_for(amt * w, model)
                 out.append({"month": month, "owner": {"person": pid}, "source": s, "model": model, "input_tokens": tin,
                             "cached_input_tokens": tc, "output_tokens": tout, "cost_usd": money(amt * w),
-                            "requests": int(round(amt * w / cpr)), "blocked_requests": int(round(blocked * w / cpr))})
+                            "requests": int(round(amt * w / cpr)), "blocked_requests": blocked_count(blocked * w, cpr, s, days=4)})
         for sid, plan in src_plans.items():
             normal = [x for i, x in enumerate(plan) if i < 22]
             amt = sum(normal) / 22 * 30 * f

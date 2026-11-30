@@ -59,7 +59,7 @@ export function Shell({children}: {children: ReactNode}) {
             </VStack>
           }>
           <SideNavSection title="Gateway">
-            <SideNavItem label="Overview" href="/" isSelected={!onBudgets} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
+            <SideNavItem label="Overview" href="/" isSelected={!onBudgets} onClick={ui.closePanels} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
             <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={nav.budgets.icon} />} selectedIcon={<Icon icon={nav.budgets.selected} />} onClick={ui.closePanels} />
             <SideNavItem label="Models" icon={<Icon icon={nav.models.icon} />} selectedIcon={<Icon icon={nav.models.selected} />} onClick={noop} />
             <SideNavItem label="Providers" icon={<Icon icon={nav.providers.icon} />} selectedIcon={<Icon icon={nav.providers.selected} />} onClick={noop} />

@@ -2,7 +2,7 @@
 
 // Charts follow Astryx's own dashboard template: Recharts, coloured with Astryx data tokens.
 // (Astryx's chart package is not released yet.) Each chart also has a text summary for screen readers.
-import {Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {OpenIcon} from '@/components/icons';
@@ -54,9 +54,10 @@ const ticks = [1, 5, 10, 15, 20, 25, 29];
 
 // A short legend: a swatch and up to three words each.
 type Swatch = {label: string; kind: 'line' | 'dashed' | 'dotted' | 'bar'; color: string};
-export function Legend({items}: {items: Swatch[]}) {
+// Legends are centred in their card. The one exception is Overall consumption, which sits on the left.
+export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'center' | 'start'}) {
   return (
-    <HStack gap={4} wrap="wrap" hAlign="center">
+    <HStack gap={4} wrap="wrap" hAlign={align}>
       {items.map(it => (
         <HStack key={it.label} gap={1.5} vAlign="center">
           <svg width="20" height="10" aria-hidden="true">
@@ -79,11 +80,10 @@ export function Legend({items}: {items: Swatch[]}) {
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
 export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
   const last = daily[daily.length - 1];
-  const {rows, crossing, decemberLimit} = limitOverlay(limitUsd);
+  const {rows, crossing} = limitOverlay(limitUsd);
   const end = rows[rows.length - 1];
   const cumulative = mode === 'cumulative';
-  const forecastKey = cumulative ? 'forecastCumulative' : 'forecastDaily';
-  const top = cumulative ? Math.ceil(Math.max(end.forecastCumulative ?? 0, decemberLimit) / 20000) * 20000 : ('auto' as const);
+  const top = cumulative ? Math.ceil((end.forecastCumulative ?? 0) / 20000) * 20000 : ('auto' as const);
   return (
     <VStack gap={2}>
       <VisuallyHidden as="p">
@@ -104,23 +104,17 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
           <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
           <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
           <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
-          {/* The limit steps up on Dec 1, when budgets reset. */}
-          {cumulative && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} isAnimationActive={false} />}
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          <Line type="linear" dataKey={forecastKey} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-          {/* Past the limit: the forecast turns red, with a marker and a label at the day it crosses. */}
+          {/* One dashed line: blue until the forecast passes the limit, red from there on. */}
+          <Line type="linear" dataKey={cumulative ? 'forecastUnder' : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
           {cumulative && crossing && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
-          {cumulative && crossing && (
-            <ReferenceDot x={crossing.day} y={crossing.forecastCumulative ?? 0} r={5} fill={alarm} stroke="var(--color-background-card, #fff)" strokeWidth={2}
-              label={{value: `Over limit ${crossing.label}`, position: 'left', offset: 10, ...labelStyle}} />
-          )}
         </ComposedChart>
       </ResponsiveContainer>
       <Legend
+        align="start"
         items={[
           {label: 'Consumed', kind: 'line', color: line},
           {label: 'Forecast', kind: 'dashed', color: line},
-          ...(cumulative ? [{label: 'Limit', kind: 'dotted' as const, color: ink}] : []),
           ...(cumulative && crossing ? [{label: 'Over limit', kind: 'dashed' as const, color: alarm}] : []),
         ]}
       />

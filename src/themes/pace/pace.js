@@ -319,6 +319,11 @@ export const paceTheme = {
         "fontSize": "var(--text-display-3-size)",
         "lineHeight": "var(--text-display-3-leading)"
       },
+      "type:stat": {
+        "fontSize": "2.0625rem",
+        "fontWeight": "700",
+        "lineHeight": "1.25"
+      },
       "color:negative": {
         "color": "var(--color-text-error)"
       },
@@ -404,6 +409,9 @@ export const paceTheme = {
       "variant:gray": {
         "backgroundColor": "var(--color-background-gray)",
         "color": "var(--color-text-gray)"
+      },
+      "base": {
+        "paddingBlockEnd": "2px"
       }
     },
     "segmented-control": {
@@ -517,6 +525,11 @@ export const paceTheme = {
       },
       "selected": {
         "fontWeight": "600"
+      }
+    },
+    "token": {
+      "base": {
+        "paddingBlockEnd": "2px"
       }
     }
   },

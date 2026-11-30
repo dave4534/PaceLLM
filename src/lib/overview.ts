@@ -244,13 +244,15 @@ export const statChange = {
   exceeded: (nowUsd: number) => changeVs(nowUsd, more.october_exceeded_usd),
 };
 
-// The monthly limit drawn on the running total: flat through November, then it steps up on Dec 1,
-// because every budget resets. December's limit sits one full limit above where November ends.
-// If the forecast passes it, `crossing` is the first day over.
+// Where the forecast passes the monthly limit. Budgets reset on Dec 1, so December's limit sits one full
+// limit above where November ends on the running total. The forecast is blue up to that day and red after it.
 export function limitOverlay(limitUsd: number) {
   const novEnd = forecastSeries.find(r => r.day === 30)?.forecastCumulative ?? daily[daily.length - 1].cumulative;
-  const rows = forecastSeries.map(r => ({...r, limit: r.day < DEC_1 ? limitUsd : novEnd + limitUsd, forecastOver: undefined as number | undefined}));
-  const at = rows.findIndex(r => r.day >= DEC_1 && (r.forecastCumulative ?? 0) > r.limit);
-  if (at > 0) for (let i = at - 1; i < rows.length; i++) rows[i].forecastOver = rows[i].forecastCumulative;
-  return {rows, crossing: at > 0 ? rows[at] : null, decemberLimit: novEnd + limitUsd};
+  const rows = forecastSeries.map(r => ({...r, forecastUnder: r.forecastCumulative, forecastOver: undefined as number | undefined}));
+  const at = rows.findIndex(r => r.day >= DEC_1 && (r.forecastCumulative ?? 0) > novEnd + limitUsd);
+  if (at > 0) {
+    for (let i = at; i < rows.length; i++) rows[i].forecastOver = rows[i].forecastCumulative;
+    for (let i = at + 1; i < rows.length; i++) rows[i].forecastUnder = undefined;
+  }
+  return {rows, crossing: at > 0 ? rows[at] : null};
 }

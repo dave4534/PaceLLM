@@ -196,6 +196,17 @@
       ]
     },
     {
+      "id": "a_meeting_notes",
+      "name": "Meeting notes agent",
+      "type": "agent",
+      "owner": {
+        "group": "g_product"
+      },
+      "models": [
+        "claude-haiku-5-5"
+      ]
+    },
+    {
       "id": "a_ticket_triage",
       "name": "Ticket triage agent",
       "type": "agent",

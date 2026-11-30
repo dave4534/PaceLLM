@@ -36,7 +36,13 @@ export const paceTheme = defineTheme({
       selected: {fontWeight: '600'},
     },
     // The change on a stat, e.g. "+12%" (Dave, 2026-11-30): red for worse, green for better.
+    // Chips and badges (Dave, 2026-11-30): Figtree's lowercase sits low in its line, so the words looked
+    // pushed down. Two pixels under the text lifts it one pixel, to the optical centre. Applies to every chip and badge.
+    token: {base: {paddingBlockEnd: '2px'}},
+    badge: {base: {paddingBlockEnd: '2px'}},
     text: {
+      // The big number on an Overview stat: display-3 plus 4 px (33 px), bold.
+      'type:stat': {fontSize: '2.0625rem', fontWeight: '700', lineHeight: '1.25'},
       'color:negative': {color: 'var(--color-text-error)'},
       'color:positive': {color: 'var(--color-text-success)'},
     },

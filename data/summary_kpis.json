@@ -1,65 +1,68 @@
 {
-  "october_blocked_requests": 32742,
-  "october_unused_individual_allowance_usd": 77924.66,
-  "october_exceeded_usd": 4180.67,
+  "october_blocked_requests": 960,
+  "october_unused_individual_allowance_usd": 78145.74,
+  "october_exceeded_usd": 4177.84,
   "month": "2026-11",
   "as_of": "2026-11-30",
-  "consumed_this_month_usd": 44428.51,
+  "consumed_this_month_usd": 44430.61,
   "consumed_vs_last_month_percent": 1,
   "consumed_by_model_usd": {
-    "claude-sonnet-5-5": 22305.98,
-    "gpt-5": 11122.02,
-    "claude-haiku-5-5": 5072.64,
-    "gpt-5-mini": 4067.97,
-    "gemini-2-5-flash": 950.27,
-    "gemini-2-5-pro": 909.63
+    "claude-sonnet-5-5": 22183.09,
+    "gpt-5": 11068.96,
+    "claude-haiku-5-5": 5267.44,
+    "gpt-5-mini": 4058.02,
+    "gemini-2-5-flash": 948.12,
+    "gemini-2-5-pro": 904.98
   },
   "consumed_by_provider_usd": {
-    "anthropic": 27378.62,
-    "openai": 15189.99,
-    "google": 1859.9
+    "anthropic": 27450.53,
+    "openai": 15126.98,
+    "google": 1853.1
   },
   "consumed_by_source_usd": {
-    "claude": 16820.99,
-    "cursor": 11856.01,
-    "chatgpt": 10012.57,
+    "claude": 16739.35,
+    "cursor": 11760.84,
+    "chatgpt": 9978.28,
     "k_notebook": 1620.0,
-    "gemini": 1303.9,
+    "gemini": 1297.1,
     "a_log_summarizer": 955.54,
     "a_ticket_triage": 780.0,
     "k_newsletter": 556.0,
     "k_ci": 330.0,
+    "a_meeting_notes": 220.0,
     "a_campaign": 84.5,
     "k_eval": 69.0,
     "a_code_review": 40.0
   },
   "october_by_model_usd": {
-    "claude-sonnet-5-5": 30721.22,
-    "gpt-5": 10052.91,
-    "gemini-2-5-pro": 1567.61,
+    "claude-sonnet-5-5": 30537.97,
+    "gpt-5": 10019.56,
+    "gemini-2-5-pro": 1563.13,
     "gpt-5-mini": 1195.75,
-    "gemini-2-5-flash": 552.9
+    "gemini-2-5-flash": 552.9,
+    "claude-haiku-5-5": 218.25
   },
   "october_by_source_usd": {
-    "claude": 16649.65,
-    "cursor": 12251.5,
-    "chatgpt": 10017.46,
+    "claude": 16568.75,
+    "cursor": 12149.15,
+    "chatgpt": 9984.11,
     "k_notebook": 1613.73,
-    "gemini": 1567.61,
+    "gemini": 1563.13,
     "a_ticket_triage": 822.74,
     "k_newsletter": 552.9,
     "k_ci": 373.01,
+    "a_meeting_notes": 218.25,
     "a_log_summarizer": 97.88,
     "k_eval": 68.78,
     "a_code_review": 39.68,
     "a_campaign": 35.45
   },
-  "tokens_this_month": 18126802029,
-  "blocked_requests": 93976,
+  "tokens_this_month": 18174912688,
+  "blocked_requests": 3601,
   "people_who_hit_a_limit": 52,
   "people_active": 1199,
   "hit_a_limit_percent": 4.3,
-  "unused_individual_allowance_usd": 78325.34,
+  "unused_individual_allowance_usd": 78546.02,
   "over_individual_limits_usd": 64.05,
   "budgets_by_status": {
     "Blocked": 17,
@@ -189,119 +192,119 @@
   "consumed_by_day_usd": [
     {
       "date": "2026-11-01",
-      "usd": 540.12
+      "usd": 537.05
     },
     {
       "date": "2026-11-02",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-03",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-04",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-05",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-06",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-07",
-      "usd": 540.12
+      "usd": 537.05
     },
     {
       "date": "2026-11-08",
-      "usd": 540.12
+      "usd": 537.05
     },
     {
       "date": "2026-11-09",
-      "usd": 2270.9
+      "usd": 2270.67
     },
     {
       "date": "2026-11-10",
-      "usd": 2266.7
+      "usd": 2266.47
     },
     {
       "date": "2026-11-11",
-      "usd": 2266.7
+      "usd": 2266.47
     },
     {
       "date": "2026-11-12",
-      "usd": 2266.4
+      "usd": 2266.17
     },
     {
       "date": "2026-11-13",
-      "usd": 2263.5
+      "usd": 2263.27
     },
     {
       "date": "2026-11-14",
-      "usd": 539.42
+      "usd": 536.35
     },
     {
       "date": "2026-11-15",
-      "usd": 539.42
+      "usd": 536.35
     },
     {
       "date": "2026-11-16",
-      "usd": 2263.5
+      "usd": 2263.27
     },
     {
       "date": "2026-11-17",
-      "usd": 2263.5
+      "usd": 2263.27
     },
     {
       "date": "2026-11-18",
-      "usd": 2239.88
+      "usd": 2239.65
     },
     {
       "date": "2026-11-19",
-      "usd": 2238.56
+      "usd": 2238.33
     },
     {
       "date": "2026-11-20",
-      "usd": 2361.0
+      "usd": 2360.77
     },
     {
       "date": "2026-11-21",
-      "usd": 518.13
+      "usd": 515.06
     },
     {
       "date": "2026-11-22",
-      "usd": 518.13
+      "usd": 515.06
     },
     {
       "date": "2026-11-23",
-      "usd": 1441.05
+      "usd": 1445.23
     },
     {
       "date": "2026-11-24",
-      "usd": 1429.33
+      "usd": 1433.51
     },
     {
       "date": "2026-11-25",
-      "usd": 1376.98
+      "usd": 1381.16
     },
     {
       "date": "2026-11-26",
-      "usd": 1314.77
+      "usd": 1323.91
     },
     {
       "date": "2026-11-27",
-      "usd": 494.93
+      "usd": 504.07
     },
     {
       "date": "2026-11-28",
-      "usd": 292.25
+      "usd": 290.36
     },
     {
       "date": "2026-11-29",
-      "usd": 288.6
+      "usd": 286.71
     }
   ]
 }
