@@ -11,7 +11,7 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Search results by section | Budgets page | `Card` + `List` + `Item` | People, Groups, Budgets. Shown in place of the table, not as a floating menu like the wireframe. |
 | Priority chain | Person panel | `Token`s with a chevron `Icon` between | "1 Override > 2 Hard cap > 3 Group > 4 Org default". The level that applies is blue and says so to screen readers. |
 | Own limit / Shared budgets tables | Person panel | `Table` + `Token` + `ProgressBar` | "Applies" and "Replaced" are words, not just colours. |
-| Forecast tiles | Budget panel | `Card` + `Grid` + `Text` | Three numbers. The wireframe's line chart is missing: Astryx's chart package is not released yet. |
+| Forecast | Budget details | `Card` + Recharts line chart + `Grid` + `Text` | The month so far against the limit, with the blocked stretch shaded, then three numbers. |
 | Top consumers | Budget panel | `Avatar` + `Button` (ghost) + `ProgressBar` | The name opens that person's panel. |
 | Request card | Needs review | `Card` + `Avatar` + `Heading` + `Token` + `Button`s + `MoreMenu` | Approve uses the green approve button. |
 | Get started cards | Empty state (`/budgets/empty`) | `Card` + `Heading` + `Text` + `Button`s | |
@@ -30,3 +30,5 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Budgets at risk, Top users, Consumed by model | Overview | `Card` + `Button` (ghost) + `ProgressBar` + `Avatar` | Names open the budget or person panel. |
 | Voice bar | Pace Assistant, voice mode | `Card` + `StatusDot` (pulsing) + `Text` + `IconButton` + `Button` | Takes the message box's place. Logic is the AI Chat Kit's voice bar, unchanged. The kit's animated two-bar glyph is replaced by Astryx's pulsing status dot. |
 | Blocked message | End-user view (`/blocked/[person]`) | `Banner` (error) + `Text` + `Button` + Astryx `ChatMessageBubble` | What a person sees inside an AI tool: which budget stopped them, when access resumes, where to ask. A "Seen by" picker shows the other cases, including not blocked. |
+| Details view | Budgets page | `Layout` + `Breadcrumbs` + `Heading` + `Button` | A budget's or person's details open in place of the list, not as an overlay panel like the wireframe. Astryx's `Drawer` covers the right edge, which would hide Pace Assistant and block typing to it. |
+| Assistant panel controls | Every page | `LayoutPanel` with Astryx `useResizable`, `IconButton` | Drag its edge to resize (300 to 560 px), or close it to a slim strip with a button to reopen. |

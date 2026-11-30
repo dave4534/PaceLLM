@@ -74,15 +74,15 @@ export const tools: ToolDef[] = [
   },
   {
     name: 'openPerson',
-    description: "Open a person's side panel on the Budgets page, which shows their effective budget and why.",
+    description: "Open a person's details on the Budgets page, which show their effective budget and why.",
     input_schema: obj({person: str("The person's name")}, ['person']),
   },
   {
     name: 'openBudget',
-    description: "Open a budget's side panel on the Budgets page.",
+    description: "Open a budget's details on the Budgets page.",
     input_schema: obj({budget: str('The budget name')}, ['budget']),
   },
-  {name: 'closePanel', description: 'Close the open side panel.', input_schema: obj({})},
+  {name: 'closePanel', description: 'Close the open details and go back to the list.', input_schema: obj({})},
   {
     name: 'filterBudgets',
     description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
@@ -134,13 +134,13 @@ export const tools: ToolDef[] = [
   // ---- General hands: anything visible that has no tool of its own ----
   {
     name: 'lookAtScreen',
-    description: 'Read the text of an open dialog or side panel and list every visible control.',
+    description: 'Read the text of an open dialog and list every visible control.',
     input_schema: obj({}),
   },
   {
     name: 'pressControl',
     description:
-      'Press any visible button, menu item, tab, checkbox, radio, option or link by its exact label. When a menu, dialog or side panel is open, only its controls count. The result lists what is visible afterwards.',
+      'Press any visible button, menu item, tab, checkbox, radio, option or link by its exact label. When a menu or dialog is open, only its controls count. The result lists what is visible afterwards.',
     input_schema: obj({label: str('The exact visible label')}, ['label']),
   },
   {

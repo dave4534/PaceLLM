@@ -1,6 +1,6 @@
 'use client';
 
-import {Drawer, DrawerHeader} from '@astryxdesign/core/Drawer';
+import {DetailHeader} from './DetailHeader';
 import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -41,7 +41,7 @@ function tagOf(b: BudgetRow): string {
 type OwnRow = {id: string; level: number; budget: BudgetRow; applies: boolean; consumed: number};
 type SharedRow = {id: string; budget: BudgetRow; first: boolean};
 
-export function PersonDrawer({
+export function PersonDetail({
   personId,
   isOpen,
   onClose,
@@ -53,7 +53,7 @@ export function PersonDrawer({
   const toast = useToast();
   const router = useRouter();
   const {budgets} = useBudgets();
-  if (!personId) return null;
+  if (!personId || !isOpen) return null;
   const active = people.get(personId)?.status !== 'deactivated';
   const s = active ? viewPerson(personId, budgets) : null;
   const eff = s?.budget ?? undefined;
@@ -62,27 +62,24 @@ export function PersonDrawer({
   const groupNames = groupNamesOf(personId);
 
   const header = (
-    <DrawerHeader
+    <DetailHeader
       title={name}
       subtitle={`Person · Groups: ${groupNames.join(', ') || 'none'}`}
       startContent={<Avatar name={name} size="md" tooltip={false} />}
-      onOpenChange={() => onClose()}
-      hasDivider
+      onClose={onClose}
     />
   );
 
   if (!s || !eff) {
     return (
-      <Drawer isOpen={isOpen} onOpenChange={open => !open && onClose()} label={`${name} details`} width={640}>
         <Layout
           header={header}
           content={
-            <LayoutContent>
+            <LayoutContent padding={6}>
               <Text>{name} has left the company. No budget applies. Past usage stays in reports.</Text>
             </LayoutContent>
           }
         />
-      </Drawer>
     );
   }
 
@@ -98,11 +95,11 @@ export function PersonDrawer({
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
-    {key: 'level', header: 'Priority', width: proportional(0.8, {minWidth: 74})},
+    {key: 'level', header: 'Priority', width: proportional(0.75, {minWidth: 74})},
     {
       key: 'name',
       header: 'Name',
-      width: proportional(3, {minWidth: 180}),
+      width: proportional(2.7, {minWidth: 180}),
       renderCell: r => (
         <VStack gap={0.5}>
           <HStack gap={2} vAlign="center" wrap="wrap">
@@ -123,7 +120,7 @@ export function PersonDrawer({
     {
       key: 'consumed',
       header: 'Consumed',
-      width: proportional(2, {minWidth: 140}),
+      width: proportional(1.8, {minWidth: 140}),
       renderCell: r => (
         <Consumed
           name={r.budget.name}
@@ -136,13 +133,13 @@ export function PersonDrawer({
     {
       key: 'applies',
       header: 'Status',
-      width: proportional(1.2, {minWidth: 104}),
+      width: proportional(1.15, {minWidth: 104}),
       renderCell: r => <Token size="sm" color={r.applies ? 'blue' : 'default'} label={r.applies ? 'Applies' : 'Replaced'} />,
     },
     {
       key: 'action',
       header: 'At limit',
-      width: proportional(1, {minWidth: 80}),
+      width: proportional(0.9, {minWidth: 80}),
       renderCell: r => <Text color={r.applies ? 'primary' : 'secondary'}>{r.budget.action}</Text>,
     },
   ];
@@ -151,7 +148,7 @@ export function PersonDrawer({
     {
       key: 'name',
       header: 'Name',
-      width: proportional(3.7, {minWidth: 200}),
+      width: proportional(3.45, {minWidth: 200}),
       renderCell: r => (
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Text weight="semibold">{r.budget.name}</Text>
@@ -163,7 +160,7 @@ export function PersonDrawer({
     {
       key: 'consumed',
       header: 'Consumed',
-      width: proportional(2, {minWidth: 140}),
+      width: proportional(1.8, {minWidth: 140}),
       renderCell: r => (
         <Consumed
           name={r.budget.name}
@@ -176,19 +173,18 @@ export function PersonDrawer({
     {
       key: 'applies',
       header: 'Status',
-      width: proportional(1.2, {minWidth: 104}),
+      width: proportional(1.15, {minWidth: 104}),
       renderCell: () => <Token size="sm" color="blue" label="Applies" />,
     },
-    {key: 'action', header: 'At limit', width: proportional(1, {minWidth: 80}), renderCell: r => <Text>{r.budget.action}</Text>},
+    {key: 'action', header: 'At limit', width: proportional(0.9, {minWidth: 80}), renderCell: r => <Text>{r.budget.action}</Text>},
   ];
 
   return (
-    <Drawer isOpen={isOpen} onOpenChange={open => !open && onClose()} label={`${name} details`} width={680}>
       <Layout
         header={header}
         content={
-          <LayoutContent>
-            <VStack gap={6}>
+          <LayoutContent padding={6}>
+            <VStack gap={6} maxWidth={880}>
               <Card>
                 <VStack gap={3}>
                   <HStack gap={2} vAlign="center" wrap="wrap">
@@ -223,7 +219,7 @@ export function PersonDrawer({
 
               <VStack gap={3}>
                 <VStack gap={1}>
-                  <Heading level={3}>Own limit: only one applies</Heading>
+                  <Heading level={2}>Own limit: only one applies</Heading>
                   <Text color="secondary">The first level with a limit wins and replaces the rest.</Text>
                 </VStack>
                 <HStack gap={1} vAlign="center" wrap="wrap">
@@ -245,7 +241,7 @@ export function PersonDrawer({
               {shared.length > 0 && (
                 <VStack gap={3}>
                   <VStack gap={1}>
-                    <Heading level={3}>Shared budgets: all apply at once</Heading>
+                    <Heading level={2}>Shared budgets: all apply at once</Heading>
                     <Text color="secondary">
                       {who}&apos;s usage counts toward every shared budget of their groups, on top of their own limit.
                     </Text>
@@ -257,7 +253,7 @@ export function PersonDrawer({
           </LayoutContent>
         }
         footer={
-          <LayoutFooter hasDivider>
+          <LayoutFooter hasDivider padding={4}>
             <HStack hAlign="end" gap={2} wrap="wrap">
               <Button label="Copy link" onClick={() => toast({body: 'Link copied.'})} />
               <Button label={`See what ${who} sees`} href={`/blocked/${personId}`} />
@@ -272,6 +268,5 @@ export function PersonDrawer({
           </LayoutFooter>
         }
       />
-    </Drawer>
   );
 }

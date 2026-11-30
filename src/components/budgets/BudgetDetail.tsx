@@ -1,6 +1,7 @@
 'use client';
 
-import {Drawer, DrawerHeader} from '@astryxdesign/core/Drawer';
+import {DetailHeader} from './DetailHeader';
+import {BudgetForecastChart} from '../overview/Charts';
 import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -32,7 +33,7 @@ function Stat({label, value}: {label: string; value: string}) {
   );
 }
 
-export function BudgetDrawer({
+export function BudgetDetail({
   budget,
   isOpen,
   onClose,
@@ -47,7 +48,7 @@ export function BudgetDrawer({
 }) {
   const toast = useToast();
   const router = useRouter();
-  if (!budget) return null;
+  if (!budget || !isOpen) return null;
   const b = budget;
   const f = forecastOf(b);
   const shared = b.type === 'Shared';
@@ -64,20 +65,13 @@ export function BudgetDrawer({
     .join(' · ');
 
   return (
-    <Drawer isOpen={isOpen} onOpenChange={open => !open && onClose()} label={`${b.name} details`} width={600}>
       <Layout
         header={
-          <DrawerHeader
-            title={b.name}
-            subtitle={subtitle}
-            startContent={<KindMark budget={b} />}
-            onOpenChange={() => onClose()}
-            hasDivider
-          />
+          <DetailHeader title={b.name} subtitle={subtitle} startContent={<KindMark budget={b} />} onClose={onClose} />
         }
         content={
-          <LayoutContent>
-            <VStack gap={5}>
+          <LayoutContent padding={6}>
+            <VStack gap={5} maxWidth={880}>
               <VStack gap={2}>
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <Token size="sm" label={b.status} />
@@ -104,11 +98,12 @@ export function BudgetDrawer({
                 <Card variant="muted">
                   <VStack gap={3}>
                     <HStack hAlign="between" vAlign="center">
-                      <Heading level={3}>Forecast for November</Heading>
+                      <Heading level={2}>Forecast for November</Heading>
                       <Text type="supporting" color="secondary">
                         From the last 14 days
                       </Text>
                     </HStack>
+                    <BudgetForecastChart budget={b} />
                     <Grid columns={3} gap={4}>
                       <Stat label={f.ranOut ? 'Ran out' : 'Ends the month at'} value={f.ranOut ?? usd(f.projectedUsd)} />
                       <Stat
@@ -122,7 +117,7 @@ export function BudgetDrawer({
               )}
 
               <VStack gap={3}>
-                <Heading level={3}>Top consumers</Heading>
+                <Heading level={2}>Top consumers</Heading>
                 {top.map(t => (
                   <HStack key={t.id} gap={3} vAlign="center">
                     <Avatar name={t.name} size="sm" tooltip={false} />
@@ -153,7 +148,7 @@ export function BudgetDrawer({
           </LayoutContent>
         }
         footer={
-          <LayoutFooter hasDivider>
+          <LayoutFooter hasDivider padding={4}>
             <HStack hAlign="between" gap={2} wrap="wrap">
               {b.source === 'default' ? <Text> </Text> : <Button variant="destructive" label="Delete budget" onClick={() => onDelete(b)} />}
               <HStack gap={2} wrap="wrap">
@@ -165,6 +160,5 @@ export function BudgetDrawer({
           </LayoutFooter>
         }
       />
-    </Drawer>
   );
 }

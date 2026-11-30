@@ -37,7 +37,7 @@ import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark} from './budgets/parts';
-import {CheckIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
+import {CheckIcon, CloseIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
 
@@ -99,7 +99,7 @@ function CardView({card}: {card: ChatCard}) {
           />
           <Text>{explain(card.id, v, v.budget)}</Text>
           <HStack>
-            <Button size="sm" label={`Open ${name.split(' ')[0]}'s panel`} onClick={() => ui.openPerson(card.id)} />
+            <Button size="sm" label={`Open ${name.split(' ')[0]}'s details`} onClick={() => ui.openPerson(card.id)} />
           </HStack>
         </VStack>
       </Card>
@@ -127,7 +127,7 @@ function CardView({card}: {card: ChatCard}) {
           caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
         />
         <HStack>
-          <Button size="sm" label="Open the budget panel" onClick={() => ui.openBudget(b.id)} />
+          <Button size="sm" label="Open the budget's details" onClick={() => ui.openBudget(b.id)} />
         </HStack>
       </VStack>
     </Card>
@@ -165,7 +165,7 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
           />
         ) : undefined
       }>
-      <VStack gap={2}>
+      <VStack gap={2} width="100%">
         {item.steps.length > 0 && (
           <ChatToolCalls
             label={
@@ -182,7 +182,7 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
             }))}
           />
         )}
-        {item.text && <Markdown density="compact" isStreaming={working}>{item.text}</Markdown>}
+        {item.text && <Markdown density="compact" isStreaming={working} contentWidth="100%">{item.text}</Markdown>}
         {working && (
           <HStack gap={2} vAlign="center">
             <Spinner size="sm" aria-label="Pace Assistant is working" />
@@ -204,7 +204,7 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
   );
 }
 
-export function AssistantPanel() {
+export function AssistantPanel({onClose}: {onClose: () => void}) {
   const {items, isWorking, send, stop, undo, voiceOpen, setVoiceOpen} = useAssistant();
   // Voice needs the browser's speech recognition (Chrome, Edge, Safari). False on the server, so the server and the browser agree.
   const canVoice = useSyncExternalStore(noSubscription, () => getRecognitionCtor() !== null, () => false);
@@ -222,9 +222,23 @@ export function AssistantPanel() {
     <Layout
       header={
         <LayoutHeader padding={4} hasDivider>
-          <HStack gap={2} vAlign="center">
-            <Icon icon={SparkleIcon} color="accent" />
-            <Heading level={2}>Pace Assistant</Heading>
+          <HStack hAlign="between" vAlign="center" gap={2}>
+            <HStack gap={2} vAlign="center">
+              <Icon icon={SparkleIcon} color="accent" />
+              <Heading level={2}>Pace Assistant</Heading>
+            </HStack>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              label="Close Pace Assistant"
+              tooltip="Close Pace Assistant"
+              icon={<Icon icon={CloseIcon} />}
+              onClick={() => {
+                // Closing the panel ends voice chat, so the microphone never stays on out of sight.
+                setVoiceOpen(false);
+                onClose();
+              }}
+            />
           </HStack>
         </LayoutHeader>
       }

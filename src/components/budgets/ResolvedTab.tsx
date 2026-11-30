@@ -34,7 +34,7 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'type',
       header: 'Type',
-      width: proportional(3.2, {minWidth: 240}),
+      width: proportional(2.3, {minWidth: 240}),
       renderCell: a => (
         <VStack gap={0.5}>
           <Text weight="semibold">{a.type}</Text>
@@ -47,7 +47,7 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'what_the_agent_did',
       header: 'What the agent did',
-      width: proportional(2.6, {minWidth: 200}),
+      width: proportional(1.9, {minWidth: 200}),
       renderCell: a => (
         <HStack gap={2} vAlign="start">
           <Icon icon={AgentIcon} color="secondary" />
@@ -58,25 +58,25 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'status',
       header: 'Status',
-      width: proportional(1, {minWidth: 90}),
+      width: proportional(0.85, {minWidth: 90}),
       renderCell: a => <Text>{undone.includes(a.id) ? 'Undone' : a.status}</Text>,
     },
     {
       key: 'basis',
       header: 'Basis',
-      width: proportional(1.5, {minWidth: 130}),
+      width: proportional(1.2, {minWidth: 130}),
       renderCell: a => <Token size="sm" color="blue" icon={<Icon icon={SparkleIcon} />} label={a.basis} />,
     },
     {
       key: 'date',
       header: 'When',
-      width: proportional(0.8, {minWidth: 70}),
+      width: proportional(0.7, {minWidth: 70}),
       renderCell: a => <Text textWrap="nowrap">{shortDate(a.date)}</Text>,
     },
     {
       key: 'id',
       header: '',
-      width: proportional(0.5, {minWidth: 48}),
+      width: proportional(0.4, {minWidth: 48}),
       renderCell: a => (
         <MoreMenu
           label={`More actions for ${a.type}, ${shortDate(a.date)}`}

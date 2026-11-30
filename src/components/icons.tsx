@@ -37,6 +37,7 @@ import {
   MicrophoneSlash,
   UserSound,
   Stop,
+  X,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -80,3 +81,4 @@ export const MicIcon = fill(Microphone);
 export const MicOffIcon = fill(MicrophoneSlash);
 export const WaveIcon = fill(UserSound);
 export const StopIcon = fill(Stop);
+export const CloseIcon = fill(X);

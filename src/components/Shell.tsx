@@ -1,6 +1,6 @@
 'use client';
 
-import type {ReactNode} from 'react';
+import {useState, type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
@@ -17,6 +17,9 @@ import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {AssistantPanel} from './AssistantPanel';
 import {AssistantProvider} from '@/assistant/store';
+import {IconButton} from '@astryxdesign/core/IconButton';
+import {useUi} from '@/lib/ui';
+import {useResizable} from '@astryxdesign/core/Resizable';
 import {
   OverviewIcon,
   BudgetsIcon,
@@ -26,6 +29,7 @@ import {
   PeopleIcon,
   KeyIcon,
   SettingsIcon,
+  SparkleIcon,
 } from './icons';
 
 // Menu names follow the wireframes. Only Overview and Budgets open;
@@ -35,6 +39,9 @@ const noop = () => {};
 export function Shell({children}: {children: ReactNode}) {
   const path = usePathname();
   const onBudgets = path.startsWith('/budgets');
+  const ui = useUi();
+  const [assistantOpen, setAssistantOpen] = useState(true);
+  const assistantSize = useResizable({defaultSize: 340, minSize: 300, maxSize: 560, autoSaveId: 'pace-assistant'});
   // The end-user view is another tool's screen: no admin menu and no assistant.
   if (path.startsWith('/blocked')) return <>{children}</>;
 
@@ -61,7 +68,7 @@ export function Shell({children}: {children: ReactNode}) {
           }>
           <SideNavSection title="Gateway">
             <SideNavItem label="Overview" href="/" isSelected={!onBudgets} icon={<Icon icon={OverviewIcon} />} />
-            <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={BudgetsIcon} />} />
+            <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={BudgetsIcon} />} onClick={ui.closePanels} />
             <SideNavItem label="Models" icon={<Icon icon={ModelsIcon} />} onClick={noop} />
             <SideNavItem label="Providers" icon={<Icon icon={ProvidersIcon} />} onClick={noop} />
             <SideNavItem label="Logs" icon={<Icon icon={LogsIcon} />} onClick={noop} />
@@ -76,9 +83,27 @@ export function Shell({children}: {children: ReactNode}) {
         content={children}
         // The complementary role also tells the assistant's screen tools to leave its own panel alone.
         end={
-          <LayoutPanel label="Pace Assistant" role="complementary" width={380} hasDivider padding={0} isScrollable={false}>
-            <AssistantPanel />
-          </LayoutPanel>
+          assistantOpen ? (
+            <LayoutPanel
+              label="Pace Assistant"
+              role="complementary"
+              resizable={assistantSize}
+              hasDivider
+              padding={0}
+              isScrollable={false}>
+              <AssistantPanel onClose={() => setAssistantOpen(false)} />
+            </LayoutPanel>
+          ) : (
+            <LayoutPanel label="Pace Assistant" role="complementary" width={56} hasDivider padding={2} isScrollable={false}>
+              <IconButton
+                variant="ghost"
+                label="Open Pace Assistant"
+                tooltip="Open Pace Assistant"
+                icon={<Icon icon={SparkleIcon} color="accent" />}
+                onClick={() => setAssistantOpen(true)}
+              />
+            </LayoutPanel>
+          )
         }
       />
     </AppShell>

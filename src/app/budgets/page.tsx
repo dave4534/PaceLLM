@@ -21,8 +21,8 @@ import {SuggestedActions} from '@/components/budgets/SuggestedActions';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
 import {ResolvedTab} from '@/components/budgets/ResolvedTab';
-import {BudgetDrawer} from '@/components/budgets/BudgetDrawer';
-import {PersonDrawer} from '@/components/budgets/PersonDrawer';
+import {BudgetDetail} from '@/components/budgets/BudgetDetail';
+import {PersonDetail} from '@/components/budgets/PersonDetail';
 
 export default function BudgetsPage() {
   const router = useRouter();
@@ -41,6 +41,28 @@ export default function BudgetsPage() {
   const openPerson = ui.openPerson;
   // Keep the last item mounted while its panel slides out.
   const budget = ui.budgetId ? (byId.get(ui.budgetId) ?? null) : null;
+
+  const dialogs = (
+    <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
+  );
+
+  // Details open in place of the list, so Pace Assistant stays in view beside them.
+  if (ui.personOpen && ui.personId) {
+    return (
+      <>
+        <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} />
+        {dialogs}
+      </>
+    );
+  }
+  if (ui.budgetOpen && budget) {
+    return (
+      <>
+        <BudgetDetail budget={budget} isOpen onClose={ui.closePanels} onOpenPerson={openPerson} onDelete={askDelete} />
+        {dialogs}
+      </>
+    );
+  }
 
   return (
     <>
@@ -91,20 +113,7 @@ export default function BudgetsPage() {
           </LayoutContent>
         }
       />
-      <BudgetDrawer
-        budget={budget}
-        isOpen={ui.budgetOpen}
-        onClose={ui.closePanels}
-        onOpenPerson={openPerson}
-        onDelete={askDelete}
-      />
-      <DeleteBudgetDialog
-        budget={doomed}
-        isOpen={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        onDeleted={ui.closePanels}
-      />
-      <PersonDrawer personId={ui.personId} isOpen={ui.personOpen} onClose={ui.closePanels} />
+      {dialogs}
     </>
   );
 }

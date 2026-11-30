@@ -279,7 +279,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         await onBudgetsPage();
         u.openPerson(id);
         await wait(450);
-        return {ok: true, opened: `${personName(id)}'s panel`};
+        return {ok: true, opened: `${personName(id)}'s details`};
       }
       case 'openBudget': {
         const {budget: b, close} = findBudget(text('budget'));
@@ -288,10 +288,10 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         if (b.kind === 'Person' && b.personIds[0]) u.openPerson(b.personIds[0]);
         else u.openBudget(b.id);
         await wait(450);
-        return {ok: true, opened: `${b.name} panel`};
+        return {ok: true, opened: `${b.name} details`};
       }
       case 'closePanel': {
-        if (!u.budgetOpen && !u.personOpen) return {ok: false, error: 'No side panel is open.'};
+        if (!u.budgetOpen && !u.personOpen) return {ok: false, error: 'No details are open.'};
         u.closePanels();
         await wait(300);
         return {ok: true};
@@ -429,7 +429,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     const tab = u.tab === 'active' ? 'Active' : u.tab === 'review' ? 'Needs review' : 'Resolved by agent';
     const f = u.filters;
     const filters = [f.status, f.kind !== 'All' && `kind ${f.kind}`, f.type !== 'All' && `type ${f.type}`, f.action !== 'All' && `action ${f.action}`, f.query && `search "${f.query}"`].filter(Boolean);
-    const panel = u.personOpen && u.personId ? `, side panel open for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, side panel open for ${s.byId.get(u.budgetId)?.name}` : '';
+    const panel = u.personOpen && u.personId ? `, showing details for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, showing details for ${s.byId.get(u.budgetId)?.name}` : '';
     return `Budgets page, ${tab} tab${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
   };
 

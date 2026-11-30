@@ -90,7 +90,7 @@ export function ActiveTab({
     {
       key: 'name',
       header: 'Name',
-      width: proportional(3, {minWidth: 190}),
+      width: proportional(2, {minWidth: 180}),
       renderCell: b => (
         <HStack gap={3} vAlign="center">
           <KindMark budget={b} />
@@ -105,7 +105,7 @@ export function ActiveTab({
     {
       key: 'appliesTo',
       header: 'Applies to',
-      width: proportional(1.4, {minWidth: 110}),
+      width: proportional(1.05, {minWidth: 100}),
       renderCell: b => (
         <VStack gap={0}>
           <Text maxLines={1}>{b.appliesTo}</Text>
@@ -115,11 +115,16 @@ export function ActiveTab({
         </VStack>
       ),
     },
-    {key: 'type', header: 'Type', width: proportional(0.8, {minWidth: 70})},
+    {
+    key: 'type',
+    header: 'Type',
+    width: proportional(0.75, {minWidth: 72}),
+    renderCell: b => <Text textWrap="nowrap">{b.type}</Text>,
+  },
     {
       key: 'consumedPercent',
       header: 'Consumed',
-      width: proportional(2, {minWidth: 150}),
+      width: proportional(1.5, {minWidth: 140}),
       renderCell: b => (
         <Consumed
           name={b.name}
@@ -133,7 +138,7 @@ export function ActiveTab({
       key: 'limitUsd',
       header: 'Limit',
       align: 'end',
-      width: proportional(0.9, {minWidth: 80}),
+      width: proportional(0.8, {minWidth: 76}),
       renderCell: b => (
         <Text hasTabularNumbers textWrap="nowrap">
           {usd(b.limitUsd)}
@@ -141,11 +146,16 @@ export function ActiveTab({
         </Text>
       ),
     },
-    {key: 'action', header: 'Action', width: proportional(0.8, {minWidth: 66})},
+    {
+      key: 'action',
+      header: 'Action',
+      width: proportional(0.7, {minWidth: 64}),
+      renderCell: b => <Text textWrap="nowrap">{b.action}</Text>,
+    },
     {
       key: 'id',
       header: '',
-      width: proportional(0.5, {minWidth: 44}),
+      width: proportional(0.4, {minWidth: 40}),
       renderCell: b => (
         <MoreMenu
           label={`More actions for ${b.name}`}
