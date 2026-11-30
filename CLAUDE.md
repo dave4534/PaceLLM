@@ -1,16 +1,32 @@
 # PaceLLM
 
-A clickable prototype for a design assignment about monthly AI budgets. Mock data only, no backend. Runs on Dave's laptop.
+A clickable prototype for a design assignment about monthly AI budgets. Product name: **PaceLLM**. The AI helper is **Pace Assistant**.
+
+@AGENTS.md
+
+## How to talk to Dave
+
+Dave is a designer, new to AI gateways. Use very simple everyday words, short sentences, and a tiny example with names and numbers before any term.
+
+## Hard rules
+
+- **Astryx only.** Every piece of UI is an Astryx component (`@astryxdesign/core`, `@astryxdesign/charts`), in the Pace theme (Neutral, light mode). Under no circumstances create a component out of thin air unless Dave explicitly says to.
+- **When Astryx has no ready-made part:** compose it only from Astryx components and tokens, with no custom styling, and list it in `docs/composed-parts.md` for Dave to review.
+- **Buttons.** `variant="primary"` is yellow 85: the main action on a screen. `variant="approve"` is green 65: saying yes to something proposed (approve, apply). `destructive` is red. Colours live in `themes/pace/pace.theme.ts`; after editing run `npx astryx experimental theme compile themes/pace/pace.theme.ts`.
+- **Icons.** Phosphor, fill weight (`@phosphor-icons/react`), passed through Astryx's `Icon`.
+- **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.
+- **Words.** Every label and message follows `language guidelines.md`. Layout and menu names follow the wireframes.
+- **Menu.** Only Overview and Budgets open. Models, Providers, Logs, People & groups, API keys and Settings show a hover state and do nothing.
+- **AI is real.** Pace Assistant, suggested actions and brief-to-budget call Claude through the server. The key is in `.env.local`, which is never committed. Behaviour follows the AI Chat Kit's `SPEC.md`, rebuilt with Astryx Chat components to look and behave like Claude.
 
 ## Where things live
 
-- **The brief, research and every design decision** sit outside this repo, in `/Users/dave/Documents/daves-workspace/Work/Design Job Search/Interview Processes/Cato/`. This is company material: keep it out of git. The files to read:
-  - `Data model.md`: every decision behind the mock data.
-  - `Policy logic.md`: the budget rules and how conflicts between budgets resolve.
-  - `language guidelines.md`: every word in the UI.
-  - `PRD context.md`: the screens.
+- **The brief, research, wireframes and every design decision** sit outside this repo, in `/Users/dave/Documents/daves-workspace/Work/Design Job Search/Interview Processes/Cato/`. This is company material: keep it out of git. Read:
+  - `Wireframes/`: the basis for every screen.
+  - `PRD context.md`: the screens. `Policy logic.md`: budget rules and conflicts. `Data model.md`: the mock data decisions. `language guidelines.md`: every word in the UI.
 - **Mock data:** `data/`. Read `data/README.md` first. Regenerate with `python3 data/generate.py`; never edit the JSON by hand.
 
 ## Working rules
 
-- After each change, commit and push to GitHub. This repo is public, so nothing from the Cato folder goes in.
+- Fetch current docs with context7 (and `npx astryx component <Name>`) before using a library API.
+- After each change, commit and push to GitHub (`dave4534/PaceLLM`, public). Nothing from the Cato folder goes in.
