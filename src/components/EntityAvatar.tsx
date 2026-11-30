@@ -8,6 +8,7 @@ import {Avatar} from '@astryxdesign/core/Avatar';
 import type {ComponentProps} from 'react';
 import {neutralPalettes} from '@astryxdesign/theme-neutral';
 import {glyphs} from './avatar-glyphs';
+import {modelMarks} from './model-marks';
 
 export type AvatarSize = NonNullable<ComponentProps<typeof Avatar>['size']>;
 // One size for every list row in the product. Change it here and every row follows.
@@ -36,7 +37,7 @@ export function kindOfId(id: string): EntityKind {
 const glyphOf: Record<Exclude<EntityKind, 'person'>, readonly string[]> = {
   group: glyphs.UsersThree,
   org: glyphs.Buildings,
-  agent: glyphs.Robot,
+  agent: glyphs.Sparkle,
   model: glyphs.Cube,
 };
 
@@ -59,6 +60,23 @@ function glyphImage(id: string, kind: Exclude<EntityKind, 'person'>): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
+// A model shows its family's logo mark on a white circle with the lightest gray ring (Dave, 2026-11-30).
+function markOf(id: string): keyof typeof modelMarks | null {
+  if (id.startsWith('claude')) return 'claude';
+  if (id.startsWith('gpt') || id.startsWith('o')) return 'openai';
+  if (id.startsWith('gemini')) return 'gemini';
+  return null;
+}
+function logoImage(mark: keyof typeof modelMarks): string {
+  const tone = neutralPalettes.neutral.light;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="${tone[10]}">` +
+    `<circle cx="24" cy="24" r="23" fill="${tone[100]}" stroke="${tone[90]}" stroke-width="2"/>` +
+    `<g transform="translate(12 12)">${modelMarks[mark]}</g>` +
+    `</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 export function EntityAvatar({
   id,
   name,
@@ -71,6 +89,7 @@ export function EntityAvatar({
   kind?: EntityKind;
 }) {
   const k = kind ?? kindOfId(id);
-  const src = k === 'person' ? photoOf(id) : glyphImage(id, k);
+  const mark = k === 'model' ? markOf(id) : null;
+  const src = k === 'person' ? photoOf(id) : mark ? logoImage(mark) : glyphImage(id, k);
   return <Avatar src={src} name={name} size={size} shape="circle" tooltip={false} />;
 }

@@ -1179,7 +1179,21 @@ def build_summaries(world, people, res, past, budgets):
     active_people = [r for r in s_people if r["status"] != "Deactivated"]
     unused = sum(max(0.0, r["effective_limit_usd"] - r["consumed_usd"]) for r in active_people)
     exceeded = sum(max(0.0, r["consumed_usd"] - r["effective_limit_usd"]) for r in active_people)
+    # October, for the "vs Oct" change on each Overview stat. Limits are taken as they stand today.
+    oct_person = {}
+    for r in past:
+        if r["month"] == "2026-10" and "person" in r["owner"]:
+            oct_person[r["owner"]["person"]] = oct_person.get(r["owner"]["person"], 0) + r["cost_usd"]
+    oct_unused = sum(max(0.0, r["effective_limit_usd"] - oct_person.get(r["person"], 0)) for r in active_people)
+    oct_over = sum(max(0.0, oct_person.get(r["person"], 0) - r["effective_limit_usd"]) for r in active_people)
+    oct_group = {g["group"]: g["consumed_usd_by_month"].get("2026-10", 0) for g in s_groups}
+    for b in budgets:
+        if b["type"] == "shared" and not b["deleted_at"] and b["created_at"] < "2026-11-01":
+            oct_over += max(0.0, oct_group.get(b["targets"]["groups"][0], 0) - b["limit_usd"])
     kpis = {
+        "october_blocked_requests": sum(r["blocked_requests"] for r in past if r["month"] == "2026-10"),
+        "october_unused_individual_allowance_usd": money(oct_unused),
+        "october_exceeded_usd": money(oct_over),
         "month": "2026-11", "as_of": iso(TODAY),
         "consumed_this_month_usd": money(total),
         "consumed_vs_last_month_percent": round(100 * (total - oct_total) / oct_total) if oct_total else None,

@@ -1,61 +1,65 @@
 'use client';
 
-// Two shared Overview parts, so every stat and every Top list looks and reads the same.
+// Shared Overview parts, so every stat, every Top list and every bar row looks and reads the same.
 import type {ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
+import {StackItem} from '@astryxdesign/core/Stack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
-import {Badge} from '@astryxdesign/core/Badge';
+import {Button} from '@astryxdesign/core/Button';
+import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
-// "+12%" beside "vs Oct". More consumption reads as red, less as green, small moves stay neutral.
-// The sign and the words carry the meaning, so it never relies on colour alone.
-export function Change({value, versus = 'vs Oct'}: {value: number | null; versus?: string}) {
-  if (value === null) return <Text type="supporting" color="secondary">New this month</Text>;
-  const variant = Math.abs(value) < 3 ? 'neutral' : value > 0 ? 'red' : 'green';
+// "+12% vs. Oct": the percentage in bold. Red when it got worse, green when it got better, black when it barely moved.
+// On every stat here more is worse (more consumed, more past limits, more blocked, more left unused).
+// The sign carries the meaning too, so it never relies on colour alone.
+export function Change({value}: {value: number | null}) {
+  if (value === null) return null;
+  const color = Math.abs(value) < 3 ? 'primary' : value > 0 ? 'negative' : 'positive';
   return (
-    <HStack gap={1} vAlign="center">
-      <Badge variant={variant} label={`${value > 0 ? '+' : ''}${value}%`} />
-      <Text type="supporting" color="secondary">
-        {versus}
-      </Text>
-    </HStack>
+    <Text color="secondary" hasTabularNumbers>
+      <Text weight="bold" color={color}>
+        {value > 0 ? '+' : ''}
+        {value.toLocaleString('en-US')}%
+      </Text>{' '}
+      vs. Oct
+    </Text>
   );
 }
 
-// Label, then the value, then the change, then any supporting text or chart.
-export function StatTile({label, value, change, children}: {label: string; value: string; change?: ReactNode; children?: ReactNode}) {
+// Label, the value, up to three words right under it, then the change. Nothing else, except a chart.
+export function StatTile({label, value, detail, change, children}: {label: string; value: string; detail: string; change: number | null; children?: ReactNode}) {
   return (
     <Card height="100%">
       <VStack gap={2}>
         <Text type="label" color="secondary">
           {label}
         </Text>
-        <Text type="display-3" weight="bold" hasTabularNumbers>
-          {value}
-        </Text>
-        {change}
+        <VStack gap={0}>
+          <Text type="display-3" weight="bold" hasTabularNumbers>
+            {value}
+          </Text>
+          <Text type="supporting" color="secondary" hasTabularNumbers>
+            {detail}
+          </Text>
+        </VStack>
+        <Change value={change} />
         {children}
       </VStack>
     </Card>
   );
 }
 
-// A ranked list: this month's consumption, its share of the total, and the change vs October.
-export function RankList({title, subtitle, items}: {title: string; subtitle: string; items: Ranked[]}) {
+// A ranked list: the name, who or what it belongs to, and this month's amount.
+export function RankList({title, items}: {title: string; items: Ranked[]}) {
   return (
     <Card height="100%">
       <VStack gap={3}>
-        <VStack gap={1}>
-          <Heading level={2}>{title}</Heading>
-          <Text type="supporting" color="secondary">
-            {subtitle}
-          </Text>
-        </VStack>
+        <Heading level={2}>{title}</Heading>
         <VStack gap={3}>
           {items.map((it, i) => (
             <HStack key={it.id} gap={3} vAlign="center">
@@ -63,28 +67,60 @@ export function RankList({title, subtitle, items}: {title: string; subtitle: str
                 {i + 1}
               </Text>
               <EntityAvatar id={it.id} name={it.name} />
-              <VStack gap={0} width="100%">
-                <HStack hAlign="between" gap={2}>
+              <StackItem size="fill">
+                <VStack gap={0}>
                   <Text weight="medium" maxLines={1}>
                     {it.name}
                   </Text>
-                  <Text weight="semibold" hasTabularNumbers textWrap="nowrap">
-                    {usd(it.usd)}
-                  </Text>
-                </HStack>
-                <HStack hAlign="between" gap={2}>
                   <Text type="supporting" color="secondary" maxLines={1}>
                     {it.detail}
                   </Text>
-                  <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">
-                    {it.share < 1 ? '<1' : it.share}% · {it.change === null ? 'new' : `${it.change > 0 ? '+' : ''}${it.change}%`}
-                  </Text>
-                </HStack>
-              </VStack>
+                </VStack>
+              </StackItem>
+              <Text weight="semibold" hasTabularNumbers textWrap="nowrap">
+                {usd(it.usd)}
+              </Text>
             </HStack>
           ))}
         </VStack>
       </VStack>
     </Card>
+  );
+}
+
+// One row of Budgets at risk and Top users: the label on the left, its bar, then a View button.
+export function BarRow({
+  avatar,
+  name,
+  caption,
+  percent,
+  variant,
+  onView,
+}: {
+  avatar: ReactNode;
+  name: string;
+  caption: string;
+  percent: number;
+  variant: 'neutral' | 'success' | 'warning' | 'error';
+  onView: () => void;
+}) {
+  return (
+    <HStack gap={3} vAlign="center">
+      {avatar}
+      <VStack gap={0} width={210}>
+        <Text weight="medium" maxLines={1}>
+          {name}
+        </Text>
+        <Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>
+          {caption}
+        </Text>
+      </VStack>
+      <StackItem size="fill">
+        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={variant} />
+      </StackItem>
+      <HStack paddingInlineStart={3}>
+        <Button size="sm" label="View" tooltip={`View ${name}`} onClick={onView} />
+      </HStack>
+    </HStack>
   );
 }

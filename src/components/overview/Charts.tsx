@@ -4,13 +4,15 @@
 // (Astryx's chart package is not released yet.) Each chart also has a text summary for screen readers.
 import {Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {HStack} from '@astryxdesign/core/HStack';
+import {Icon} from '@astryxdesign/core/Icon';
+import {OpenIcon} from '@/components/icons';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
-import {daily, DAYS, DEC_1, NOW_DAY, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
+import {daily, DAYS, NOW_DAY, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
-import {compactUsd, percent, usd} from '@/lib/format';
+import {compactUsd, usd} from '@/lib/format';
 import {statusColor} from '@/lib/status-colors';
 
 const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
@@ -34,6 +36,14 @@ function Tip({active, payload, label, unit}: {active?: boolean; payload?: {value
         <Text weight="semibold" hasTabularNumbers>
           {unit === 'usd' ? usd(payload[0].value) : `${payload[0].value} people blocked`}
         </Text>
+        {unit === 'people' && (
+          <HStack gap={1} vAlign="center">
+            <Icon icon={OpenIcon} size="xsm" color="secondary" />
+            <Text type="supporting" color="secondary">
+              Click to view
+            </Text>
+          </HStack>
+        )}
       </VStack>
     </Card>
   );
@@ -42,20 +52,42 @@ function Tip({active, payload, label, unit}: {active?: boolean; payload?: {value
 // Charts get a starting size (initialDimension), so they draw on the first paint instead of waiting to be measured.
 const ticks = [1, 5, 10, 15, 20, 25, 29];
 
-// November (solid, shaded), then December's forecast (dashed), with "Now" on Nov 30 and the Dec 1 reset marked.
+// A short legend: a swatch and up to three words each.
+type Swatch = {label: string; kind: 'line' | 'dashed' | 'dotted' | 'bar'; color: string};
+export function Legend({items}: {items: Swatch[]}) {
+  return (
+    <HStack gap={4} wrap="wrap">
+      {items.map(it => (
+        <HStack key={it.label} gap={1.5} vAlign="center">
+          <svg width="20" height="10" aria-hidden="true">
+            {it.kind === 'bar' ? (
+              <rect x="0" y="1" width="20" height="8" rx="3" fill={it.color} />
+            ) : (
+              <line x1="0" y1="5" x2="20" y2="5" stroke={it.color} strokeWidth="2" strokeDasharray={it.kind === 'dashed' ? '5 4' : it.kind === 'dotted' ? '2 3' : undefined} />
+            )}
+          </svg>
+          <Text type="supporting" color="secondary">
+            {it.label}
+          </Text>
+        </HStack>
+      ))}
+    </HStack>
+  );
+}
+
+// One continuous line: solid to now, then dashed for the forecast (Dave, 2026-11-30).
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
-export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
+export function UsageChart({mode}: {mode: 'cumulative' | 'daily'}) {
   const last = daily[daily.length - 1];
-  const peak = daily.reduce((a, b) => (b.daily > a.daily ? b : a));
+  const end = forecastSeries[forecastSeries.length - 1];
   const forecastKey = mode === 'cumulative' ? 'forecastCumulative' : 'forecastDaily';
-  const top = mode === 'cumulative' ? Math.ceil(Math.max(limitUsd, decemberForecastUsd, last.cumulative) / 10000) * 10000 : ('auto' as const);
-  const share = percent(decemberForecastUsd, limitUsd);
+  const top = mode === 'cumulative' ? Math.ceil((end.forecastCumulative ?? 0) / 20000) * 20000 : ('auto' as const);
   return (
     <VStack gap={2}>
       <VisuallyHidden as="p">
         {mode === 'cumulative'
-          ? `Line chart. November's consumption grew to ${usd(last.cumulative)} by ${last.label}. Budgets reset on Dec 1. At a normal November week's pace, December ends near ${usd(decemberForecastUsd)}, ${share}% of the ${usd(limitUsd)} shared limit for everyone.`
-          : `Line chart of consumption per day. The highest November day was ${peak.label} at ${usd(peak.daily)}. December's forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
+          ? `Line chart. Consumption reached ${usd(last.cumulative)} by ${last.label}. The forecast continues to ${usd(end.forecastCumulative ?? 0)} by Dec 31, of which ${usd(decemberForecastUsd)} is December.`
+          : `Line chart of consumption per day. The latest day, ${last.label}, was ${usd(last.daily)}. The forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={280} initialDimension={{width: 720, height: 280}}>
         <ComposedChart data={forecastSeries} margin={{top: 24, right: 12, left: 0, bottom: 4}} accessibilityLayer={false}>
@@ -69,20 +101,17 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
           <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
           <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
-          {mode === 'cumulative' && (
-            <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 4" label={{value: `Limit ${compactUsd(limitUsd)} a month`, position: 'insideTopLeft', ...labelStyle}} />
-          )}
           <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
-          <ReferenceLine x={DEC_1} stroke={ink} strokeOpacity={0} label={{value: 'Reset Dec 1', position: 'insideBottomLeft', ...labelStyle}} />
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
           <Line type="linear" dataKey={forecastKey} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
         </ComposedChart>
       </ResponsiveContainer>
-      <Text type="supporting" color="secondary">
-        {mode === 'cumulative'
-          ? `Solid: November, consumed to ${last.label} (${usd(last.cumulative)}). Dashed: December forecast, about ${usd(decemberForecastUsd)} (${share}% of the ${usd(limitUsd)} limit), at a normal November week's pace. Budgets reset Dec 1.`
-          : `Solid: consumed per day in November. Dashed: December forecast, ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day, from a normal November week.`}
-      </Text>
+      <Legend
+        items={[
+          {label: 'Consumed', kind: 'line', color: line},
+          {label: 'Forecast', kind: 'dashed', color: line},
+        ]}
+      />
     </VStack>
   );
 }
@@ -141,7 +170,7 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
 }
 
 // Each budget's consumption against its limit: the bar is consumed, the dotted line at 100% is the limit (wireframe A).
-export function BudgetBulletChart({rows, onOpen}: {rows: BudgetBar[]; onOpen?: (b: BudgetBar) => void}) {
+export function BudgetBulletChart({rows}: {rows: BudgetBar[]}) {
   const data = rows.map(r => ({...r, shown: Math.min(r.percent, 150)}));
   return (
     <VStack gap={2}>
@@ -157,19 +186,22 @@ export function BudgetBulletChart({rows, onOpen}: {rows: BudgetBar[]; onOpen?: (
               const r = rows.find(x => x.id === id);
               return r ? `${usd(r.consumedUsd)} of ${usd(r.limitUsd)}` : "";
             }} />
-          <Tooltip content={<BudgetTip rows={rows} />} cursor={{fill: grid}} />
           <ReferenceLine yAxisId="left" x={100} stroke={ink} strokeDasharray="2 3" />
-          <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}
-            onClick={(d: {payload?: BudgetBar}) => d.payload && onOpen?.(d.payload)} cursor={onOpen ? 'pointer' : undefined}>
+          <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}>
             {data.map(r => (
               <Cell key={r.id} fill={r.percent >= 100 ? alarm : r.percent >= 80 ? warn : within} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <Text type="supporting" color="secondary">
-        Bar: consumed this month. Dotted line: the limit. Green: within budget. Mustard: 80% or more. Red: at or past it.
-      </Text>
+      <Legend
+        items={[
+          {label: 'Within budget', kind: 'bar', color: within},
+          {label: 'Near limit', kind: 'bar', color: warn},
+          {label: 'At limit', kind: 'bar', color: alarm},
+          {label: 'Limit', kind: 'dotted', color: ink},
+        ]}
+      />
     </VStack>
   );
 }
@@ -222,19 +254,17 @@ export function UnusedOverChart({rows}: {rows: BudgetBar[]}) {
           <Bar dataKey="over" stackId="d" fill={alarm} isAnimationActive={false} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
-      <HStack hAlign="between" gap={2}>
-        <Text type="supporting" color="secondary" hasTabularNumbers>
-          Left: unused {usd(unused)}
-        </Text>
-        <Text type="supporting" color="secondary" hasTabularNumbers>
-          Right: past the limit {usd(over)}
-        </Text>
-      </HStack>
+      <Legend
+        items={[
+          {label: `Unused ${usd(unused)}`, kind: 'bar', color: ink},
+          {label: `Past limit ${usd(over)}`, kind: 'bar', color: alarm},
+        ]}
+      />
     </VStack>
   );
 }
 
-export function BlockedChart() {
+export function BlockedChart({onOpen}: {onOpen: () => void}) {
   const last = daily[daily.length - 1];
   const first = daily.find(d => d.blocked > 0);
   return (
@@ -243,7 +273,7 @@ export function BlockedChart() {
         Bar chart. Nobody was blocked until {first?.label ?? 'late in the month'}. {last.blocked} people were blocked on {last.label}.
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={200} initialDimension={{width: 360, height: 200}}>
-        <BarChart data={daily} margin={{top: 8, right: 12, left: 0, bottom: 4}} accessibilityLayer={false}>
+        <BarChart data={daily} margin={{top: 8, right: 12, left: 0, bottom: 4}} accessibilityLayer={false} onClick={onOpen} style={{cursor: 'pointer'}}>
           <CartesianGrid horizontal vertical={false} stroke={grid} />
           <XAxis dataKey="day" type="number" domain={[0.5, 29.5]} ticks={ticks} tickFormatter={(v: number) => `Nov ${v}`} tick={tick} axisLine={false} tickLine={false} />
           <YAxis allowDecimals={false} tick={tick} axisLine={false} tickLine={false} width={52} />

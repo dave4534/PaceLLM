@@ -33,6 +33,11 @@ export const paceTheme = defineTheme({
       base: {minHeight: '34px', gap: '10px', borderRadius: '8px', paddingInline: '8px', fontWeight: '400'},
       selected: {fontWeight: '600'},
     },
+    // The change on a stat, e.g. "+12%" (Dave, 2026-11-30): red for worse, green for better.
+    text: {
+      'color:negative': {color: 'var(--color-text-error)'},
+      'color:positive': {color: 'var(--color-text-success)'},
+    },
     button: {
       'variant:primary': {backgroundColor: yellow85, color: ink},
       'variant:approve': {backgroundColor: green45, color: white},

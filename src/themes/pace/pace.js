@@ -318,6 +318,12 @@ export const paceTheme = {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-3-size)",
         "lineHeight": "var(--text-display-3-leading)"
+      },
+      "color:negative": {
+        "color": "var(--color-text-error)"
+      },
+      "color:positive": {
+        "color": "var(--color-text-success)"
       }
     },
     "item": {

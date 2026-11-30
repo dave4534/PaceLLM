@@ -40,6 +40,8 @@ import {
   X,
   Binoculars,
   PencilSimple,
+  ArrowSquareRight,
+  SquaresFour,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -125,3 +127,7 @@ export function SlackIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+// "Click to view": a solid arrow in a square.
+export const OpenIcon = fill(ArrowSquareRight);
+// Customize the Overview: a grid of tiles, so it doesn't read as Settings.
+export const CustomizeIcon = regular(SquaresFour);

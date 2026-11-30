@@ -87,10 +87,13 @@ type MoreKpis = {
   october_by_model_usd: Record<string, number>;
   october_by_source_usd: Record<string, number>;
   over_individual_limits_usd: number;
+  october_blocked_requests: number;
+  october_unused_individual_allowance_usd: number;
+  october_exceeded_usd: number;
 };
 const more = kpisJson as unknown as MoreKpis;
 
-const changeVs = (now: number, before: number | undefined) => (before ? Math.round(((now - before) / before) * 100) : null);
+export const changeVs = (now: number, before: number | undefined) => (before ? Math.round(((now - before) / before) * 100) : null);
 
 // Consumption past a limit: people past their own budget, plus shared budgets past theirs.
 export function exceeded(list: BudgetRow[]) {
@@ -122,18 +125,22 @@ export const weekdayPaceUsd = Math.round(avg(normal.filter(d => !isWeekend(d.day
 export const weekendPaceUsd = Math.round(avg(normal.filter(d => isWeekend(d.day))));
 export const paceUsd = weekdayPaceUsd;
 type SeriesRow = {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number};
+// One continuous line (Dave, 2026-11-30): the dashed forecast picks up exactly where the solid line stops.
 export const forecastSeries: SeriesRow[] = (() => {
   const rows: SeriesRow[] = daily.map(d => ({day: d.day, label: d.label, cumulative: d.cumulative, daily: d.daily}));
-  // Nov 30 is today: no complete data yet, so it has no point. December starts from $0.
-  let total = 0;
-  for (let x = DEC_1; x <= DAYS; x++) {
+  const last = rows[rows.length - 1];
+  last.forecastCumulative = last.cumulative;
+  last.forecastDaily = last.daily;
+  let total = last.cumulative ?? 0;
+  for (let x = last.day + 1; x <= DAYS; x++) {
     const usdToday = isWeekend(x) ? weekendPaceUsd : weekdayPaceUsd;
     total += usdToday;
     rows.push({day: x, label: dayLabel(x), forecastCumulative: Math.round(total), forecastDaily: usdToday});
   }
   return rows;
 })();
-export const decemberForecastUsd = forecastSeries[forecastSeries.length - 1].forecastCumulative ?? 0;
+// December on its own, against the monthly limit.
+export const decemberForecastUsd = forecastSeries.filter(r => r.day >= DEC_1).reduce((t, r) => t + (r.forecastDaily ?? 0), 0);
 
 // Each group or org budget against its limit. Per-user budgets compare everyone's consumption with everyone's allowance.
 export type BudgetBar = {id: string; name: string; consumedUsd: number; limitUsd: number; percent: number; unusedUsd: number; overUsd: number; status: BudgetRow['status']; budget: BudgetRow};
@@ -221,3 +228,10 @@ export const topAgents: Ranked[] = (orgJson as unknown as {sources: Source[]}).s
     };
   })
   .sort((a, z) => z.usd - a.usd);
+
+// The change vs October on each stat.
+export const statChange = {
+  blocked: changeVs(kpis.blocked_requests, more.october_blocked_requests),
+  unused: changeVs(kpis.unused_individual_allowance_usd, more.october_unused_individual_allowance_usd),
+  exceeded: (nowUsd: number) => changeVs(nowUsd, more.october_exceeded_usd),
+};

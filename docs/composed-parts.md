@@ -27,8 +27,11 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Working line | Pace Assistant | `Spinner` + `Text` | The current step and a seconds counter. |
 | Chat cards | Pace Assistant | `Card` + `Avatar` + `Text` + the Budgets table's own Consumed bar | A person's effective budget, or a budget. Shown only when asked. |
 | App note with Undo | Pace Assistant | `Card` + `Text` + `Button` | Posted by the app when the assistant changes data. |
-| Stat tile (`StatTile`) | Overview | `Card` + `Text` + `Badge` | One shared part for all four stats: label, value (bold), change vs Oct as a tinted badge with its sign, then supporting text. Consumed this month adds a split bar by provider (Recharts). Replaces the KPI tiles; the Budgets counts moved into Budgets at risk as buttons. |
-| Ranked list (`RankList`) | Overview: Top groups, Top models, Top agents | `Card` + `Heading` + `Avatar` + `Text` | Rank, name, owner or provider, amount, share and change vs Oct. |
+| Stat tile (`StatTile`) | Overview | `Card` + `Text` | One shared part for all four stats: label, value (bold), up to three words right under it, then the change vs Oct (bold percentage: red worse, green better, black when it barely moved; `negative` and `positive` are custom Text colours in the Pace theme). Consumed this month adds a split bar by provider (Recharts). |
+| Ranked list (`RankList`) | Overview: Top groups, Top models, Top agents | `Card` + `Heading` + `EntityAvatar` + `Text` | Rank, name, owner or provider, amount. Models show their family's logo mark on a white circle; agents show a single sparkle (both drawn by `EntityAvatar`). |
+| Bar row (`BarRow`) | Overview: Budgets at risk, Top users | `EntityAvatar` + `Text` + `ProgressBar` + `Button` | Label on the left, bar, then a View button. No hover-to-button names. |
+| Chart legend (`Legend`) | Overview charts | small swatch + `Text` | Up to three words per item. |
+| Forecast banner | Overview: Consumed this month | `Banner` (info) + `Button` | Under ten words, with a Top spenders action that scrolls to the Top lists. |
 | Consumed against budget, Unused vs past the limit | Overview | Recharts bullet and diverging bars inside `Card`s | From wireframe A. Press a bullet bar to open the budget. |
 | Consumption and blocked-people charts | Overview | Recharts, coloured with Astryx data tokens, inside Astryx `Card`s | Not an Astryx component. Astryx's chart package is unreleased, so this follows Astryx's own dashboard template. Each chart has a text summary for screen readers. |
 | Budgets at risk, Top users | Overview | `Card` + `Button` (ghost) + `ProgressBar` + `Avatar` | Names open the budget or person panel. |
