@@ -22,6 +22,7 @@
 {"date":"2026-11-18","budget":"b_ov_req_06","recipient":{"person":"p_0635"},"channel":"slack_dm","at_percent":80,"consumed_usd":240.56,"limit_usd":300},
 {"date":"2026-11-18","budget":"b_ds_pu","recipient":{"person":"p_0575"},"channel":"slack_dm","at_percent":80,"consumed_usd":202.27,"limit_usd":250},
 {"date":"2026-11-18","budget":"b_ds_pu","recipient":{"person":"p_0578"},"channel":"slack_dm","at_percent":80,"consumed_usd":209.0,"limit_usd":250},
+{"date":"2026-11-18","budget":"b_everyone_shared","recipient":{"admins":true},"channel":"slack_channel","at_percent":80,"consumed_usd":32000.4,"limit_usd":40000},
 {"date":"2026-11-19","budget":"b_ov_req_03","recipient":{"person":"p_0572"},"channel":"slack_dm","at_percent":80,"consumed_usd":241.28,"limit_usd":300},
 {"date":"2026-11-19","budget":"b_ov_req_14","recipient":{"person":"p_0627"},"channel":"slack_dm","at_percent":80,"consumed_usd":243.75,"limit_usd":300},
 {"date":"2026-11-19","budget":"b_ov_req_15","recipient":{"person":"p_0599"},"channel":"slack_dm","at_percent":80,"consumed_usd":241.7,"limit_usd":300},

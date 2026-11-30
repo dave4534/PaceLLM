@@ -23,7 +23,7 @@ import {usd} from '@/lib/format';
 import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
-import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, kpis, projectedUsd, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
+import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, projectedUsd, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
@@ -259,7 +259,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           topUsers: topUsers(s.budgets).map(t => `${t.name} ${usd(t.consumedUsd)} of ${usd(t.limitUsd)}`),
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
           exceeded: usd(exceeded(s.budgets).usd),
-          decemberForecast: `${usd(decemberForecastUsd)} for December at a normal November week's pace (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 60000)} Everyone · Shared limit`,
+          decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared limit`,
           topGroups: topGroups.slice(0, 5).map(r => `${r.name} ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
           topAgents: topAgents.map(r => `${r.name} agent, owned by ${r.detail}: ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
         };

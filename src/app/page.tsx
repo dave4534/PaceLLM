@@ -58,11 +58,11 @@ export default function OverviewPage() {
     router.push('/budgets');
   };
 
-  const limit = everyone?.limitUsd ?? 60000;
+  const limit = everyone?.limitUsd ?? 40000;
   const {crossing} = limitOverlay(limit);
   const forecastLine = crossing
-    ? `December is forecast to pass the ${compactUsd(limit)} limit on ${crossing.label}`
-    : `December is forecast to stay under the ${compactUsd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
+    ? `Forecast: December passes the ${compactUsd(limit)} limit on ${crossing.label}`
+    : `Forecast: December stays under the ${compactUsd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
   // The banner's action jumps to the lists that explain the forecast.
   const showSpenders = () => document.getElementById('top-spenders')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 

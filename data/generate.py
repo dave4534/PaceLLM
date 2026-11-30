@@ -275,7 +275,7 @@ PERSON_ALERT = [{"at_percent": 80, "to": "the person"}]
 BASE_BUDGETS = [
     budget("b_org_default", "Org default", "per_user", "default", {"groups": ["g_everyone"]}, 50, "block", PERSON_ALERT, "2026-06-01",
            note="Each person's own monthly baseline. Built in: can be edited, never deleted."),
-    budget("b_everyone_shared", "Everyone · Shared", "shared", "group", {"groups": ["g_everyone"]}, 60000, "monitor",
+    budget("b_everyone_shared", "Everyone · Shared", "shared", "group", {"groups": ["g_everyone"]}, 40000, "monitor",
            [{"at_percent": 80, "to": "admins"}], "2026-06-01", note="One pool the whole company draws from."),
     budget("b_eng_pu", "Engineering · Per user", "per_user", "group", {"groups": ["g_engineering"]}, 150, "block", PERSON_ALERT, "2026-06-01"),
     budget("b_design_pu", "Design · Per user", "per_user", "group", {"groups": ["g_design"]}, 80, "block", PERSON_ALERT, "2026-06-01"),
@@ -685,7 +685,7 @@ def main():
         return plans
 
     scale = {"ds": 0.75, "platform": 0.55, "sales": 0.9, "rest": 0.55}
-    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 0.74 * 60000}
+    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 44400.0}  # 111% of the $40,000 Everyone · Shared limit
     world_people = people
     src_plans = source_plans(rng, vacationers)
     extra = []
@@ -1296,7 +1296,7 @@ def verify(world, people, res, summaries, budgets, requests):
     c.append(("19 Empty group (AI pilot)", not any(m["group"] == "g_aipilot" for m in world.ms), ""))
     c.append(("20 Deleted group (Hackathon)", sp["p_lior"]["effective_budget"] == "b_design_pu" and any(
         r["owner"].get("person") == "p_lior" for r in recs if r["date"] < "2026-11-18"), ""))
-    c.append(("21 Everyone · Shared", sb["b_everyone_shared"]["status"] in ("Within budget", "Near limit"), "%s%%" % sb["b_everyone_shared"]["consumed_percent"]))
+    c.append(("21 Everyone · Shared", sb["b_everyone_shared"]["status"] == "Exceeded", "%s%%" % sb["b_everyone_shared"]["consumed_percent"]))
     c.append(("22 Person- and group-owned agents", SOURCE["a_code_review"]["owner"] == {"person": "p_ava"} and SOURCE["a_log_summarizer"]["owner"] == {"group": "g_platform"}, ""))
     c.append(("23 Agent no budget blocks (Ticket triage)", all(b["action"] != "block" for b in budgets if b["type"] == "shared" and
               ("g_support" in b["targets"]["groups"] or "g_everyone" in b["targets"]["groups"])), ""))

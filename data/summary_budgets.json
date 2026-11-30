@@ -53,8 +53,8 @@
     "type": "shared",
     "applies_to_people": 1199,
     "consumed_usd": 44430.37,
-    "consumed_percent": 74,
-    "status": "Within budget",
+    "consumed_percent": 111,
+    "status": "Exceeded",
     "ran_out_on": null,
     "active": true,
     "daily_cumulative_usd": [

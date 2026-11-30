@@ -77,7 +77,7 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 
 ## Budgets at a glance
 
-- **Everyone:** Org default $50 per person (Block). Everyone · Shared $60,000 (Monitor), 74% used.
+- **Everyone:** Org default $50 per person (Block). Everyone · Shared $40,000 (Monitor), Exceeded at 111%. It went over in November's last week, and December is forecast to go over around Dec 18.
 - **Engineering:** $150 per person.
 - **Design:** $80 per person.
 - **Data science:** $250 per person, plus a $15,000 shared pool (Block), Near limit at 96%.

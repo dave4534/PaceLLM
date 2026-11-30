@@ -35,7 +35,7 @@
         "g_everyone"
       ]
     },
-    "limit_usd": 60000,
+    "limit_usd": 40000,
     "action": "monitor",
     "hard_cap": false,
     "alerts": [
