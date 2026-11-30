@@ -2,10 +2,10 @@
 
 import {useMemo, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
+import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Grid, GridSpan} from '@astryxdesign/core/Grid';
+import {Grid} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -224,6 +224,13 @@ export function BudgetEditor({
                         : `${original.name} · ${usd(original.limitUsd)} each · Resets Dec 1`}
                     </Text>
                   )}
+                  {/* Says what the red asterisk beside a label means. */}
+                  <Text type="supporting" color="secondary">
+                    <Text type="supporting" color="negative">
+                      *
+                    </Text>{' '}
+                    Required
+                  </Text>
                 </VStack>
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <Button label="Cancel" onClick={() => router.push('/budgets')} />
@@ -252,10 +259,7 @@ export function BudgetEditor({
         }
         content={
           <LayoutContent padding={6}>
-            <VStack gap={5} maxWidth={1240}>
-            <Grid columns={3} gap={5}>
-            <GridSpan columns={2}>
-            <VStack gap={5}>
+            <VStack gap={6} maxWidth={880}>
               {brief && (
                 <Banner
                   status="info"
@@ -267,7 +271,7 @@ export function BudgetEditor({
               )}
 
               <FormSection title="Basics" description="Name the budget and pick who it applies to.">
-                <Grid columns={{minWidth: 240}} gap={4}>
+                <Grid columns={{minWidth: 240}} gap={4} rowGap={8}>
                   <TextInput
                     label="Name"
                     value={name}
@@ -275,14 +279,13 @@ export function BudgetEditor({
                       set({name: v, nameEdited: true});
                       setTouched(t => ({...t, name: true}));
                     }}
-                    description={draft.nameEdited ? 'Shown in lists and on user pages.' : 'Filled in for you. You can edit it.'}
                     isRequired
                     status={touched.name && errors.name ? {type: 'error', message: errors.name} : undefined}
                   />
                   <VStack gap={1}>
                     <Selector
                       label="Applies to"
-                      description={isDefault ? 'Always applies to everyone.' : mode === 'edit' ? "Can't change after creation." : 'Pick a group or a person.'}
+                      disabledMessage={isDefault ? 'Always applies to everyone.' : "Can't change after creation."}
                       placeholder="Pick a group or a person"
                       options={targetOptions}
                       hasSearch
@@ -497,8 +500,23 @@ export function BudgetEditor({
                   </Card>
                 )}
               </FormSection>
+              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
+
+              {mode === 'edit' && (
+                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                  <Text type="supporting" color="secondary">
+                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
+                  </Text>
+                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
+                </HStack>
+              )}
             </VStack>
-            </GridSpan>
+          </LayoutContent>
+        }
+        // Stays in place while the form scrolls. The space to its left and under it is the same 24 px.
+        end={
+          <LayoutPanel label="Budget impact" role="region" width={320} padding={0}>
+            <VStack height="100%" paddingBlock={6} paddingInlineEnd={6}>
               <BudgetImpact
                 draft={draft}
                 row={row}
@@ -513,19 +531,8 @@ export function BudgetEditor({
                 onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
                 onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
               />
-            </Grid>
-              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
-
-              {mode === 'edit' && (
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
-                  </Text>
-                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
-                </HStack>
-              )}
             </VStack>
-          </LayoutContent>
+          </LayoutPanel>
         }
       />
       <AddAlertDialog

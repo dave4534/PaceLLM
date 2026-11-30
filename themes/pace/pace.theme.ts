@@ -27,6 +27,8 @@ export const paceTheme = defineTheme({
     // The menu and Pace Assistant sit on white.
     'app-shell-sidenav': {base: {backgroundColor: 'var(--color-background-surface)'}},
     'layout-panel': {base: {backgroundColor: 'var(--color-background-surface)'}},
+    // Room inside every card (Dave, 2026-11-30): 24 px on all four sides, up from 12.
+    card: {base: {padding: 'var(--spacing-6)'}},
     // Menu rows sized like Dave's reference (appcharge): 34 px rows, 10 px gap, 8 px corners.
     'side-nav': {base: {paddingInline: '8px'}},
     'side-nav-item': {

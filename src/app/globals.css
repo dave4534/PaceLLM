@@ -78,3 +78,22 @@
   .pace-fold, .pace-fold-closed { transition: none; }
   .pace-side-panel, .pace-side-panel-scrim { animation: none; }
 }
+
+/* Required fields (Dave, 2026-11-30): a red asterisk after the label, in place of the word "Required".
+   Astryx has no setting for this, so it restyles the marker inside its documented label class.
+   The word stays in the page for screen readers. */
+.astryx-field-label > span:has(> span[aria-hidden='true']) {
+  font-size: 0;
+}
+.astryx-field-label > span:has(> span[aria-hidden='true'])::after {
+  content: '*';
+  font-size: 0.875rem;
+  margin-inline-start: 2px;
+  color: var(--color-text-error);
+}
+
+/* The Budget impact panel sits on the gray page, not on white like Pace Assistant.
+   LayoutPanel has one theme target for every panel, so this picks it by its label. */
+.astryx-layout-panel[aria-label='Budget impact'] {
+  background-color: transparent;
+}

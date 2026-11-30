@@ -27,7 +27,7 @@ export function FormSection({
 }) {
   return (
     <Card height={height}>
-      <VStack gap={4}>
+      <VStack gap={5}>
         <HStack hAlign="between" vAlign="start" gap={3}>
           <VStack gap={0.5}>
             <HStack gap={2} vAlign="center">
@@ -38,7 +38,8 @@ export function FormSection({
           </VStack>
           {action}
         </HStack>
-        {children}
+        {/* Rows inside a section sit 32 px apart, so each control reads as its own row. */}
+        <VStack gap={8}>{children}</VStack>
       </VStack>
     </Card>
   );

@@ -18,7 +18,7 @@ import type {Draft} from '@/lib/draft';
 import {alertAudience, targetName} from '@/lib/draft';
 import {FormSection} from './FormSection';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {BellIcon, CalendarIcon, GaugeIcon, PeopleIcon, ShieldIcon, TelescopeFillIcon, WarningIcon} from '../icons';
+import {BellIcon, CalendarIcon, GaugeIcon, ShieldIcon, TelescopeFillIcon, WarningIcon} from '../icons';
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -84,6 +84,7 @@ export function BudgetImpact({
   if (!row || !impact) {
     return (
       <Card height="100%">
+        <VStack height="100%" vAlign="center" hAlign="center">
         <EmptyState
           isCompact
           headingLevel={2}
@@ -91,6 +92,7 @@ export function BudgetImpact({
           title="Budget impact"
           description="Appears once you pick who it applies to and a monthly limit."
         />
+        </VStack>
       </Card>
     );
   }
@@ -112,10 +114,6 @@ export function BudgetImpact({
       : row.hardCap
         ? `${people(n)} get ${usd(row.limitUsd)} each, as a hard cap.`
         : `${people(n)} get ${usd(row.limitUsd)} a month each. ${row.action} at 100%.`;
-
-  const who = shared
-    ? `${people(n)} count toward it. Their own budgets don't change.`
-    : `Effective budgets: ${impact.up.length} go up, ${impact.down.length} go down, ${impact.same.length} stay.`;
 
   const consumedSoFar = shared ? impact.sharedConsumedUsd : 0;
   const takes = shared
@@ -165,16 +163,14 @@ export function BudgetImpact({
     <>
       <FormSection title="Budget impact" description={caption} height="100%">
         <VStack gap={3}>
-          <Row icon={GaugeIcon} title="What it does" text={what} />
-          <Divider />
           <Row
-            icon={PeopleIcon}
-            title="Who's affected"
-            text={who}
+            icon={GaugeIcon}
+            title="What it does"
+            text={what}
             actions={n > 0 ? <Button size="sm" label={`View ${people(n)}`} onClick={() => setListOpen('all')} /> : undefined}
           />
           <Divider />
-          <Row icon={CalendarIcon} title="Takes effect" text={takes} />
+          <Row icon={CalendarIcon} title="When it applies" text={takes} />
 
           {duplicate && (
             <>
