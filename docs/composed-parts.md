@@ -25,3 +25,6 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Working line | Pace Assistant | `Spinner` + `Text` | The current step and a seconds counter. |
 | Chat cards | Pace Assistant | `Card` + `Avatar` + `Text` + the Budgets table's own Consumed bar | A person's effective budget, or a budget. Shown only when asked. |
 | App note with Undo | Pace Assistant | `Card` + `Text` + `Button` | Posted by the app when the assistant changes data. |
+| KPI tiles | Overview | `Card` + `Text` | Labels from language guidelines, decision 27. The Budgets tile's View buttons open the filtered list. |
+| Consumption and blocked-people charts | Overview | Recharts, coloured with Astryx data tokens, inside Astryx `Card`s | Not an Astryx component. Astryx's chart package is unreleased, so this follows Astryx's own dashboard template. Each chart has a text summary for screen readers. |
+| Budgets at risk, Top users, Consumed by model | Overview | `Card` + `Button` (ghost) + `ProgressBar` + `Avatar` | Names open the budget or person panel. |

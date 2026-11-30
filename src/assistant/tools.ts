@@ -59,6 +59,13 @@ export const tools: ToolDef[] = [
     ),
   },
 
+  {
+    name: 'getOverview',
+    description:
+      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, and unused allowance.',
+    input_schema: obj({}),
+  },
+
   // ---- Working the screen ----
   {
     name: 'goTo',
@@ -167,6 +174,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   getPerson: ['Working out the effective budget', 'Worked out the effective budget'],
   listRequests: ['Checking requests', 'Checked requests'],
   previewChange: ['Working out the impact', 'Worked out the impact'],
+  getOverview: ['Reading this month\'s numbers', 'Read this month\'s numbers'],
   goTo: ['Opening the page', 'Opened the page'],
   openPerson: ['Opening the person', 'Opened the person'],
   openBudget: ['Opening the budget', 'Opened the budget'],

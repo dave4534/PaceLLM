@@ -11,6 +11,7 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 ## Hard rules
 
 - **Astryx only.** Every piece of UI is an Astryx component (`@astryxdesign/core`, `@astryxdesign/charts`), in the Pace theme (Neutral, light mode). Under no circumstances create a component out of thin air unless Dave explicitly says to.
+- **One exception: charts.** The Overview charts use Recharts with Astryx data colour tokens, as Astryx's own dashboard template does, because `@astryxdesign/charts` is not released. Swap to it when it is.
 - **When Astryx has no ready-made part:** compose it only from Astryx components and tokens, with no custom styling, and list it in `docs/composed-parts.md` for Dave to review.
 - **Buttons.** `variant="primary"` is yellow 85: the main action on a screen. `variant="approve"` is green 65: saying yes to something proposed (approve, apply). `destructive` is red. Colours live in `themes/pace/pace.theme.ts`; after editing run `npx astryx experimental theme compile themes/pace/pace.theme.ts`.
 - **Icons.** Phosphor, fill weight (`@phosphor-icons/react`), passed through Astryx's `Icon`.

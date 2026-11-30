@@ -23,6 +23,8 @@ import {usd} from '@/lib/format';
 import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
+import {atRisk, byModel, byProvider, daily, kpis, projectedUsd, topUsers} from '@/lib/overview';
+import {countByStatus} from '@/lib/data';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
 
@@ -223,6 +225,26 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
           needsFinanceSignOff: i.monthlyIncreaseUsd > 1000,
           saved: false,
+        };
+      }
+      case 'getOverview': {
+        const last = daily[daily.length - 1];
+        return {
+          ok: true,
+          month: 'November 2026',
+          dataThrough: last.label,
+          consumed: usd(kpis.consumed_this_month_usd),
+          vsOctober: `${kpis.consumed_vs_last_month_percent >= 0 ? '+' : ''}${kpis.consumed_vs_last_month_percent}%`,
+          projectedByDec1: usd(projectedUsd),
+          blockedRequests: kpis.blocked_requests,
+          peopleWhoHitALimit: `${kpis.people_who_hit_a_limit} (${kpis.hit_a_limit_percent}%)`,
+          peopleBlockedOnLatestDay: last.blocked,
+          budgets: {blocked: countByStatus(s.budgets, 'Blocked'), exceeded: countByStatus(s.budgets, 'Exceeded'), nearLimit: countByStatus(s.budgets, 'Near limit')},
+          budgetsAtRisk: atRisk(s.budgets).map(brief),
+          byProvider: byProvider.map(p => `${p.name} ${usd(p.usd)} (${p.share}%)`),
+          byModel: byModel.map(m => `${m.name} ${usd(m.usd)} (${m.share}%)`),
+          topUsers: topUsers(s.budgets).map(t => `${t.name} ${usd(t.consumedUsd)} of ${usd(t.limitUsd)}`),
+          unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
         };
       }
 
