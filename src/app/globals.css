@@ -97,3 +97,10 @@
 .astryx-layout-panel[aria-label='Budget impact'] {
   background-color: transparent;
 }
+
+/* The budget form and Budget impact scroll without showing a scrollbar at all (Dave, 2026-11-30).
+   It also keeps the gap between them at exactly 24 px. */
+.astryx-layout-content[aria-label='Budget form'],
+.astryx-layout-panel[aria-label='Budget impact'] {
+  scrollbar-width: none !important;
+}

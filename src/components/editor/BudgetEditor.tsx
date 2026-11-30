@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -25,13 +25,14 @@ import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
 import {useToast} from '@astryxdesign/core/Toast';
+import {Spinner} from '@astryxdesign/core/Spinner';
 import {firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
 import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
-import {alertAudience, autoName, fillMessage, presetsFor, standardMessage, targetName, toRow, type AlertDef, type Draft} from '@/lib/draft';
+import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft, type Version} from '@/lib/draft';
 import type {BriefDraft} from '@/lib/brief';
-import {BellIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {BellIcon, CheckIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
 import {BudgetImpact} from './BudgetImpact';
@@ -56,12 +57,14 @@ export function BudgetEditor({
   original,
   brief,
   onEditBrief,
+  hasSavedDraft = false,
 }: {
   mode: 'new' | 'edit';
   initial: Draft;
   original?: BudgetRow;
   brief?: BriefInfo;
   onEditBrief?: () => void;
+  hasSavedDraft?: boolean; // the form opened on an autosaved draft
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -73,7 +76,33 @@ export function BudgetEditor({
   const [alertDialog, setAlertDialog] = useState<{key: number; isOpen: boolean; editing?: AlertDef}>({key: 0, isOpen: false});
   const [previewAt, setPreviewAt] = useState<number | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const set = (patch: Partial<Draft>) => setDraft(d => ({...d, ...patch}));
+  // Edit budget autosaves the form as a draft a moment after each change, and says so beside Cancel.
+  const [saving, setSaving] = useState<'idle' | 'saving' | 'saved'>(hasSavedDraft ? 'saved' : 'idle');
+  const [edited, setEdited] = useState(false);
+  const set = (patch: Partial<Draft>) => {
+    setDraft(d => ({...d, ...patch}));
+    if (mode === 'edit') {
+      setEdited(true);
+      setSaving('saving');
+    }
+  };
+  useEffect(() => {
+    if (mode !== 'edit' || !edited) return;
+    const t = setTimeout(() => {
+      savedDrafts.set(draft.id, draft);
+      setSaving('saved');
+    }, 900);
+    return () => clearTimeout(t);
+  }, [mode, edited, draft]);
+  const leave = () => {
+    savedDrafts.delete(draft.id);
+    router.push('/budgets');
+  };
+  const versions = useMemo(() => (original ? versionsOf(original) : []), [original]);
+  const loadVersion = (v: Version) => {
+    set({limit: v.limit, action: draft.hardCap ? 'Block' : v.action});
+    toast({body: `Version ${v.n} loaded: ${usd(v.limit)}, ${v.action}. Nothing changes until you save.`});
+  };
 
   const person = draft.target?.kind === 'person';
   const isDefault = original?.source === 'default';
@@ -128,6 +157,7 @@ export function BudgetEditor({
         options: [...groups.values()].map(g => ({
           value: `group:${g.id}`,
           label: g.name,
+          icon: <EntityAvatar id={g.id} name={g.name} size={24} />,
           description: `Group · ${membersOf(g.id).length.toLocaleString('en-US')} people`,
         })),
       },
@@ -137,6 +167,7 @@ export function BudgetEditor({
         options: suggestedPeople(budgets, initial.target?.kind === 'person' ? initial.target.id : undefined).map(id => ({
           value: `person:${id}`,
           label: people.get(id)!.name,
+          icon: <EntityAvatar id={id} name={people.get(id)!.name} size={24} />,
           description: `Person · ${people.get(id)!.title}`,
         })),
       },
@@ -147,8 +178,12 @@ export function BudgetEditor({
   const submit = () => {
     if (blocked || !row || !impact) return;
     if (needsSignOff) {
-      toast({body: `Request sent to #finance-approvals. ${row.name} stays at ${usd(original!.limitUsd)} until someone approves.`});
-      router.push('/budgets');
+      // A longer read than most toasts, so it stays up 12 seconds, not 5.
+      toast({
+        body: `Request sent to #finance-approvals. ${row.name} stays at ${usd(original!.limitUsd)} until someone approves.`,
+        autoHideDuration: 12000,
+      });
+      leave();
       return;
     }
     save(row);
@@ -162,7 +197,7 @@ export function BudgetEditor({
             ? `Override set: ${firstName(draft.target!.id)}, ${usd(row.limitUsd)}.`
             : `${row.name} created. ${row.type === 'Shared' ? `${who} share it.` : `Effective budgets updated for ${who}.`}`,
     });
-    router.push('/budgets');
+    leave();
   };
 
   const fromBrief = (reason?: string) =>
@@ -233,14 +268,47 @@ export function BudgetEditor({
                   </Text>
                 </VStack>
                 <HStack gap={2} vAlign="center" wrap="wrap">
-                  <Button label="Cancel" onClick={() => router.push('/budgets')} />
+                  {mode === 'edit' && saving !== 'idle' && (
+                    <HStack gap={1} vAlign="center">
+                      {saving === 'saving' ? <Spinner size="sm" /> : <Icon icon={CheckIcon} size="sm" color="secondary" />}
+                      <Text type="supporting" color="secondary" role="status">
+                        {saving === 'saving' ? 'Saving draft' : 'Draft saved'}
+                      </Text>
+                    </HStack>
+                  )}
+                  <Button label="Cancel" onClick={leave} />
                   {original && (
                     <DropdownMenu
                       button={{label: 'Version history', icon: <Icon icon={HistoryIcon} />}}
                       alignment="end"
+                      menuWidth={300}
                       items={[
-                        {type: 'section', title: 'Current version', items: [{label: `${usd(original.limitUsd)} · ${original.action}`, description: 'Alex Rivera · in effect now', isDisabled: true}]},
-                        {type: 'section', title: 'Earlier', items: [{label: 'Created', description: 'Alex Rivera · the first version', isDisabled: true}]},
+                        {
+                          label: 'Current version',
+                          description: `${usd(original.limitUsd)} · ${original.action} · in effect now`,
+                          icon: <Icon icon={CheckIcon} color="accent" />,
+                          endContent: (
+                            <Text type="supporting" color="secondary">
+                              v{versions.length + 1}
+                            </Text>
+                          ),
+                          onClick: () => loadVersion({n: versions.length + 1, when: '', by: '', byId: '', limit: original.limitUsd, action: original.action}),
+                        },
+                        {
+                          type: 'section',
+                          title: `${versions.length} autosave versions`,
+                          items: versions.map(v => ({
+                            label: v.when,
+                            description: `${v.by} · ${usd(v.limit)} · ${v.action}`,
+                            icon: <EntityAvatar id={v.byId} name={v.by} size={24} />,
+                            endContent: (
+                              <Text type="supporting" color="secondary">
+                                v{v.n}
+                              </Text>
+                            ),
+                            onClick: () => loadVersion(v),
+                          })),
+                        },
                       ]}
                     />
                   )}
@@ -258,8 +326,8 @@ export function BudgetEditor({
           </LayoutHeader>
         }
         content={
-          <LayoutContent padding={6}>
-            <VStack gap={6} maxWidth={880}>
+          <LayoutContent padding={6} role="region" label="Budget form">
+            <VStack gap={6}>
               {brief && (
                 <Banner
                   status="info"
@@ -500,7 +568,6 @@ export function BudgetEditor({
                   </Card>
                 )}
               </FormSection>
-              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
 
               {mode === 'edit' && (
                 <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">

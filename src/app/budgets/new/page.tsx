@@ -4,6 +4,7 @@ import {Suspense, useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
+import {useFreshOnReturn} from '@/lib/fresh';
 import {people} from '@/lib/data';
 import {draftFrom, emptyDraft, type Draft} from '@/lib/draft';
 import {findTarget, type BriefResult} from '@/lib/brief';
@@ -69,9 +70,11 @@ function NewBudget() {
 }
 
 function Keyed() {
-  // A new key remounts the form when the assistant hands over another draft.
+  // A new key remounts the form when the assistant hands over another draft,
+  // and each time the admin comes back to this page, so it always opens on the brief.
   const k = useSearchParams().get('k') ?? 'form';
-  return <NewBudget key={k} />;
+  const visit = useFreshOnReturn();
+  return <NewBudget key={`${k}:${visit}`} />;
 }
 
 export default function NewBudgetPage() {

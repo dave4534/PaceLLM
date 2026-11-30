@@ -23,7 +23,8 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Alert rows | New and edit budget | `Item` + `Icon` + `IconButton`s + `Divider` | One row per alert: "Alert at 80%", how it is sent, Standard or Custom message, Edit and Remove. |
 | Form section (`FormSection`) | Every form | `Card` + `Heading` + `Text` | Title, one line on what the part is for, an optional action at the far right, then the fields. |
 | "From your brief" notes | New budget | `Icon` + `Text` | Pace Assistant's one-line reason under each field it filled. |
-| Version history | Edit budget | `DropdownMenu` | Placeholder: the mock data has no edit history, only when a budget was created. |
+| Version history | Edit budget | `DropdownMenu` + `EntityAvatar` + `Text` | Current version with its number, then a group of autosave versions: date, who, limit and action, number. Picking one loads it into the form. The three earlier versions are made up from the budget, since the mock data has no edit history. |
+| Autosave status | Edit budget, left of Cancel | `Spinner` or `Icon` + `Text` | "Saving draft", then "Draft saved". The draft is kept in memory and comes back if the admin returns. |
 | Pace Assistant panel | Every page | Astryx `ChatLayout`, `ChatMessageList`, `ChatMessage`, `ChatMessageBubble`, `ChatToolCalls`, `ChatComposer`, `ChatDictationButton`, `Markdown` | Behaviour from the AI Chat Kit's SPEC.md. Steps fold to "Checked N things". Copy and Try again sit under each answer. |
 | Working line | Pace Assistant | `Spinner` + `Text` | The current step and a seconds counter. |
 | Chat cards | Pace Assistant | `Card` + `Avatar` + `Text` + the Budgets table's own Consumed bar | A person's effective budget, or a budget. Shown only when asked. |

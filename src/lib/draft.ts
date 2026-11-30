@@ -130,3 +130,20 @@ export function presetsFor(groupId: string): {label: string; amount: number; cov
   ];
   return out.filter((p, i) => i === 0 || p.amount > out[i - 1].amount);
 }
+
+// Edit budget autosaves the form as a draft while the admin types. The live budget only changes on
+// "Save changes". Kept in memory: the prototype has no server to save to.
+export const savedDrafts = new Map<string, Draft>();
+
+export type Version = {n: number; when: string; by: string; byId: string; limit: number; action: Draft['action']};
+
+// Earlier versions of a budget. The mock data has no edit history, so these are made up from the
+// budget itself: it started lower and was raised twice.
+export function versionsOf(b: BudgetRow): Version[] {
+  const step = (f: number) => Math.max(10, Math.round((b.limitUsd * f) / 10) * 10);
+  return [
+    {n: 3, when: 'Nov 29, 10:21 PM', by: 'Alex Rivera', byId: 'p_alex', limit: b.limitUsd, action: b.action === 'Block' ? 'Monitor' : 'Block'},
+    {n: 2, when: 'Nov 28, 9:21 PM', by: 'Pace Assistant', byId: 'a_pace_assistant', limit: step(0.8), action: b.action},
+    {n: 1, when: 'Nov 27, 10:21 PM', by: 'Alex Rivera', byId: 'p_alex', limit: step(0.6), action: b.action},
+  ];
+}
