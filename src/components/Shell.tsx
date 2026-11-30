@@ -35,6 +35,8 @@ const noop = () => {};
 export function Shell({children}: {children: ReactNode}) {
   const path = usePathname();
   const onBudgets = path.startsWith('/budgets');
+  // The end-user view is another tool's screen: no admin menu and no assistant.
+  if (path.startsWith('/blocked')) return <>{children}</>;
 
   return (
     <AssistantProvider>

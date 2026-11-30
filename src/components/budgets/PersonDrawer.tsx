@@ -260,6 +260,7 @@ export function PersonDrawer({
           <LayoutFooter hasDivider>
             <HStack hAlign="end" gap={2} wrap="wrap">
               <Button label="Copy link" onClick={() => toast({body: 'Link copied.'})} />
+              <Button label={`See what ${who} sees`} href={`/blocked/${personId}`} />
               <Button
                 variant="primary"
                 label={eff.source === 'override' ? 'Edit override' : 'Add override'}
