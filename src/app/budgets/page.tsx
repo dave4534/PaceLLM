@@ -8,23 +8,14 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Table, pixel, type TableColumn} from '@astryxdesign/core/Table';
+import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
-import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {Token} from '@astryxdesign/core/Token';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {budgets, countByStatus, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {PlusIcon} from '@/components/icons';
-
-const statusVariant: Record<BudgetStatus, 'success' | 'warning' | 'error' | 'neutral'> = {
-  'Within budget': 'success',
-  'Near limit': 'warning',
-  Exceeded: 'warning',
-  Blocked: 'error',
-  'Applies to no one': 'neutral',
-};
 
 const barVariant: Record<BudgetStatus, 'neutral' | 'warning' | 'error'> = {
   'Within budget': 'neutral',
@@ -40,7 +31,7 @@ const columns: TableColumn<BudgetRow>[] = [
   {
     key: 'name',
     header: 'Name',
-    width: pixel(260),
+    width: proportional(3, {minWidth: 190}),
     renderCell: b => (
       <HStack gap={2} vAlign="center" wrap="wrap">
         <Text weight="semibold" textWrap="nowrap">{b.name}</Text>
@@ -52,6 +43,7 @@ const columns: TableColumn<BudgetRow>[] = [
   {
     key: 'appliesTo',
     header: 'Applies to',
+    width: proportional(2, {minWidth: 140}),
     renderCell: b => (
       <VStack gap={0}>
         <Text maxLines={1}>{b.appliesTo}</Text>
@@ -61,11 +53,11 @@ const columns: TableColumn<BudgetRow>[] = [
       </VStack>
     ),
   },
-  {key: 'type', header: 'Type'},
+  {key: 'type', header: 'Type', width: proportional(1, {minWidth: 80})},
   {
     key: 'consumedPercent',
     header: 'Consumed',
-    width: pixel(220),
+    width: proportional(2.5, {minWidth: 190}),
     renderCell: b => (
       <VStack gap={1}>
         <ProgressBar
@@ -75,8 +67,9 @@ const columns: TableColumn<BudgetRow>[] = [
           variant={barVariant[b.status]}
         />
         <Text type="supporting" hasTabularNumbers>
+          {b.status} ·{' '}
           {b.type === 'Per user' && b.people > 1
-            ? `Highest: ${b.consumedPercent}% consumed`
+            ? `highest ${b.consumedPercent}% consumed`
             : `${b.consumedPercent}% consumed`}
         </Text>
       </VStack>
@@ -85,26 +78,16 @@ const columns: TableColumn<BudgetRow>[] = [
   {
     key: 'limitUsd',
     header: 'Limit',
+    width: proportional(1.2, {minWidth: 90}),
     align: 'end',
     renderCell: b => (
-      <Text hasTabularNumbers>
+      <Text hasTabularNumbers textWrap="nowrap">
         {usd(b.limitUsd)}
         {b.type === 'Per user' ? ' each' : ''}
       </Text>
     ),
   },
-  {key: 'action', header: 'Action'},
-  {
-    key: 'status',
-    header: 'Status',
-    width: pixel(170),
-    renderCell: b => (
-      <HStack gap={2} vAlign="center">
-        <StatusDot variant={statusVariant[b.status]} label={b.status} />
-        <Text textWrap="nowrap">{b.status}</Text>
-      </HStack>
-    ),
-  },
+  {key: 'action', header: 'Action', width: proportional(1, {minWidth: 80})},
 ];
 
 export default function BudgetsPage() {
