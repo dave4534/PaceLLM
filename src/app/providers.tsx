@@ -5,11 +5,14 @@ import type {ReactNode} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {themes, defaultThemeSlug} from '@/astryx-themes';
+import {BudgetStore} from '@/lib/store';
 
 export function Providers({children}: {children: ReactNode}) {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="light">
-      <LinkProvider component={Link}>{children}</LinkProvider>
+      <LinkProvider component={Link}>
+        <BudgetStore>{children}</BudgetStore>
+      </LinkProvider>
     </Theme>
   );
 }

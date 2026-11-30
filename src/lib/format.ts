@@ -22,3 +22,8 @@ export function tokens(usdAmount: number): string {
   if (n >= 1e3) return short(n / 1e3) + 'K';
   return Math.round(n).toString();
 }
+
+// "Design's", but "Contractors'".
+export function poss(name: string): string {
+  return name.endsWith('s') ? `${name}'` : `${name}'s`;
+}

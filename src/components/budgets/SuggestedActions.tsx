@@ -9,7 +9,8 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {budgets, forecastOf, type BudgetRow} from '@/lib/data';
+import {forecastOf, type BudgetRow} from '@/lib/data';
+import {useBudgets} from '@/lib/store';
 import {usd} from '@/lib/format';
 import {InfoIcon, RepeatIcon, SparkleIcon, WarningIcon} from '../icons';
 
@@ -60,6 +61,7 @@ function suggestionsFrom(rows: BudgetRow[]): Suggestion[] {
 }
 
 export function SuggestedActions({onOpen}: {onOpen: (b: BudgetRow) => void}) {
+  const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const items = suggestionsFrom(budgets).filter(s => !dismissed.includes(s.budget.id));
   if (items.length === 0) return null;

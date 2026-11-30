@@ -109,6 +109,9 @@ export function firstName(id: string): string {
 export function groupNamesOf(personId: string): string[] {
   return (groupsOfPerson.get(personId) ?? []).map(g => groups.get(g)?.name ?? g);
 }
+export function groupIdsOf(personId: string): string[] {
+  return groupsOfPerson.get(personId) ?? [];
+}
 export function membersOf(groupId: string): string[] {
   return peopleOfGroup.get(groupId) ?? [];
 }

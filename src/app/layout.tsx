@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import {Suspense} from 'react';
 import './globals.css';
 import {Providers} from './providers';
 import {Shell} from '@/components/Shell';
@@ -13,7 +14,9 @@ export default function RootLayout({children}: LayoutProps<'/'>) {
     <html lang="en">
       <body>
         <Providers>
-          <Shell>{children}</Shell>
+          <Suspense>
+            <Shell>{children}</Shell>
+          </Suspense>
         </Providers>
       </body>
     </html>

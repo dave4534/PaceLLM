@@ -14,6 +14,7 @@ import {Avatar} from '@astryxdesign/core/Avatar';
 import {Divider} from '@astryxdesign/core/Divider';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {useToast} from '@astryxdesign/core/Toast';
+import {useRouter} from 'next/navigation';
 import {forecastOf, groups, personName, topConsumers, type BudgetRow} from '@/lib/data';
 import {tokens, usd} from '@/lib/format';
 import {Consumed, KindMark} from './parts';
@@ -36,13 +37,16 @@ export function BudgetDrawer({
   isOpen,
   onClose,
   onOpenPerson,
+  onDelete,
 }: {
   budget: BudgetRow | null;
   isOpen: boolean;
   onClose: () => void;
   onOpenPerson: (personId: string) => void;
+  onDelete: (b: BudgetRow) => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
   if (!budget) return null;
   const b = budget;
   const f = forecastOf(b);
@@ -50,7 +54,6 @@ export function BudgetDrawer({
   const owner = groups.get(b.groupIds[0] ?? '')?.owner;
   const top = topConsumers(b);
   const topMax = Math.max(...top.map(t => t.consumedUsd), 1);
-  const soon = () => toast({body: 'This step comes with the edit budget screens.'});
 
   const subtitle = [
     b.kind,
@@ -152,11 +155,11 @@ export function BudgetDrawer({
         footer={
           <LayoutFooter hasDivider>
             <HStack hAlign="between" gap={2} wrap="wrap">
-              {b.source === 'default' ? <Text> </Text> : <Button variant="destructive" label="Delete budget" onClick={soon} />}
+              {b.source === 'default' ? <Text> </Text> : <Button variant="destructive" label="Delete budget" onClick={() => onDelete(b)} />}
               <HStack gap={2} wrap="wrap">
                 <Button label="Copy link" onClick={() => toast({body: 'Link copied.'})} />
-                <Button label="Duplicate" onClick={soon} />
-                <Button variant="primary" label="Edit budget" onClick={soon} />
+                <Button label="Duplicate" onClick={() => router.push(`/budgets/new?from=${b.id}`)} />
+                <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
               </HStack>
             </HStack>
           </LayoutFooter>

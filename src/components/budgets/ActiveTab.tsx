@@ -1,6 +1,7 @@
 'use client';
 
 import {useMemo, useState} from 'react';
+import {useRouter} from 'next/navigation';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -18,19 +19,18 @@ import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
 import {
-  budgets,
   countByStatus,
   groupNamesOf,
   groups,
-  budgetById,
   membersOf,
   people,
   personName,
-  personSummaries,
   type BudgetRow,
   type BudgetStatus,
 } from '@/lib/data';
 import {usd} from '@/lib/format';
+import {useBudgets} from '@/lib/store';
+import {resolve} from '@/lib/engine';
 import {BudgetsIcon, MoreIcon, PeopleIcon} from '../icons';
 import {Consumed, KindMark} from './parts';
 
@@ -42,11 +42,15 @@ const actions = ['All', 'Monitor', 'Block'];
 export function ActiveTab({
   onOpenBudget,
   onOpenPerson,
+  onDelete,
 }: {
   onOpenBudget: (b: BudgetRow) => void;
   onOpenPerson: (personId: string) => void;
+  onDelete: (b: BudgetRow) => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
+  const {budgets} = useBudgets();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<BudgetStatus | null>(null);
   const [kind, setKind] = useState('All');
@@ -56,7 +60,6 @@ export function ActiveTab({
 
   const open = (b: BudgetRow) =>
     b.kind === 'Person' && b.personIds[0] ? onOpenPerson(b.personIds[0]) : onOpenBudget(b);
-  const soon = () => toast({body: 'This step comes with the edit budget screens.'});
 
   const rows = useMemo(
     () =>
@@ -67,7 +70,7 @@ export function ActiveTab({
           (type === 'All' || b.type === type) &&
           (action === 'All' || b.action === action),
       ),
-    [status, kind, type, action],
+    [budgets, status, kind, type, action],
   );
 
   // Search answers three questions at once: which person, which group, which budget.
@@ -78,7 +81,7 @@ export function ActiveTab({
       groups: [...groups.values()].filter(g => g.name.toLowerCase().includes(q)).slice(0, 4),
       budgets: budgets.filter(b => b.name.toLowerCase().includes(q)).slice(0, 5),
     };
-  }, [q]);
+  }, [q, budgets]);
 
   const columns: TableColumn<BudgetRow>[] = [
     {
@@ -147,12 +150,12 @@ export function ActiveTab({
           alignment="end"
           items={[
             {label: 'View details', onClick: () => open(b)},
-            {label: 'Edit budget', onClick: soon},
-            {label: 'Duplicate', onClick: soon},
+            {label: 'Edit budget', onClick: () => router.push(`/budgets/${b.id}/edit`)},
+            {label: 'Duplicate', onClick: () => router.push(`/budgets/new?from=${b.id}`)},
             {label: 'Copy link', onClick: () => toast({body: 'Link copied.'})},
             ...(b.source === 'default'
               ? []
-              : [{type: 'divider' as const}, {label: 'Delete budget', variant: 'destructive' as const, onClick: soon}]),
+              : [{type: 'divider' as const}, {label: 'Delete budget', variant: 'destructive' as const, onClick: () => onDelete(b)}]),
           ]}
         />
       ),
@@ -195,8 +198,7 @@ export function ActiveTab({
               {found.people.length > 0 && (
                 <List header={<Text type="label" color="secondary">People ({found.people.length})</Text>}>
                   {found.people.map(p => {
-                    const s = personSummaries.get(p.id);
-                    const eff = s?.effective_budget ? budgetById.get(s.effective_budget) : undefined;
+                    const eff = resolve(p.id, budgets).budget;
                     return (
                       <Item
                         key={p.id}

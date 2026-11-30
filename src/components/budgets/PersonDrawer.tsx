@@ -13,16 +13,11 @@ import {Avatar} from '@astryxdesign/core/Avatar';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
-import {
-  budgetById,
-  firstName,
-  groupNamesOf,
-  personName,
-  personSummaries,
-  type BudgetRow,
-  type PersonSummary,
-} from '@/lib/data';
-import {percent, tokens, usd} from '@/lib/format';
+import {useRouter} from 'next/navigation';
+import {firstName, groupNamesOf, people, personName, type BudgetRow} from '@/lib/data';
+import {viewPerson, type PersonView} from '@/lib/engine';
+import {useBudgets} from '@/lib/store';
+import {percent, poss, tokens, usd} from '@/lib/format';
 import {ChevronIcon} from '../icons';
 import {Consumed} from './parts';
 
@@ -43,10 +38,10 @@ function tagOf(b: BudgetRow): string {
 }
 
 // Language guidelines, decision 22: the winning limit first, then one plain reason.
-function explain(id: string, s: PersonSummary, eff: BudgetRow): string {
+function explain(id: string, s: PersonView, eff: BudgetRow): string {
   const who = firstName(id);
   const amount = `${usd(eff.limitUsd)} (≈ ${tokens(eff.limitUsd)} tokens)`;
-  const losing = (s.replaced ?? []).map(r => usd(r.limit_usd)).join(', ');
+  const losing = s.replaced.map(r => usd(r.limitUsd)).join(', ');
   const groupName = eff.appliesTo;
   let first: string;
   switch (s.why) {
@@ -54,15 +49,15 @@ function explain(id: string, s: PersonSummary, eff: BudgetRow): string {
       first = `${who}'s personal limit of ${amount} applies. It was set just for ${who}, so it takes priority over all group limits${losing ? ` (${losing})` : ''}.`;
       break;
     case 'hard_cap':
-      first = `${groupName}'s hard cap of ${amount} applies. A hard cap takes priority over every other group limit${losing ? ` (${losing})` : ''}.`;
+      first = `${poss(groupName)} hard cap of ${amount} applies. A hard cap takes priority over every other group limit${losing ? ` (${losing})` : ''}.`;
       break;
     case 'highest_group':
-      first = `${groupName}'s limit of ${amount} applies. It's the highest of ${who}'s group limits${losing ? ` (${losing})` : ''}.`;
+      first = `${poss(groupName)} limit of ${amount} applies. It's the highest of ${who}'s group limits${losing ? ` (${losing})` : ''}.`;
       break;
     default:
       first = `The org default of ${amount} applies. None of ${who}'s groups has its own limit.`;
   }
-  const shared = (s.shared_budgets ?? []).map(b => budgetById.get(b)).filter(Boolean) as BudgetRow[];
+  const shared = s.shared;
   const also = shared.length
     ? ` ${who} also shares ${shared.map(b => `${usd(b.limitUsd)} with ${b.appliesTo}`).join(' and ')}.`
     : '';
@@ -82,13 +77,15 @@ export function PersonDrawer({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
+  const {budgets} = useBudgets();
   if (!personId) return null;
-  const s = personSummaries.get(personId);
-  const eff = s?.effective_budget ? budgetById.get(s.effective_budget) : undefined;
+  const active = people.get(personId)?.status !== 'deactivated';
+  const s = active ? viewPerson(personId, budgets) : null;
+  const eff = s?.budget ?? undefined;
   const name = personName(personId);
   const who = firstName(personId);
   const groupNames = groupNamesOf(personId);
-  const soon = () => toast({body: 'This step comes with the edit budget screens.'});
 
   const header = (
     <DrawerHeader
@@ -115,22 +112,16 @@ export function PersonDrawer({
     );
   }
 
-  const consumed = s.consumed_usd;
+  const consumed = s.consumedUsd;
   const left = Math.max(eff.limitUsd - consumed, 0);
-  const action = s.effective_action === 'block' ? 'Block' : 'Monitor';
+  const action = eff.action;
 
   const own: OwnRow[] = [
     {id: eff.id, level: levelOf(eff), budget: eff, applies: true, consumed},
-    ...(s.replaced ?? [])
-      .map(r => budgetById.get(r.budget))
-      .filter((b): b is BudgetRow => Boolean(b))
-      .map(b => ({id: b.id, level: levelOf(b), budget: b, applies: false, consumed})),
+    ...s.replaced.map(b => ({id: b.id, level: levelOf(b), budget: b, applies: false, consumed})),
   ].sort((a, z) => a.level - z.level || z.budget.limitUsd - a.budget.limitUsd);
 
-  const shared: SharedRow[] = (s.shared_budgets ?? [])
-    .map(id => budgetById.get(id))
-    .filter((b): b is BudgetRow => Boolean(b))
-    .map(b => ({id: b.id, budget: b, first: s.blocks_first === b.id}));
+  const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
     {key: 'level', header: 'Priority', width: proportional(0.8, {minWidth: 74})},
@@ -145,7 +136,7 @@ export function PersonDrawer({
               {r.budget.name}
             </Text>
             <Token size="sm" label={tagOf(r.budget)} />
-            {r.applies && s.blocks_first === r.budget.id && <Token size="sm" color="red" label="Blocks first" />}
+            {r.applies && s.blocksFirst?.id === r.budget.id && <Token size="sm" color="red" label="Blocks first" />}
           </HStack>
           {!r.applies && (
             <Text type="supporting" color="secondary">
@@ -242,14 +233,14 @@ export function PersonDrawer({
                   </HStack>
                   <Consumed
                     name={`${name}'s effective budget`}
-                    percent={s.consumed_percent ?? percent(consumed, eff.limitUsd)}
+                    percent={s.consumedPercent}
                     status={s.status}
                     caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
                   />
                   <Text>{explain(personId, s, eff)}</Text>
-                  {(s.blocking_budgets ?? []).length > 0 && (
+                  {s.blocking.length > 0 && (
                     <Text weight="semibold">
-                      Blocked by {(s.blocking_budgets ?? []).map(b => budgetById.get(b)?.name ?? b).join(' and ')}. Access
+                      Blocked by {s.blocking.map(b => b.name).join(' and ')}. Access
                       resumes Dec 1.
                     </Text>
                   )}
@@ -298,7 +289,9 @@ export function PersonDrawer({
               <Button
                 variant="primary"
                 label={eff.source === 'override' ? 'Edit override' : 'Add override'}
-                onClick={soon}
+                onClick={() =>
+                  router.push(eff.source === 'override' ? `/budgets/${eff.id}/edit` : `/budgets/new?person=${personId}`)
+                }
               />
             </HStack>
           </LayoutFooter>

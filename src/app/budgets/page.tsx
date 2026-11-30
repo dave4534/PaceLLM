@@ -11,8 +11,10 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
-import {useToast} from '@astryxdesign/core/Toast';
-import {agentActions, budgets, openRequests, type BudgetRow} from '@/lib/data';
+import {useRouter} from 'next/navigation';
+import {agentActions, openRequests, type BudgetRow} from '@/lib/data';
+import {useBudgets} from '@/lib/store';
+import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
 import {PlusIcon} from '@/components/icons';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
@@ -22,7 +24,8 @@ import {BudgetDrawer} from '@/components/budgets/BudgetDrawer';
 import {PersonDrawer} from '@/components/budgets/PersonDrawer';
 
 export default function BudgetsPage() {
-  const toast = useToast();
+  const router = useRouter();
+  const {budgets, byId} = useBudgets();
   const [tab, setTab] = useState('active');
   const [decided, setDecided] = useState<string[]>([]);
   // Keep the last item mounted while its panel slides out.
@@ -30,6 +33,12 @@ export default function BudgetsPage() {
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [person, setPerson] = useState<string | null>(null);
   const [personOpen, setPersonOpen] = useState(false);
+  const [doomed, setDoomed] = useState<BudgetRow | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const askDelete = (b: BudgetRow) => {
+    setDoomed(b);
+    setDeleteOpen(true);
+  };
 
   const review = openRequests.filter(r => !decided.includes(r.id));
   const openBudget = (b: BudgetRow) => {
@@ -57,7 +66,7 @@ export default function BudgetsPage() {
                 variant="primary"
                 label="Add budget"
                 icon={<Icon icon={PlusIcon} />}
-                onClick={() => toast({body: 'The new budget screens come next.'})}
+                onClick={() => router.push('/budgets/new')}
               />
             </HStack>
           </LayoutHeader>
@@ -77,7 +86,7 @@ export default function BudgetsPage() {
                     />
                     <Tab value="resolved" label={`Resolved by agent (${agentActions.length})`} />
                   </TabList>
-                  {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} />}
+                  {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />}
                   {tab === 'review' && (
                     <NeedsReviewTab
                       items={review}
@@ -92,7 +101,19 @@ export default function BudgetsPage() {
           </LayoutContent>
         }
       />
-      <BudgetDrawer budget={budget} isOpen={budgetOpen} onClose={() => setBudgetOpen(false)} onOpenPerson={openPerson} />
+      <BudgetDrawer
+        budget={budget ? (byId.get(budget.id) ?? budget) : null}
+        isOpen={budgetOpen}
+        onClose={() => setBudgetOpen(false)}
+        onOpenPerson={openPerson}
+        onDelete={askDelete}
+      />
+      <DeleteBudgetDialog
+        budget={doomed}
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => setBudgetOpen(false)}
+      />
       <PersonDrawer personId={person} isOpen={personOpen} onClose={() => setPersonOpen(false)} />
     </>
   );

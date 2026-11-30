@@ -15,3 +15,9 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Top consumers | Budget panel | `Avatar` + `Button` (ghost) + `ProgressBar` | The name opens that person's panel. |
 | Request card | Needs review | `Card` + `Avatar` + `Heading` + `Token` + `Button`s + `MoreMenu` | Approve uses the green approve button. |
 | Get started cards | Empty state (`/budgets/empty`) | `Card` + `Heading` + `Text` + `Button`s | |
+| Budget impact rows | New and edit budget | `Card` + `Icon` + `Text` + `Divider` + `Button`s | One fact per row: What it does, Who's affected, Takes effect, plus warnings (Already over, Already exists, Lifts a hard cap, Needs sign-off, No alerts). |
+| Who's affected list | New and edit budget | `Dialog` + `Table` | Each person's effective budget now and after saving. |
+| Limit presets | New budget | `SelectableCard`s in a `Grid` | Light, Standard, Heavy, worked out from what the group's members consumed this month. |
+| Alert message preview | New and edit budget | `Card` + `Text` | The words a person will get. |
+| "From your brief" notes | New budget | `Icon` + `Text` | Pace Assistant's one-line reason under each field it filled. |
+| Version history | Edit budget | `DropdownMenu` | Placeholder: the mock data has no edit history, only when a budget was created. |

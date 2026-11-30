@@ -25,6 +25,11 @@ import {
   Warning,
   SlackLogo,
   CaretRight,
+  Gauge,
+  CalendarBlank,
+  Bell,
+  ClockCounterClockwise,
+  ShieldWarning,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -56,3 +61,8 @@ export const TrendDownIcon = fill(TrendDown);
 export const WarningIcon = fill(Warning);
 export const SlackIcon = fill(SlackLogo);
 export const ChevronIcon = fill(CaretRight);
+export const GaugeIcon = fill(Gauge);
+export const CalendarIcon = fill(CalendarBlank);
+export const BellIcon = fill(Bell);
+export const HistoryIcon = fill(ClockCounterClockwise);
+export const ShieldIcon = fill(ShieldWarning);

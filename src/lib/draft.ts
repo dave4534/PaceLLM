@@ -1,0 +1,102 @@
+// The budget form's working copy, and how it becomes a saved budget.
+import {groups, membersOf, personName, type BudgetRow} from './data';
+import {consumedBy, refreshRow} from './engine';
+
+export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'};
+export type Target = {kind: 'group' | 'person'; id: string};
+export type Draft = {
+  id: string;
+  name: string;
+  nameEdited: boolean;
+  target: Target | null;
+  type: 'Per user' | 'Shared';
+  limit: number | null;
+  hardCap: boolean;
+  action: 'Monitor' | 'Block';
+  alerts: AlertDef[];
+};
+
+export function emptyDraft(): Draft {
+  return {
+    id: `b_new_${Date.now().toString(36)}`,
+    name: '',
+    nameEdited: false,
+    target: null,
+    type: 'Per user',
+    limit: null,
+    hardCap: false,
+    action: 'Block',
+    alerts: [{percent: 80, via: 'Slack DM'}],
+  };
+}
+
+export function targetName(t: Target | null): string {
+  if (!t) return '';
+  return t.kind === 'group' ? (groups.get(t.id)?.name ?? t.id) : personName(t.id);
+}
+
+// Data model, decision 14: the name fills in from the target and type until the admin types their own.
+export function autoName(d: Draft): string {
+  if (!d.target) return '';
+  return `${targetName(d.target)} · ${d.target.kind === 'person' ? 'Override' : d.type}`;
+}
+
+export function draftFrom(b: BudgetRow): Draft {
+  return {
+    id: b.id,
+    name: b.name,
+    nameEdited: true,
+    target: b.personIds[0] ? {kind: 'person', id: b.personIds[0]} : b.groupIds[0] ? {kind: 'group', id: b.groupIds[0]} : null,
+    type: b.type,
+    limit: b.limitUsd,
+    hardCap: b.hardCap,
+    action: b.action,
+    alerts: b.alerts.map(a => ({percent: a.at_percent, via: /email/i.test(a.to) ? 'Email' : 'Slack DM'})),
+  };
+}
+
+// Who an alert reaches (data/README.md, rule 6).
+export function alertAudience(d: Pick<Draft, 'type' | 'action'>): string {
+  if (d.type === 'Per user') return 'the person';
+  return d.action === 'Block' ? 'every member' : 'admins';
+}
+
+export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): BudgetRow {
+  const person = d.target?.kind === 'person';
+  const row: BudgetRow = {
+    id: d.id,
+    name: d.name.trim() || autoName(d),
+    source: original?.source ?? (person ? 'override' : 'group'),
+    kind: original?.kind ?? (person ? 'Person' : d.target?.id === 'g_everyone' ? 'Org-wide' : 'Group'),
+    appliesTo: targetName(d.target),
+    groupIds: d.target?.kind === 'group' ? [d.target.id] : [],
+    personIds: person && d.target ? [d.target.id] : [],
+    people: 0,
+    type: person ? 'Per user' : d.type,
+    limitUsd: d.limit ?? 0,
+    consumedUsd: original?.consumedUsd ?? 0,
+    allowanceUsd: 0,
+    consumedPercent: 0,
+    action: d.action,
+    hardCap: !person && d.type === 'Per user' && d.hardCap,
+    status: 'Within budget',
+    ranOutOn: original?.ranOutOn ?? null,
+    alerts: d.alerts.map(a => ({at_percent: a.percent, to: `${alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`})),
+    daily: original?.daily ?? [],
+  };
+  const next = [...list.filter(b => b.id !== row.id), row];
+  return refreshRow(row, next);
+}
+
+// Presets from what the group's members really consumed (wireframe L).
+export function presetsFor(groupId: string): {label: string; amount: number; covers: number}[] {
+  const used = membersOf(groupId).map(consumedBy).sort((a, z) => a - z);
+  if (used.length < 3) return [];
+  const at = (q: number) => Math.max(10, Math.ceil(used[Math.min(used.length - 1, Math.floor(q * used.length))] / 10) * 10);
+  const out = [
+    {label: 'Light', amount: at(0.7), covers: 70},
+    {label: 'Standard', amount: at(0.9), covers: 90},
+    {label: 'Heavy', amount: at(0.99), covers: 99},
+  ];
+  return out.filter((p, i) => i === 0 || p.amount > out[i - 1].amount);
+}
