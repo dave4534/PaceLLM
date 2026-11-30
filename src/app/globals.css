@@ -21,3 +21,60 @@
   font-weight: 500;
   color: var(--color-text-secondary);
 }
+
+/* Suggested actions shrink as the page scrolls (Dave, 2026-11-30): the chip and the supporting text
+   fold away, leaving the call to action and its buttons. Astryx's Collapsible needs a trigger button,
+   so this folds a plain wrapper by its grid row. */
+.pace-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 200ms ease, opacity 150ms ease, visibility 0s;
+}
+.pace-fold > * {
+  overflow: hidden;
+  min-height: 0;
+}
+.pace-fold-closed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 200ms ease, opacity 150ms ease, visibility 0s 200ms;
+}
+
+/* Side panel (Dave, 2026-11-30): covers 60% of the middle pane from the right, over a dimmed page.
+   Astryx's Drawer is fixed to the window edge and would cover Pace Assistant, so this sits inside the pane. */
+.pace-side-panel-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+.pace-side-panel-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.4);
+  cursor: default;
+  animation: pace-fade-in 180ms ease;
+}
+.pace-side-panel {
+  position: relative;
+  width: max(60%, min(100%, 480px));
+  height: 100%;
+  background: var(--color-background-surface);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.16);
+  animation: pace-slide-in 220ms ease;
+}
+@keyframes pace-fade-in {
+  from { opacity: 0; }
+}
+@keyframes pace-slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pace-fold, .pace-fold-closed { transition: none; }
+  .pace-side-panel, .pace-side-panel-scrim { animation: none; }
+}

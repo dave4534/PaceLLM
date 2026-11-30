@@ -38,6 +38,7 @@ import {
   UserSound,
   Stop,
   X,
+  Flag,
   Binoculars,
   PencilSimple,
   ArrowSquareRight,
@@ -106,6 +107,7 @@ export const MicOffIcon = regular(MicrophoneSlash);
 export const WaveIcon = regular(UserSound);
 export const StopIcon = regular(Stop);
 export const CloseIcon = regular(X);
+export const FlagIcon = regular(Flag);
 export const EditIcon = regular(PencilSimple);
 // The one solid icon outside the menu: the empty Budget impact panel (Dave, 2026-11-30).
 export const TelescopeFillIcon = fill(Binoculars);

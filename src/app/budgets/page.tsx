@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -12,7 +12,8 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useRouter} from 'next/navigation';
-import {agentActions, openRequests, type BudgetRow} from '@/lib/data';
+import {agentActions, openRequests, personName, type BudgetRow} from '@/lib/data';
+import {SidePanel} from '@/components/SidePanel';
 import {useBudgets} from '@/lib/store';
 import {useUi, type Tab as BudgetTab} from '@/lib/ui';
 import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
@@ -36,6 +37,17 @@ export default function BudgetsPage() {
     setDeleteOpen(true);
   };
 
+  // Suggested actions fold to their short form once the page scrolls, and open again back at the top.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const onScroll = () => setScrolled(was => (was ? el.scrollTop > 2 : el.scrollTop > 16));
+    el.addEventListener('scroll', onScroll, {passive: true});
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [tab, ui.budgetOpen]);
+
   const review = openRequests.filter(r => !decided.includes(r.id));
   const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
   const openPerson = ui.openPerson;
@@ -46,15 +58,7 @@ export default function BudgetsPage() {
     <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
   );
 
-  // Details open in place of the list, so Pace Assistant stays in view beside them.
-  if (ui.personOpen && ui.personId) {
-    return (
-      <>
-        <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} />
-        {dialogs}
-      </>
-    );
-  }
+  // A budget's details open in place of the list, so Pace Assistant stays in view beside them.
   if (ui.budgetOpen && budget) {
     return (
       <>
@@ -65,7 +69,7 @@ export default function BudgetsPage() {
   }
 
   return (
-    <>
+    <VStack height="100%" style={{position: 'relative'}}>
       <Layout
         header={
           <LayoutHeader padding={6} paddingBlockEnd={4}>
@@ -84,15 +88,12 @@ export default function BudgetsPage() {
           </LayoutHeader>
         }
         content={
-          // The tabs stay put and only what sits under their line scrolls. The tab card fills the space
-          // left under Suggested actions, but never gets shorter than 480 px: on a short window the page scrolls too.
-          <LayoutContent padding={6}>
-            <VStack gap={5} height="100%">
-              {tab === 'active' && <SuggestedActions onOpen={openBudget} />}
-              <VStack style={{flex: 1, minHeight: 480}}>
-              <Card height="100%" padding={0}>
-                <VStack height="100%">
-                  <VStack paddingInline={4} paddingBlockStart={2}>
+          // The whole page scrolls under the top bar. Suggested actions shrink once scrolling starts.
+          <LayoutContent padding={6} ref={scroller}>
+            <VStack gap={5}>
+              {tab === 'active' && <SuggestedActions onOpen={openBudget} isCompact={scrolled} />}
+              <Card>
+                <VStack gap={4}>
                   <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
                     <Tab value="active" label={`Active (${budgets.length})`} />
                     <Tab
@@ -102,8 +103,6 @@ export default function BudgetsPage() {
                     />
                     <Tab value="resolved" label={`Resolved by agent (${agentActions.length})`} />
                   </TabList>
-                  </VStack>
-                  <VStack isScrollable padding={4} style={{flex: 1, minHeight: 0}}>
                   {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />}
                   {tab === 'review' && (
                     <NeedsReviewTab
@@ -113,15 +112,19 @@ export default function BudgetsPage() {
                     />
                   )}
                   {tab === 'resolved' && <ResolvedTab onOpenPerson={openPerson} />}
-                  </VStack>
                 </VStack>
               </Card>
-              </VStack>
             </VStack>
           </LayoutContent>
         }
       />
+      {/* A person's details: a side panel over the list, 60% of this pane, the rest dimmed. */}
+      {ui.personOpen && ui.personId && (
+        <SidePanel label={`${personName(ui.personId)}'s budgets`} onClose={ui.closePanels}>
+          <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} variant="panel" />
+        </SidePanel>
+      )}
       {dialogs}
-    </>
+    </VStack>
   );
 }

@@ -45,10 +45,12 @@ export function PersonDetail({
   personId,
   isOpen,
   onClose,
+  variant = 'page',
 }: {
   personId: string | null;
   isOpen: boolean;
   onClose: () => void;
+  variant?: 'page' | 'panel';
 }) {
   const toast = useToast();
   const router = useRouter();
@@ -67,6 +69,7 @@ export function PersonDetail({
       subtitle={`Person · Groups: ${groupNames.join(', ') || 'none'}`}
       startContent={<EntityAvatar id={personId} name={name} size="lg" />}
       onClose={onClose}
+      variant={variant}
     />
   );
 

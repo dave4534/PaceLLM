@@ -9,66 +9,132 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
+import {Token} from '@astryxdesign/core/Token';
 import {forecastOf, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
 import {usd} from '@/lib/format';
-import {InfoIcon, RepeatIcon, SparkleIcon, WarningIcon} from '../icons';
+import {FlagIcon, InfoIcon, SparkleIcon, WarningIcon} from '../icons';
+import {ChipIcon} from '../chip';
 
-type Suggestion = {
-  budget: BudgetRow;
-  icon: typeof InfoIcon;
+// The rules every suggested action follows (Dave, 2026-11-30).
+export const MAX_SUGGESTIONS = 4;
+export const TITLE_MAX = 35; // the bold line is a call to action
+export const BODY_MAX = 65; // the supporting line
+
+type Level = 'info' | 'warning' | 'critical';
+
+// The chip at the top of a card: a solid colour, an icon and one word. Never colour alone.
+const levels: Record<Level, {label: string; color: 'gray' | 'orange' | 'red'; icon: typeof InfoIcon}> = {
+  info: {label: 'Info', color: 'gray', icon: InfoIcon},
+  warning: {label: 'Warning', color: 'orange', icon: WarningIcon},
+  critical: {label: 'Critical', color: 'red', icon: FlagIcon},
+};
+
+export type Suggestion = {
+  id: string;
+  level: Level;
   title: string;
   body: string;
   primary: string;
-  secondary: string;
+  onPrimary: () => void;
 };
 
-// Built from the mock data for now. Next step: Pace Assistant writes these from live usage.
-function suggestionsFrom(rows: BudgetRow[]): Suggestion[] {
-  const out: Suggestion[] = [];
-  for (const b of rows.filter(r => r.type === 'Shared' && r.kind === 'Group')) {
-    const f = forecastOf(b);
-    if (b.status === 'Blocked') {
-      out.push({
-        budget: b,
-        icon: WarningIcon,
-        title: `${b.name} ran out ${f.ranOut ?? 'this month'}`,
-        body: `${b.people} people are blocked until Dec 1. ${usd(f.neededUsd)} would have covered the month.`,
-        primary: 'Review change',
-        secondary: 'Dismiss',
-      });
-    } else if (b.status === 'Exceeded') {
-      out.push({
-        budget: b,
-        icon: RepeatIcon,
-        title: `${b.name} is at ${b.consumedPercent}%`,
-        body: `It's on Monitor, so nothing stops it. Raise the limit or switch to Block.`,
-        primary: 'Raise limit',
-        secondary: 'Switch to Block',
-      });
-    } else if (b.status === 'Near limit') {
-      out.push({
-        budget: b,
-        icon: InfoIcon,
-        title: `${b.name} is at ${b.consumedPercent}%`,
-        body: `${b.people} people share it. At this pace it ends the month near ${usd(f.projectedUsd)} of ${usd(b.limitUsd)}.`,
-        primary: 'Review change',
-        secondary: 'Dismiss',
-      });
-    }
-  }
-  return out.slice(0, 3);
+// Keeps a line inside its limit. The templates below are written to fit; this is the safety net.
+function fit(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
-export function SuggestedActions({onOpen}: {onOpen: (b: BudgetRow) => void}) {
+// "Raise Platform squad's limit", or a shorter form when the group's name is long.
+function cta(verb: string, b: BudgetRow): string {
+  const long = `${verb} ${b.appliesTo}'s limit`;
+  return long.length <= TITLE_MAX ? long : `${verb} this group's limit`;
+}
+
+// The one parent for every suggested action. Scrolled, it folds to the call to action and its buttons.
+export function SuggestionCard({
+  suggestion: s,
+  isCompact,
+  onDismiss,
+}: {
+  suggestion: Suggestion;
+  isCompact: boolean;
+  onDismiss: () => void;
+}) {
+  const level = levels[s.level];
+  const fold = isCompact ? 'pace-fold pace-fold-closed' : 'pace-fold';
+  return (
+    <Card variant="muted" height="100%">
+      <VStack gap={0} height="100%" vAlign="between">
+        <VStack gap={0}>
+          <VStack className={fold}>
+            <HStack paddingBlockEnd={2}>
+              <Token size="sm" color={level.color} icon={<ChipIcon icon={level.icon} />} label={level.label} />
+            </HStack>
+          </VStack>
+          <Heading level={3}>{fit(s.title, TITLE_MAX)}</Heading>
+          <VStack className={fold}>
+            <VStack paddingBlockStart={1}>
+              <Text color="secondary">{fit(s.body, BODY_MAX)}</Text>
+            </VStack>
+          </VStack>
+        </VStack>
+        <HStack gap={2} wrap="wrap" paddingBlockStart={3}>
+          <Button variant="primary" size="sm" label={s.primary} onClick={s.onPrimary} />
+          <Button size="sm" label="Dismiss" onClick={onDismiss} />
+        </HStack>
+      </VStack>
+    </Card>
+  );
+}
+
+// Built from the mock data for now. Next step: Pace Assistant writes these from live usage.
+function suggestionsFrom(rows: BudgetRow[], onOpen: (b: BudgetRow) => void): Suggestion[] {
+  const out: Suggestion[] = [];
+  const shared = rows.filter(r => r.type === 'Shared' && r.kind === 'Group');
+  const add = (b: BudgetRow, level: Level, title: string, body: string) =>
+    out.push({id: b.id, level, title, body, primary: 'Review', onPrimary: () => onOpen(b)});
+
+  for (const b of shared) {
+    const f = forecastOf(b);
+    if (b.status === 'Blocked') {
+      add(b, 'critical', cta('Raise', b), `${b.people} people are blocked until Dec 1. ${usd(f.neededUsd)} would cover it.`);
+    } else if (b.status === 'Exceeded') {
+      add(b, 'warning', cta('Raise', b), `At ${b.consumedPercent}% on Monitor, so nothing stops the spending.`);
+    } else if (b.status === 'Near limit') {
+      add(b, 'warning', cta('Raise', b), `At ${b.consumedPercent}%, shared by ${b.people} people. On pace for ${usd(f.projectedUsd)}.`);
+    }
+  }
+  // Most serious first.
+  const rank: Record<Level, number> = {critical: 0, warning: 1, info: 2};
+  out.sort((a, z) => rank[a.level] - rank[z.level]);
+
+  // Then the quiet ones: group budgets with the most room left, shared ones first.
+  const quiet = rows
+    .filter(b => b.kind === 'Group' && b.status === 'Within budget' && b.people > 1)
+    .sort((a, z) => Number(z.type === 'Shared') - Number(a.type === 'Shared') || a.consumedPercent - z.consumedPercent);
+  for (const b of quiet) {
+    if (out.length >= MAX_SUGGESTIONS) break;
+    add(
+      b,
+      'info',
+      cta('Lower', b),
+      b.type === 'Shared'
+        ? `Only ${b.consumedPercent}% consumed. ${usd(b.limitUsd - b.consumedUsd)} went unused this month.`
+        : `No one is past ${b.consumedPercent}%. The limit may be higher than needed.`,
+    );
+  }
+  return out.slice(0, MAX_SUGGESTIONS);
+}
+
+export function SuggestedActions({onOpen, isCompact = false}: {onOpen: (b: BudgetRow) => void; isCompact?: boolean}) {
   const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
-  const items = suggestionsFrom(budgets).filter(s => !dismissed.includes(s.budget.id));
+  const items = suggestionsFrom(budgets, onOpen).filter(s => !dismissed.includes(s.id));
   if (items.length === 0) return null;
 
   return (
     <Card>
-      <VStack gap={4}>
+      <VStack gap={isCompact ? 3 : 4}>
         <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
           <HStack gap={2} vAlign="center">
             <Icon icon={SparkleIcon} color="accent" />
@@ -78,28 +144,10 @@ export function SuggestedActions({onOpen}: {onOpen: (b: BudgetRow) => void}) {
             Shared group budgets · from this month&apos;s usage
           </Text>
         </HStack>
-        <Grid columns={{minWidth: 240}} gap={3}>
+        {/* Up to four cards in one row, together as wide as the container. */}
+        <Grid columns={{minWidth: 170, max: MAX_SUGGESTIONS, repeat: 'fit'}} gap={3}>
           {items.map(s => (
-            <Card key={s.budget.id} variant="muted">
-              <VStack gap={3} height="100%" vAlign="between">
-                <VStack gap={2}>
-                  <Icon icon={s.icon} color="secondary" />
-                  <Heading level={3}>{s.title}</Heading>
-                  <Text color="secondary">{s.body}</Text>
-                </VStack>
-                <HStack gap={2} wrap="wrap">
-                  <Button variant="primary" label={s.primary} onClick={() => onOpen(s.budget)} />
-                  <Button
-                    label={s.secondary}
-                    onClick={() =>
-                      s.secondary === 'Dismiss'
-                        ? setDismissed([...dismissed, s.budget.id])
-                        : onOpen(s.budget)
-                    }
-                  />
-                </HStack>
-              </VStack>
-            </Card>
+            <SuggestionCard key={s.id} suggestion={s} isCompact={isCompact} onDismiss={() => setDismissed([...dismissed, s.id])} />
           ))}
         </Grid>
       </VStack>
