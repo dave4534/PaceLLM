@@ -31,7 +31,7 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Ranked list (`RankList`) | Overview: Top groups, Top models, Top agents | `Card` + `Heading` + `EntityAvatar` + `Text` | Rank, name, owner or provider, amount. Models show their family's logo mark on a white circle; agents show a single sparkle (both drawn by `EntityAvatar`). |
 | Bar row (`BarRow`) | Overview: Budgets at risk, Top users | `EntityAvatar` + `Text` + `ProgressBar` + `Button` | Label on the left, bar, then a View button. No hover-to-button names. |
 | Chart legend (`Legend`) | Overview charts | small swatch + `Text` | Up to three words per item. |
-| Forecast banner | Overview: Consumed this month | `Banner` (info) + `Button` | Under ten words, with a Top spenders action that scrolls to the Top lists. |
+| Forecast note | Overview: Consumed this month | `Card` (muted) + `Icon` + `Text` + `Button` | Light gray, black text. One line that says whether December passes the limit and when, with a Top spenders action that scrolls to the Top lists. |
 | Consumed against budget, Unused vs past the limit | Overview | Recharts bullet and diverging bars inside `Card`s | From wireframe A. Press a bullet bar to open the budget. |
 | Consumption and blocked-people charts | Overview | Recharts, coloured with Astryx data tokens, inside Astryx `Card`s | Not an Astryx component. Astryx's chart package is unreleased, so this follows Astryx's own dashboard template. Each chart has a text summary for screen readers. |
 | Budgets at risk, Top users | Overview | `Card` + `Button` (ghost) + `ProgressBar` + `Avatar` | Names open the budget or person panel. |

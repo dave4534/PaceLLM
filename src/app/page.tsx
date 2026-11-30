@@ -10,18 +10,17 @@ import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
-import {Banner} from '@astryxdesign/core/Banner';
 import {Icon} from '@astryxdesign/core/Icon';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {compactUsd, percent, tokens, usd} from '@/lib/format';
-import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
+import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {barVariant, KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, RankList, StatTile} from '@/components/overview/parts';
-import {CustomizeIcon} from '@/components/icons';
+import {CustomizeIcon, InfoIcon} from '@/components/icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 export default function OverviewPage() {
@@ -60,6 +59,10 @@ export default function OverviewPage() {
   };
 
   const limit = everyone?.limitUsd ?? 60000;
+  const {crossing} = limitOverlay(limit);
+  const forecastLine = crossing
+    ? `December is forecast to pass the ${compactUsd(limit)} limit on ${crossing.label}`
+    : `December is forecast to stay under the ${compactUsd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
   // The banner's action jumps to the lists that explain the forecast.
   const showSpenders = () => document.getElementById('top-spenders')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 
@@ -110,12 +113,17 @@ export default function OverviewPage() {
                     <SegmentedControlItem value="daily" label="Daily" />
                   </SegmentedControl>
                 </HStack>
-                <Banner
-                  status="info"
-                  title={`December forecast: ${percent(decemberForecastUsd, limit)}% of the ${compactUsd(limit)} limit`}
-                  endContent={<Button size="sm" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />}
-                />
-                <UsageChart mode={mode} />
+                {/* A light gray note with the forecast in one line, and a jump to what drives it. */}
+                <Card variant="muted" padding={3}>
+                  <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                    <HStack gap={2} vAlign="center">
+                      <Icon icon={InfoIcon} />
+                      <Text weight="medium">{forecastLine}</Text>
+                    </HStack>
+                    <Button size="sm" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />
+                  </HStack>
+                </Card>
+                <UsageChart mode={mode} limitUsd={limit} />
               </VStack>
             </Card>
 
@@ -167,7 +175,7 @@ export default function OverviewPage() {
                       key={b.id}
                       avatar={<KindMark budget={b} />}
                       name={b.name}
-                      caption={`${b.status} · ${b.consumedPercent}%`}
+                      labelWidth={210}
                       percent={b.consumedPercent}
                       variant={barVariant[b.status]}
                       onView={() => openBudget(b)}
@@ -186,7 +194,7 @@ export default function OverviewPage() {
                         key={u.id}
                         avatar={<EntityAvatar id={u.id} name={u.name} />}
                         name={u.name}
-                        caption={`${usd(u.consumedUsd)} of ${usd(u.limitUsd)}`}
+                        labelWidth={110}
                         percent={pct}
                         variant={pct >= 100 ? 'error' : pct >= 80 ? 'warning' : 'success'}
                         onView={() => openPerson(u.id)}

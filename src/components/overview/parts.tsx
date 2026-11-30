@@ -17,12 +17,12 @@ import {EntityAvatar} from '@/components/EntityAvatar';
 // "+12% vs. Oct": the percentage in bold. Red when it got worse, green when it got better, black when it barely moved.
 // On every stat here more is worse (more consumed, more past limits, more blocked, more left unused).
 // The sign carries the meaning too, so it never relies on colour alone.
-export function Change({value}: {value: number | null}) {
+export function Change({value, size = 'lg'}: {value: number | null; size?: 'lg' | 'xl'}) {
   if (value === null) return null;
   const color = Math.abs(value) < 3 ? 'primary' : value > 0 ? 'negative' : 'positive';
   return (
-    <Text color="secondary" hasTabularNumbers>
-      <Text weight="bold" color={color}>
+    <Text color="secondary" size={size} hasTabularNumbers>
+      <Text weight="bold" color={color} size={size}>
         {value > 0 ? '+' : ''}
         {value.toLocaleString('en-US')}%
       </Text>{' '}
@@ -31,11 +31,12 @@ export function Change({value}: {value: number | null}) {
   );
 }
 
-// Label, the value, up to three words right under it, then the change. Nothing else, except a chart.
+// Label, the value, up to three words right under it, and the change pinned to the bottom of the card.
+// The change comes in two sizes: larger on a card with nothing else in it, regular beside a chart.
 export function StatTile({label, value, detail, change, children}: {label: string; value: string; detail: string; change: number | null; children?: ReactNode}) {
   return (
     <Card height="100%">
-      <VStack gap={2}>
+      <VStack gap={2} height="100%">
         <Text type="label" color="secondary">
           {label}
         </Text>
@@ -47,8 +48,9 @@ export function StatTile({label, value, detail, change, children}: {label: strin
             {detail}
           </Text>
         </VStack>
-        <Change value={change} />
         {children}
+        <StackItem size="fill" />
+        <Change value={change} size={children ? 'lg' : 'xl'} />
       </VStack>
     </Card>
   );
@@ -88,39 +90,39 @@ export function RankList({title, items}: {title: string; items: Ranked[]}) {
   );
 }
 
-// One row of Budgets at risk and Top users: the label on the left, its bar, then a View button.
+// One row of Budgets at risk and Top users: the name, its bar, the percentage, then a View button.
 export function BarRow({
   avatar,
   name,
-  caption,
   percent,
   variant,
+  labelWidth,
   onView,
 }: {
   avatar: ReactNode;
   name: string;
-  caption: string;
   percent: number;
   variant: 'neutral' | 'success' | 'warning' | 'error';
+  labelWidth: number;
   onView: () => void;
 }) {
   return (
     <HStack gap={3} vAlign="center">
       {avatar}
-      <VStack gap={0} width={210}>
+      <VStack width={labelWidth}>
         <Text weight="medium" maxLines={1}>
           {name}
-        </Text>
-        <Text type="supporting" color="secondary" hasTabularNumbers maxLines={1}>
-          {caption}
         </Text>
       </VStack>
       <StackItem size="fill">
         <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={variant} />
       </StackItem>
-      <HStack paddingInlineStart={3}>
-        <Button size="sm" label="View" tooltip={`View ${name}`} onClick={onView} />
+      <HStack width={44} hAlign="end">
+        <Text hasTabularNumbers textWrap="nowrap">
+          {percent}%
+        </Text>
       </HStack>
+      <Button size="sm" label="View" tooltip={`View ${name}`} onClick={onView} />
     </HStack>
   );
 }
