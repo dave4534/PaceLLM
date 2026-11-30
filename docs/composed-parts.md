@@ -21,3 +21,7 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Alert message preview | New and edit budget | `Card` + `Text` | The words a person will get. |
 | "From your brief" notes | New budget | `Icon` + `Text` | Pace Assistant's one-line reason under each field it filled. |
 | Version history | Edit budget | `DropdownMenu` | Placeholder: the mock data has no edit history, only when a budget was created. |
+| Pace Assistant panel | Every page | Astryx `ChatLayout`, `ChatMessageList`, `ChatMessage`, `ChatMessageBubble`, `ChatToolCalls`, `ChatComposer`, `ChatDictationButton`, `Markdown` | Behaviour from the AI Chat Kit's SPEC.md. Steps fold to "Checked N things". Copy and Try again sit under each answer. |
+| Working line | Pace Assistant | `Spinner` + `Text` | The current step and a seconds counter. |
+| Chat cards | Pace Assistant | `Card` + `Avatar` + `Text` + the Budgets table's own Consumed bar | A person's effective budget, or a budget. Shown only when asked. |
+| App note with Undo | Pace Assistant | `Card` + `Text` + `Button` | Posted by the app when the assistant changes data. |

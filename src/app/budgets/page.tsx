@@ -14,6 +14,7 @@ import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useRouter} from 'next/navigation';
 import {agentActions, openRequests, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
+import {useUi, type Tab as BudgetTab} from '@/lib/ui';
 import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
 import {PlusIcon} from '@/components/icons';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
@@ -26,13 +27,8 @@ import {PersonDrawer} from '@/components/budgets/PersonDrawer';
 export default function BudgetsPage() {
   const router = useRouter();
   const {budgets, byId} = useBudgets();
-  const [tab, setTab] = useState('active');
-  const [decided, setDecided] = useState<string[]>([]);
-  // Keep the last item mounted while its panel slides out.
-  const [budget, setBudget] = useState<BudgetRow | null>(null);
-  const [budgetOpen, setBudgetOpen] = useState(false);
-  const [person, setPerson] = useState<string | null>(null);
-  const [personOpen, setPersonOpen] = useState(false);
+  const ui = useUi();
+  const {tab, decided} = ui;
   const [doomed, setDoomed] = useState<BudgetRow | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const askDelete = (b: BudgetRow) => {
@@ -41,16 +37,10 @@ export default function BudgetsPage() {
   };
 
   const review = openRequests.filter(r => !decided.includes(r.id));
-  const openBudget = (b: BudgetRow) => {
-    setPersonOpen(false);
-    setBudget(b);
-    setBudgetOpen(true);
-  };
-  const openPerson = (id: string) => {
-    setBudgetOpen(false);
-    setPerson(id);
-    setPersonOpen(true);
-  };
+  const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
+  const openPerson = ui.openPerson;
+  // Keep the last item mounted while its panel slides out.
+  const budget = ui.budgetId ? (byId.get(ui.budgetId) ?? null) : null;
 
   return (
     <>
@@ -77,7 +67,7 @@ export default function BudgetsPage() {
               {tab === 'active' && <SuggestedActions onOpen={openBudget} />}
               <Card>
                 <VStack gap={4}>
-                  <TabList value={tab} onChange={setTab} hasDivider>
+                  <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
                     <Tab value="active" label={`Active (${budgets.length})`} />
                     <Tab
                       value="review"
@@ -90,7 +80,7 @@ export default function BudgetsPage() {
                   {tab === 'review' && (
                     <NeedsReviewTab
                       items={review}
-                      onDecide={id => setDecided(d => [...d, id])}
+                      onDecide={ui.decide}
                       onOpenPerson={openPerson}
                     />
                   )}
@@ -102,9 +92,9 @@ export default function BudgetsPage() {
         }
       />
       <BudgetDrawer
-        budget={budget ? (byId.get(budget.id) ?? budget) : null}
-        isOpen={budgetOpen}
-        onClose={() => setBudgetOpen(false)}
+        budget={budget}
+        isOpen={ui.budgetOpen}
+        onClose={ui.closePanels}
         onOpenPerson={openPerson}
         onDelete={askDelete}
       />
@@ -112,9 +102,9 @@ export default function BudgetsPage() {
         budget={doomed}
         isOpen={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        onDeleted={() => setBudgetOpen(false)}
+        onDeleted={ui.closePanels}
       />
-      <PersonDrawer personId={person} isOpen={personOpen} onClose={() => setPersonOpen(false)} />
+      <PersonDrawer personId={ui.personId} isOpen={ui.personOpen} onClose={ui.closePanels} />
     </>
   );
 }

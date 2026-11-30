@@ -17,7 +17,8 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 - **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.
 - **Words.** Every label and message follows `language guidelines.md`. Layout and menu names follow the wireframes.
 - **Menu.** Only Overview and Budgets open. Models, Providers, Logs, People & groups, API keys and Settings show a hover state and do nothing.
-- **AI is real.** Pace Assistant, suggested actions and brief-to-budget call Claude through the server. The key is in `.env.local`, which is never committed. Behaviour follows the AI Chat Kit's `SPEC.md`, rebuilt with Astryx Chat components to look and behave like Claude.
+- **AI is real.** Pace Assistant (`src/assistant/`, `/api/chat`) and brief-to-budget (`/api/draft`) call Claude through the server with the official Anthropic SDK. The key is in `.env.local`, which is never committed. Behaviour follows the AI Chat Kit's `SPEC.md`, rebuilt with Astryx Chat components. Every tool runs in the browser, because the data and the screen live there.
+- **Everything the admin can click, the assistant can do.** When a control is added, check the assistant can reach it: through a tool in `src/assistant/tools.ts` (definition, a case in `store.tsx`, a step label, a mention in `prompt.ts`) or by its visible label with `pressControl`.
 
 ## Where things live
 

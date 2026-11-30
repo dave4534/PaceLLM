@@ -1,25 +1,296 @@
 'use client';
 
+// Pace Assistant's chat panel. The look and behaviour follow the AI Chat Kit's SPEC.md (modelled on
+// Claude's own chat), built only from Astryx Chat components.
+import {useEffect, useState} from 'react';
+import {
+  ChatComposer,
+  ChatDictationButton,
+  ChatLayout,
+  ChatMessage,
+  ChatMessageBubble,
+  ChatMessageList,
+  ChatMessageMetadata,
+  ChatToolCalls,
+  useChatDictation,
+} from '@astryxdesign/core/Chat';
+import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
+import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
+import {Text} from '@astryxdesign/core/Text';
+import {Button} from '@astryxdesign/core/Button';
+import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
+import {Avatar} from '@astryxdesign/core/Avatar';
+import {Token} from '@astryxdesign/core/Token';
+import {Spinner} from '@astryxdesign/core/Spinner';
+import {Markdown} from '@astryxdesign/core/Markdown';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {SparkleIcon} from './icons';
+import {personName} from '@/lib/data';
+import {viewPerson} from '@/lib/engine';
+import {explain} from '@/lib/explain';
+import {usd} from '@/lib/format';
+import {useBudgets} from '@/lib/store';
+import {useUi} from '@/lib/ui';
+import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
+import {stepLabels} from '@/assistant/tools';
+import {Consumed, KindMark} from './budgets/parts';
+import {CheckIcon, CopyIcon, RetryIcon, SparkleIcon} from './icons';
 
-// Frame only for now. The live chat (AI Chat Kit behaviour, Astryx Chat parts) lands next.
-export function AssistantPanel() {
+const starters = ['Why is Maya Cohen blocked?', 'Which shared budgets are over their limit?', 'What needs my decision today?'];
+
+function Seconds({since}: {since: number}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <>{Math.max(0, Math.round((now - since) / 1000))}s</>;
+}
+
+function CopyButton({text}: {text: string}) {
+  const [copied, setCopied] = useState(false);
   return (
-    <VStack gap={4} padding={4} height="100%">
-      <HStack gap={2} vAlign="center">
-        <Icon icon={SparkleIcon} color="accent" />
-        <Heading level={2}>Pace Assistant</Heading>
-      </HStack>
-      <EmptyState
-        isCompact
-        title="Chat is being connected"
-        description="Soon you can ask about budgets and people here, and Pace Assistant will work the screen for you."
-      />
-    </VStack>
+    <IconButton
+      variant="ghost"
+      size="sm"
+      label={copied ? 'Copied' : 'Copy'}
+      tooltip={copied ? 'Copied' : 'Copy'}
+      icon={<Icon icon={copied ? CheckIcon : CopyIcon} />}
+      onClick={() => {
+        void navigator.clipboard?.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+    />
+  );
+}
+
+// Cards reuse the same parts as the screens they mirror, so they never drift from them.
+function CardView({card}: {card: ChatCard}) {
+  const {budgets, byId} = useBudgets();
+  const ui = useUi();
+  if (card.kind === 'person') {
+    const v = viewPerson(card.id, budgets);
+    const name = personName(card.id);
+    if (!v.budget) return null;
+    return (
+      <Card padding={3}>
+        <VStack gap={2}>
+          <HStack gap={2} vAlign="center">
+            <Avatar name={name} size="sm" tooltip={false} />
+            <VStack gap={0}>
+              <Text weight="semibold">{name}</Text>
+              <Text type="supporting" color="secondary">
+                Effective budget {usd(v.budget.limitUsd)} · {v.budget.action}
+              </Text>
+            </VStack>
+          </HStack>
+          <Consumed
+            name={`${name}'s effective budget`}
+            percent={v.consumedPercent}
+            status={v.status}
+            caption={`${v.status} · ${usd(v.consumedUsd)} of ${usd(v.budget.limitUsd)} consumed`}
+          />
+          <Text>{explain(card.id, v, v.budget)}</Text>
+          <HStack>
+            <Button size="sm" label={`Open ${name.split(' ')[0]}'s panel`} onClick={() => ui.openPerson(card.id)} />
+          </HStack>
+        </VStack>
+      </Card>
+    );
+  }
+  const b = byId.get(card.id);
+  if (!b) return null;
+  return (
+    <Card padding={3}>
+      <VStack gap={2}>
+        <HStack gap={2} vAlign="center">
+          <KindMark budget={b} />
+          <VStack gap={0}>
+            <Text weight="semibold">{b.name}</Text>
+            <Text type="supporting" color="secondary">
+              {b.type} · {usd(b.limitUsd)}
+              {b.type === 'Per user' && b.people > 1 ? ' each' : ''} · {b.action} · {b.people.toLocaleString('en-US')} people
+            </Text>
+          </VStack>
+        </HStack>
+        <Consumed
+          name={b.name}
+          percent={b.consumedPercent}
+          status={b.status}
+          caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
+        />
+        <HStack>
+          <Button size="sm" label="Open the budget panel" onClick={() => ui.openBudget(b.id)} />
+        </HStack>
+      </VStack>
+    </Card>
+  );
+}
+
+function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>; isLast: boolean}) {
+  const {activity, retry, runSuggestion} = useAssistant();
+  const working = item.state === 'working';
+  const failed = item.steps.filter(s => s.status === 'error').length;
+  return (
+    <ChatMessage
+      sender="assistant"
+      metadata={
+        !working && item.text ? (
+          <ChatMessageMetadata
+            footer={
+              <HStack gap={1} vAlign="center">
+                <CopyButton text={item.text} />
+                {isLast && (
+                  <IconButton variant="ghost" size="sm" label="Try again" tooltip="Try again" icon={<Icon icon={RetryIcon} />} onClick={retry} />
+                )}
+                {item.offline && (
+                  <Text type="supporting" color="secondary">
+                    Offline reply
+                  </Text>
+                )}
+                {item.state === 'stopped' && (
+                  <Text type="supporting" color="secondary">
+                    Stopped
+                  </Text>
+                )}
+              </HStack>
+            }
+          />
+        ) : undefined
+      }>
+      <VStack gap={2}>
+        {item.steps.length > 0 && (
+          <ChatToolCalls
+            label={
+              working
+                ? `Working through ${item.steps.length} ${item.steps.length === 1 ? 'step' : 'steps'}`
+                : `Checked ${item.steps.length} ${item.steps.length === 1 ? 'thing' : 'things'}${failed ? `, ${failed} failed` : ''}`
+            }
+            calls={item.steps.map(s => ({
+              key: s.id,
+              name: stepLabels[s.name]?.[s.status === 'running' ? 0 : 1] ?? s.name,
+              target: s.target,
+              status: s.status,
+              errorMessage: s.error,
+            }))}
+          />
+        )}
+        {item.text && <Markdown density="compact" isStreaming={working}>{item.text}</Markdown>}
+        {working && (
+          <HStack gap={2} vAlign="center">
+            <Spinner size="sm" aria-label="Pace Assistant is working" />
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              {activity} · <Seconds since={item.startedAt} />
+            </Text>
+          </HStack>
+        )}
+        {item.cards.map(c => (
+          <CardView key={`${c.kind}:${c.id}`} card={c} />
+        ))}
+        {!working && item.suggestion && isLast && (
+          <HStack>
+            <Button size="sm" label={item.suggestion} onClick={() => runSuggestion(item.suggestion!)} />
+          </HStack>
+        )}
+      </VStack>
+    </ChatMessage>
+  );
+}
+
+export function AssistantPanel() {
+  const {items, isWorking, send, stop, undo} = useAssistant();
+  const [value, setValue] = useState('');
+  const dictation = useChatDictation({onResult: t => setValue(v => (v ? `${v} ${t}` : t))});
+  const lastAssistant = [...items].reverse().find(i => i.role === 'assistant')?.id;
+
+  const submit = (text: string) => {
+    if (!text.trim() || isWorking) return;
+    send(text);
+    setValue('');
+  };
+
+  return (
+    <Layout
+      header={
+        <LayoutHeader padding={4} hasDivider>
+          <HStack gap={2} vAlign="center">
+            <Icon icon={SparkleIcon} color="accent" />
+            <Heading level={2}>Pace Assistant</Heading>
+          </HStack>
+        </LayoutHeader>
+      }
+      content={
+        <LayoutContent padding={0}>
+          {/* A full-height column, so the message box stays at the bottom. */}
+          <VStack height="100%">
+          <ChatLayout
+            density="compact"
+            emptyState={
+              <EmptyState
+                isCompact
+                icon={<Icon icon={SparkleIcon} size="lg" color="accent" />}
+                title="How can I help?"
+                description="Ask about a person or a budget, or tell me what to change. I work the screen for you, and nothing is saved until you say so."
+                actions={
+                  <VStack gap={2}>
+                    {starters.map(s => (
+                      <Button key={s} size="sm" label={s} onClick={() => submit(s)} />
+                    ))}
+                  </VStack>
+                }
+              />
+            }
+            composer={
+              <VStack gap={1}>
+                <ChatComposer
+                  value={value}
+                  onChange={setValue}
+                  onSubmit={submit}
+                  onStop={stop}
+                  isStopShown={isWorking}
+                  placeholder={dictation.isListening ? 'Listening' : 'Ask about budgets or people'}
+                  sendActions={<ChatDictationButton dictation={dictation} size="sm" />}
+                />
+                <Text type="supporting" color="secondary" justify="center" display="block">
+                  Uses Claude Opus 5.5
+                </Text>
+              </VStack>
+            }>
+            {items.length > 0 && (
+              <ChatMessageList isStreaming={isWorking} density="compact">
+                {items.map(item =>
+                  item.role === 'user' ? (
+                    <ChatMessage key={item.id} sender="user">
+                      <ChatMessageBubble>{item.text}</ChatMessageBubble>
+                    </ChatMessage>
+                  ) : item.role === 'note' ? (
+                    <ChatMessage key={item.id} sender="assistant">
+                      <Card variant="muted" padding={3}>
+                        <HStack gap={3} hAlign="between" vAlign="center">
+                          <Text>{item.text}</Text>
+                          {item.undoId !== undefined &&
+                            (item.undone ? (
+                              <Token size="sm" label="Undone" />
+                            ) : (
+                              <Button size="sm" label="Undo" onClick={() => undo(item.undoId!)} />
+                            ))}
+                        </HStack>
+                      </Card>
+                    </ChatMessage>
+                  ) : (
+                    <AssistantTurn key={item.id} item={item} isLast={item.id === lastAssistant} />
+                  ),
+                )}
+              </ChatMessageList>
+            )}
+          </ChatLayout>
+          </VStack>
+        </LayoutContent>
+      }
+    />
   );
 }

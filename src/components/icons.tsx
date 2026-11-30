@@ -30,6 +30,9 @@ import {
   Bell,
   ClockCounterClockwise,
   ShieldWarning,
+  Copy,
+  Check,
+  ArrowCounterClockwise,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -66,3 +69,6 @@ export const CalendarIcon = fill(CalendarBlank);
 export const BellIcon = fill(Bell);
 export const HistoryIcon = fill(ClockCounterClockwise);
 export const ShieldIcon = fill(ShieldWarning);
+export const CopyIcon = fill(Copy);
+export const CheckIcon = fill(Check);
+export const RetryIcon = fill(ArrowCounterClockwise);

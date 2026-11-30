@@ -1,0 +1,561 @@
+'use client';
+
+// Pace Assistant in the browser: one continuous chat, the tool runner, and the notes the app posts itself.
+// Behaviour follows the AI Chat Kit's SPEC.md; the parts are rebuilt for this product.
+import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {usePathname, useRouter} from 'next/navigation';
+import type Anthropic from '@anthropic-ai/sdk';
+import {
+  escalationReason,
+  firstName,
+  forecastOf,
+  groupNamesOf,
+  groups,
+  openRequests,
+  people,
+  personName,
+  topConsumers,
+  type BudgetRow,
+} from '@/lib/data';
+import {impactOf, viewPerson} from '@/lib/engine';
+import {explain} from '@/lib/explain';
+import {usd} from '@/lib/format';
+import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
+import {useBudgets} from '@/lib/store';
+import {noFilters, useUi} from '@/lib/ui';
+import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
+import {stepLabels} from './tools';
+
+export type Step = {id: string; name: string; target?: string; status: 'running' | 'complete' | 'error'; error?: string};
+export type Card = {kind: 'person' | 'budget'; id: string};
+export type Item =
+  | {id: string; role: 'user'; text: string}
+  | {
+      id: string;
+      role: 'assistant';
+      text: string;
+      steps: Step[];
+      cards: Card[];
+      suggestion?: string;
+      state: 'working' | 'done' | 'stopped' | 'error';
+      startedAt: number;
+      offline?: boolean;
+    }
+  | {id: string; role: 'note'; text: string; undoId?: number; undone?: boolean};
+
+type Assistant = {
+  items: Item[];
+  isWorking: boolean;
+  activity: string;
+  send: (text: string) => void;
+  stop: () => void;
+  retry: () => void;
+  undo: (undoId: number) => void;
+  runSuggestion: (label: string) => void;
+};
+
+const Ctx = createContext<Assistant | null>(null);
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
+const MAX_ROUNDS = 8;
+
+type Out = Record<string, unknown> & {ok: boolean};
+
+export function AssistantProvider({children}: {children: ReactNode}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const store = useBudgets();
+  const ui = useUi();
+  const [items, setItems] = useState<Item[]>([]);
+  const [isWorking, setWorking] = useState(false);
+  const [activity, setActivity] = useState('Thinking');
+
+  // Tools run after awaits, so they read the newest state through refs.
+  const live = useRef({store, ui, pathname});
+  useEffect(() => {
+    live.current = {store, ui, pathname};
+  });
+  const history = useRef<Anthropic.MessageParam[]>([]);
+  const abort = useRef<AbortController | null>(null);
+  const undos = useRef<{id: number; undo: () => void}[]>([]);
+  const lastPrompt = useRef('');
+
+  const patch = useCallback((id: string, fn: (it: Extract<Item, {role: 'assistant'}>) => Partial<Extract<Item, {role: 'assistant'}>>) => {
+    setItems(list => list.map(it => (it.id === id && it.role === 'assistant' ? {...it, ...fn(it)} : it)));
+  }, []);
+
+  const note = useCallback((text: string, undo?: () => void) => {
+    let undoId: number | undefined;
+    if (undo) {
+      undoId = Date.now() + Math.random();
+      undos.current.push({id: undoId, undo});
+    }
+    setItems(list => [...list, {id: uid(), role: 'note', text, undoId}]);
+  }, []);
+
+  // ---- Finding things by the name a person would say ----
+  const findPerson = (name: string): {id?: string; close: string[]} => {
+    const want = norm(name);
+    const all = [...people.values()];
+    const exact = all.filter(p => norm(p.name) === want);
+    const loose = exact.length ? exact : all.filter(p => norm(p.name).includes(want) || norm(p.name).split(' ')[0] === want);
+    return {id: loose.length === 1 ? loose[0].id : exact[0]?.id, close: loose.slice(0, 6).map(p => p.name)};
+  };
+  const findBudget = (name: string): {budget?: BudgetRow; close: string[]} => {
+    const want = norm(name).replace(/·/g, ' ').replace(/\s+/g, ' ');
+    const list = live.current.store.budgets;
+    const key = (b: BudgetRow) => norm(b.name).replace(/·/g, ' ').replace(/\s+/g, ' ');
+    const exact = list.filter(b => key(b) === want);
+    const loose = exact.length ? exact : list.filter(b => key(b).includes(want) || want.includes(key(b)));
+    return {budget: loose.length === 1 ? loose[0] : exact[0], close: loose.slice(0, 6).map(b => b.name)};
+  };
+  const noPerson = (name: string, close: string[]): Out => ({
+    ok: false,
+    error: close.length > 1 ? `More than one person matches "${name}": ${close.join(', ')}. Ask which one.` : `No person called "${name}".`,
+  });
+  const noBudget = (name: string, close: string[]): Out => ({
+    ok: false,
+    error: close.length > 1 ? `More than one budget matches "${name}": ${close.join('; ')}. Use the full name.` : `No budget called "${name}".`,
+    budgets: close.length ? undefined : live.current.store.budgets.slice(0, 14).map(b => b.name),
+  });
+
+  const brief = (b: BudgetRow) => ({
+    name: b.name,
+    type: b.type,
+    appliesTo: b.appliesTo,
+    people: b.people,
+    limit: `${usd(b.limitUsd)}${b.type === 'Per user' && b.people > 1 ? ' each' : ''}`,
+    consumed: b.type === 'Shared' ? `${usd(b.consumedUsd)} (${b.consumedPercent}%)` : `highest person at ${b.consumedPercent}%`,
+    status: b.status,
+    action: b.action,
+    hardCap: b.hardCap || undefined,
+  });
+
+  const onBudgetsPage = async () => {
+    if (live.current.pathname !== '/budgets') {
+      router.push('/budgets');
+      await wait(700);
+    }
+  };
+
+  // ---- The tool runner ----
+  const exec = async (name: string, input: Record<string, unknown>): Promise<Out> => {
+    const {store: s, ui: u} = live.current;
+    const text = (k: string) => String(input[k] ?? '');
+
+    switch (name) {
+      case 'findBudgets': {
+        const q = norm(text('search'));
+        const rows = s.budgets.filter(
+          b =>
+            (!input.status || b.status === input.status) &&
+            (!input.type || b.type === input.type) &&
+            (!q || norm(`${b.name} ${b.appliesTo}`).includes(q)),
+        );
+        const sorted = [...rows].sort((a, z) => z.consumedUsd - a.consumedUsd);
+        return {ok: true, count: rows.length, budgets: sorted.slice(0, 25).map(brief)};
+      }
+      case 'getBudget': {
+        const {budget: b, close} = findBudget(text('budget'));
+        if (!b) return noBudget(text('budget'), close);
+        const f = forecastOf(b);
+        return {
+          ok: true,
+          ...brief(b),
+          owner: b.groupIds[0] ? personName(groups.get(b.groupIds[0])?.owner ?? '') : undefined,
+          alerts: b.alerts.map(a => `at ${a.at_percent}% to ${a.to}`),
+          forecast: b.type === 'Shared' ? {ranOutOn: f.ranOut, endsMonthAt: usd(f.projectedUsd), limitThatCoversTheMonth: usd(f.neededUsd)} : undefined,
+          topConsumers: topConsumers(b).map(t => `${t.name} ${usd(t.consumedUsd)}`),
+        };
+      }
+      case 'getPerson': {
+        const {id, close} = findPerson(text('person'));
+        if (!id) return noPerson(text('person'), close);
+        if (people.get(id)?.status === 'deactivated') return {ok: true, name: personName(id), note: 'Left the company. No budget applies.'};
+        const v = viewPerson(id, s.budgets);
+        if (!v.budget) return {ok: true, name: personName(id), note: 'No budget applies.'};
+        return {
+          ok: true,
+          name: personName(id),
+          groups: groupNamesOf(id),
+          effectiveBudget: `${usd(v.budget.limitUsd)} from ${v.budget.name}`,
+          atLimit: v.budget.action,
+          why: explain(id, v, v.budget),
+          replaced: v.replaced.map(b => `${b.name} ${usd(b.limitUsd)}`),
+          consumed: `${usd(v.consumedUsd)} of ${usd(v.budget.limitUsd)} (${v.consumedPercent}%)`,
+          status: v.status,
+          sharedBudgets: v.shared.map(b => `${b.name}: ${usd(b.consumedUsd)} of ${usd(b.limitUsd)}, ${b.status}, ${b.action}`),
+          blockedBy: v.blocking.map(b => b.name),
+          blocksFirst: v.blocksFirst?.name,
+          accessResumes: v.blocking.length ? 'Dec 1' : undefined,
+        };
+      }
+      case 'listRequests': {
+        const open = openRequests.filter(r => !u.decided.includes(r.id));
+        return {
+          ok: true,
+          count: open.length,
+          requests: open.map(r => ({
+            from: personName(r.requester),
+            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
+            amount: usd(r.amount_usd),
+            reason: r.reason,
+            whyItNeedsAlex: escalationReason(r),
+          })),
+        };
+      }
+      case 'previewChange': {
+        const {budget: b, close} = findBudget(text('budget'));
+        if (!b) return noBudget(text('budget'), close);
+        const d: Draft = {...draftFrom(b), limit: Number(input.limitUsd ?? b.limitUsd), action: (input.action as Draft['action']) ?? b.action};
+        const row = toRow(d, s.budgets, b);
+        const next = [...s.budgets.filter(x => x.id !== b.id), row];
+        const i = impactOf(s.budgets, next, row);
+        return {
+          ok: true,
+          budget: b.name,
+          from: `${usd(b.limitUsd)}, ${b.action}`,
+          to: `${usd(row.limitUsd)}, ${row.action}`,
+          peopleCovered: i.covered.length,
+          effectiveBudgets: row.type === 'Shared' ? 'unchanged (shared budgets do not change effective budgets)' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+          blockedRightAway: i.alreadyOver.length,
+          extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
+          needsFinanceSignOff: i.monthlyIncreaseUsd > 1000,
+          saved: false,
+        };
+      }
+
+      case 'goTo': {
+        const place = text('place');
+        if (place === 'overview') router.push('/');
+        else if (place === 'new budget') router.push('/budgets/new');
+        else {
+          u.closePanels();
+          u.setTab(place === 'needs review' ? 'review' : place === 'resolved by agent' ? 'resolved' : 'active');
+          if (live.current.pathname !== '/budgets') router.push('/budgets');
+        }
+        await wait(600);
+        return {ok: true, opened: place};
+      }
+      case 'openPerson': {
+        const {id, close} = findPerson(text('person'));
+        if (!id) return noPerson(text('person'), close);
+        await onBudgetsPage();
+        u.openPerson(id);
+        await wait(450);
+        return {ok: true, opened: `${personName(id)}'s panel`};
+      }
+      case 'openBudget': {
+        const {budget: b, close} = findBudget(text('budget'));
+        if (!b) return noBudget(text('budget'), close);
+        await onBudgetsPage();
+        if (b.kind === 'Person' && b.personIds[0]) u.openPerson(b.personIds[0]);
+        else u.openBudget(b.id);
+        await wait(450);
+        return {ok: true, opened: `${b.name} panel`};
+      }
+      case 'closePanel': {
+        if (!u.budgetOpen && !u.personOpen) return {ok: false, error: 'No side panel is open.'};
+        u.closePanels();
+        await wait(300);
+        return {ok: true};
+      }
+      case 'filterBudgets': {
+        await onBudgetsPage();
+        u.closePanels();
+        u.setTab('active');
+        const all = (k: string) => (input[k] === undefined ? undefined : String(input[k]));
+        u.setFilters({
+          ...(all('status') !== undefined ? {status: all('status') === 'All' ? null : (all('status') as BudgetRow['status'])} : {}),
+          ...(all('kind') !== undefined ? {kind: all('kind')!} : {}),
+          ...(all('type') !== undefined ? {type: all('type')!} : {}),
+          ...(all('action') !== undefined ? {action: all('action')!} : {}),
+          ...(input.search !== undefined ? {query: text('search')} : {}),
+        });
+        await wait(350);
+        return {ok: true, filters: input};
+      }
+      case 'draftBudget': {
+        const who = text('appliesTo');
+        const g = [...groups.values()].find(x => norm(x.name) === norm(who)) ?? [...groups.values()].find(x => norm(who).includes(norm(x.name)));
+        const p = g ? undefined : findPerson(who);
+        if (!g && !p?.id) return {ok: false, error: `No group or person called "${who}".`, groups: [...groups.values()].map(x => x.name), people: p?.close};
+        const target = g ? ({kind: 'group', id: g.id} as const) : ({kind: 'person', id: p!.id!} as const);
+        const type: Draft['type'] = target.kind === 'person' ? 'Per user' : ((input.type as Draft['type']) ?? 'Per user');
+        const existing = target.kind === 'group' ? s.budgets.find(b => b.source !== 'override' && b.type === type && b.groupIds.includes(target.id)) : undefined;
+        if (existing) return {ok: false, error: `${g!.name} already has a ${type} budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
+        const d: Partial<Draft> = {
+          target,
+          type,
+          limit: Math.round(Number(input.limitUsd)),
+          action: (input.action as Draft['action']) ?? 'Block',
+          hardCap: Boolean(input.hardCap) && type === 'Per user' && target.kind === 'group',
+          alerts: ((input.alertPercents as number[] | undefined) ?? [80]).filter(n => n > 0 && n < 100).map(percent => ({percent: Math.round(percent), via: 'Slack DM' as const})),
+        };
+        u.closePanels();
+        u.handDraft(d);
+        router.push(`/budgets/new?mode=manual&k=${uid()}`);
+        await wait(900);
+        const row = toRow({...emptyDraft(), ...d, name: ''} as Draft, s.budgets);
+        const i = impactOf(s.budgets, [...s.budgets, row], row);
+        return {
+          ok: true,
+          formOpen: 'New budget, filled in. Nothing is saved.',
+          budgetImpact: {
+            peopleCovered: i.covered.length,
+            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            blockedRightAway: i.alreadyOver.length,
+            liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
+          },
+          saveButton: target.kind === 'person' ? 'Set override' : 'Create budget',
+        };
+      }
+      case 'draftEdit': {
+        const {budget: b, close} = findBudget(text('budget'));
+        if (!b) return noBudget(text('budget'), close);
+        const patchDraft: Partial<Draft> = {
+          ...(input.limitUsd !== undefined ? {limit: Math.round(Number(input.limitUsd))} : {}),
+          ...(input.action ? {action: input.action as Draft['action']} : {}),
+          ...(input.alertPercents ? {alerts: (input.alertPercents as number[]).filter(n => n > 0 && n < 100).map(percent => ({percent: Math.round(percent), via: 'Slack DM' as const}))} : {}),
+        };
+        u.closePanels();
+        u.handEdit({id: b.id, patch: patchDraft});
+        router.push(`/budgets/${b.id}/edit?k=${uid()}`);
+        await wait(900);
+        const row = toRow({...draftFrom(b), ...patchDraft}, s.budgets, b);
+        const i = impactOf(s.budgets, [...s.budgets.filter(x => x.id !== b.id), row], row);
+        const signOff = i.monthlyIncreaseUsd > 1000;
+        return {
+          ok: true,
+          formOpen: `Edit budget for ${b.name}, with the changes filled in. Nothing is saved.`,
+          budgetImpact: {
+            peopleCovered: i.covered.length,
+            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            blockedRightAway: i.alreadyOver.length,
+            extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
+            needsFinanceSignOff: signOff,
+          },
+          saveButton: signOff ? 'Submit request' : 'Save changes',
+        };
+      }
+      case 'decideRequest': {
+        const {id, close} = findPerson(text('person'));
+        const open = openRequests.filter(r => !u.decided.includes(r.id));
+        const r = open.find(x => x.requester === id);
+        if (!r) return {ok: false, error: id ? `${personName(id)} has no waiting request.` : noPerson(text('person'), close).error, waiting: open.map(x => personName(x.requester))};
+        u.decide(r.id);
+        const who = firstName(r.requester);
+        note(
+          input.decision === 'approve' ? `Approved ${usd(r.amount_usd)} more for ${who} until Dec 1.` : `Declined ${who}'s request for ${usd(r.amount_usd)}.`,
+          () => live.current.ui.undecide(r.id),
+        );
+        return {ok: true, decision: input.decision, confirmedInChat: true};
+      }
+      case 'undoLast': {
+        const last = undos.current.pop();
+        if (!last) return {ok: false, error: 'Nothing to undo. Only changes made through this chat can be undone here.'};
+        last.undo();
+        setItems(list => list.map(it => (it.role === 'note' && it.undoId === last.id ? {...it, undone: true} : it)));
+        return {ok: true};
+      }
+
+      case 'lookAtScreen':
+        return lookAtScreen() as Out;
+      case 'pressControl':
+        return (await pressControl(text('label'))) as Out;
+      case 'typeInField':
+        return (await typeInField(text('label'), text('text'))) as Out;
+
+      case 'suggestAction': {
+        const label = text('label');
+        const visible = controlSummary(80).some(c => norm(c).startsWith(norm(label)));
+        return visible ? {ok: true, button: label} : {ok: false, error: `No visible control called "${label}".`, visible: controlSummary(40)};
+      }
+      case 'showPersonCard': {
+        const {id, close} = findPerson(text('person'));
+        return id ? {ok: true, card: {kind: 'person', id}} : noPerson(text('person'), close);
+      }
+      case 'showBudgetCard': {
+        const {budget: b, close} = findBudget(text('budget'));
+        return b ? {ok: true, card: {kind: 'budget', id: b.id}} : noBudget(text('budget'), close);
+      }
+      default:
+        return {ok: false, error: `Unknown tool ${name}.`};
+    }
+  };
+
+  const whereNow = (): string => {
+    const {ui: u, pathname: path, store: s} = live.current;
+    if (path === '/') return 'Overview page';
+    if (path === '/budgets/new') return 'New budget form (nothing saved yet)';
+    if (path.endsWith('/edit')) return `Edit budget form for ${s.byId.get(path.split('/')[2])?.name ?? 'a budget'} (nothing saved yet)`;
+    if (path === '/budgets/empty') return 'Budgets page, empty state';
+    const tab = u.tab === 'active' ? 'Active' : u.tab === 'review' ? 'Needs review' : 'Resolved by agent';
+    const f = u.filters;
+    const filters = [f.status, f.kind !== 'All' && `kind ${f.kind}`, f.type !== 'All' && `type ${f.type}`, f.action !== 'All' && `action ${f.action}`, f.query && `search "${f.query}"`].filter(Boolean);
+    const panel = u.personOpen && u.personId ? `, side panel open for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, side panel open for ${s.byId.get(u.budgetId)?.name}` : '';
+    return `Budgets page, ${tab} tab${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
+  };
+
+  // A scripted answer from the data when the live model can't be reached (SPEC, section 9).
+  const offlineReply = (prompt: string): string => {
+    const hit = [...people.values()].find(p => norm(prompt).includes(norm(p.name)) || norm(prompt).split(/\W+/).includes(norm(p.name.split(' ')[0])));
+    if (hit) {
+      const v = viewPerson(hit.id, live.current.store.budgets);
+      if (v.budget) return `${explain(hit.id, v, v.budget)}${v.blocking.length ? ` Blocked by ${v.blocking.map(b => b.name).join(' and ')} until Dec 1.` : ''}`;
+    }
+    return "I can't reach Claude from this link, so I can only answer simple questions about a person by name. Try \"Why is Maya blocked?\"";
+  };
+
+  const run = async (itemId: string, prompt: string) => {
+    const controller = new AbortController();
+    abort.current = controller;
+    setWorking(true);
+    setActivity('Thinking');
+    let state: 'done' | 'stopped' | 'error' = 'done';
+    try {
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {'content-type': 'application/json'},
+          body: JSON.stringify({messages: history.current, where: whereNow(), controls: controlSummary(70)}),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) {
+          history.current.pop();
+          patch(itemId, () => ({text: offlineReply(prompt), offline: true}));
+          break;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let content: Anthropic.ContentBlock[] | null = null;
+        let failed = '';
+        let started = false;
+        for (;;) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, {stream: true});
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+          for (const l of lines) {
+            if (!l.trim()) continue;
+            const ev = JSON.parse(l) as {type: string; delta?: string; content?: Anthropic.ContentBlock[]; message?: string};
+            if (ev.type === 'text' && ev.delta) {
+              setActivity('Writing');
+              const delta = ev.delta;
+              const lead = !started;
+              started = true;
+              // A reply that continues after tools starts a new paragraph.
+              patch(itemId, it => ({text: it.text + (lead && it.text ? '\n\n' : '') + delta}));
+            } else if (ev.type === 'done' && ev.content) content = ev.content;
+            else if (ev.type === 'error') failed = ev.message ?? 'Something went wrong.';
+          }
+        }
+        if (failed || !content) {
+          patch(itemId, it => ({text: it.text || failed || 'Pace Assistant could not answer just now.'}));
+          state = 'error';
+          break;
+        }
+        history.current.push({role: 'assistant', content: content as Anthropic.ContentBlockParam[]});
+        const calls = content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
+        if (calls.length === 0) break;
+
+        const results: Anthropic.ToolResultBlockParam[] = [];
+        for (const call of calls) {
+          const input = (call.input ?? {}) as Record<string, unknown>;
+          const target = String(input.person ?? input.budget ?? input.label ?? input.place ?? input.appliesTo ?? input.search ?? '') || undefined;
+          const quiet = call.name === 'suggestAction' || call.name.startsWith('show');
+          setActivity(`${stepLabels[call.name]?.[0] ?? 'Working'}${target ? ` ${target}` : ''}`);
+          if (!quiet) patch(itemId, it => ({steps: [...it.steps, {id: call.id, name: call.name, target, status: 'running'}]}));
+          let out: Out;
+          try {
+            out = await exec(call.name, input);
+          } catch (e) {
+            out = {ok: false, error: e instanceof Error ? e.message : 'The action failed.'};
+          }
+          if (!quiet) patch(itemId, it => ({steps: it.steps.map(s => (s.id === call.id ? {...s, status: out.ok ? 'complete' : 'error', error: out.ok ? undefined : String(out.error ?? '')} : s))}));
+          if (out.ok && call.name === 'suggestAction') patch(itemId, () => ({suggestion: String(input.label)}));
+          if (out.ok && out.card) patch(itemId, it => ({cards: [...it.cards, out.card as Card]}));
+          results.push({type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out), is_error: !out.ok});
+        }
+        // All results go back in one message, so the model keeps making parallel calls.
+        history.current.push({role: 'user', content: results});
+        setActivity('Thinking');
+      }
+    } catch (e) {
+      if (controller.signal.aborted) state = 'stopped';
+      else {
+        state = 'error';
+        patch(itemId, it => ({text: it.text || 'Pace Assistant could not answer just now.'}));
+      }
+      void e;
+    }
+    // Keep the history valid for the next request: a tool call always has its result.
+    const lastMsg = history.current[history.current.length - 1];
+    if (lastMsg?.role === 'assistant' && Array.isArray(lastMsg.content) && lastMsg.content.some(b => b.type === 'tool_use')) history.current.pop();
+    patch(itemId, () => ({state}));
+    setWorking(false);
+    abort.current = null;
+  };
+
+  const send = (text: string) => {
+    const prompt = text.trim();
+    if (!prompt || isWorking) return;
+    lastPrompt.current = prompt;
+    const id = uid();
+    setItems(list => [
+      ...list,
+      {id: uid(), role: 'user', text: prompt},
+      {id, role: 'assistant', text: '', steps: [], cards: [], state: 'working', startedAt: Date.now()},
+    ]);
+    history.current.push({role: 'user', content: prompt.slice(0, 2000)});
+    void run(id, prompt);
+  };
+
+  const stop = () => abort.current?.abort();
+
+  const retry = () => {
+    if (isWorking || !lastPrompt.current) return;
+    // Drop the last exchange, then ask again.
+    while (history.current.length && !(history.current[history.current.length - 1].role === 'user' && typeof history.current[history.current.length - 1].content === 'string')) history.current.pop();
+    history.current.pop();
+    setItems(list => {
+      const at = list.map(i => i.role).lastIndexOf('user');
+      return at >= 0 ? list.slice(0, at) : list;
+    });
+    const prompt = lastPrompt.current;
+    setTimeout(() => send(prompt), 0);
+  };
+
+  const undo = (undoId: number) => {
+    const at = undos.current.findIndex(u => u.id === undoId);
+    if (at < 0) return;
+    undos.current[at].undo();
+    undos.current.splice(at, 1);
+    setItems(list => list.map(it => (it.role === 'note' && it.undoId === undoId ? {...it, undone: true} : it)));
+  };
+
+  const runSuggestion = (label: string) => {
+    void pressControl(label);
+  };
+
+  // New budgets page and filters start clean when the admin leaves the Budgets page for good.
+  useEffect(() => {
+    if (!pathname.startsWith('/budgets')) live.current.ui.setFilters(noFilters);
+  }, [pathname]);
+
+  const value = useMemo(
+    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, isWorking, activity],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAssistant(): Assistant {
+  const a = useContext(Ctx);
+  if (!a) throw new Error('useAssistant must be used inside AssistantProvider');
+  return a;
+}

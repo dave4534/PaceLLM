@@ -1,6 +1,6 @@
 'use client';
 
-import type {ReactNode} from 'react';
+import {useEffect, useRef, type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
@@ -16,6 +16,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {AssistantPanel} from './AssistantPanel';
+import {AssistantProvider} from '@/assistant/store';
 import {
   OverviewIcon,
   BudgetsIcon,
@@ -34,8 +35,14 @@ const noop = () => {};
 export function Shell({children}: {children: ReactNode}) {
   const path = usePathname();
   const onBudgets = path.startsWith('/budgets');
+  // The assistant's own panel is marked so its screen tools never read or press it.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panel.current?.setAttribute('data-assistant-panel', '');
+  }, []);
 
   return (
+    <AssistantProvider>
     <AppShell
       variant="wash"
       sideNav={
@@ -71,11 +78,12 @@ export function Shell({children}: {children: ReactNode}) {
       <Layout
         content={children}
         end={
-          <LayoutPanel label="Pace Assistant" role="complementary" width={340} hasDivider padding={0}>
+          <LayoutPanel ref={panel} label="Pace Assistant" role="complementary" width={380} hasDivider padding={0} isScrollable={false}>
             <AssistantPanel />
           </LayoutPanel>
         }
       />
     </AppShell>
+    </AssistantProvider>
   );
 }

@@ -1,0 +1,77 @@
+'use client';
+
+// What is open on the Budgets page. Kept above the pages so Pace Assistant can work the same
+// controls the admin can: tabs, filters, side panels, and drafts handed to the form.
+import {createContext, useCallback, useContext, useMemo, useState, type ReactNode} from 'react';
+import type {BudgetStatus} from './data';
+import type {Draft} from './draft';
+
+export type Filters = {status: BudgetStatus | null; kind: string; type: string; action: string; query: string};
+export type Tab = 'active' | 'review' | 'resolved';
+export const noFilters: Filters = {status: null, kind: 'All', type: 'All', action: 'All', query: ''};
+
+type Ui = {
+  tab: Tab;
+  setTab: (t: Tab) => void;
+  filters: Filters;
+  setFilters: (patch: Partial<Filters>) => void;
+  budgetId: string | null;
+  budgetOpen: boolean;
+  personId: string | null;
+  personOpen: boolean;
+  openBudget: (id: string) => void;
+  openPerson: (id: string) => void;
+  closePanels: () => void;
+  decided: string[];
+  decide: (id: string) => void;
+  undecide: (id: string) => void;
+  // A draft the assistant prepared for the new-budget form, or changes for the edit form. Read once.
+  pendingDraft: Partial<Draft> | null;
+  pendingEdit: {id: string; patch: Partial<Draft>} | null;
+  handDraft: (d: Partial<Draft> | null) => void;
+  handEdit: (e: {id: string; patch: Partial<Draft>} | null) => void;
+};
+
+const Ctx = createContext<Ui | null>(null);
+
+export function UiStore({children}: {children: ReactNode}) {
+  const [tab, setTab] = useState<Tab>('active');
+  const [filters, setAll] = useState<Filters>(noFilters);
+  const [budgetId, setBudgetId] = useState<string | null>(null);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [personId, setPersonId] = useState<string | null>(null);
+  const [personOpen, setPersonOpen] = useState(false);
+  const [decided, setDecided] = useState<string[]>([]);
+  const [pendingDraft, handDraft] = useState<Partial<Draft> | null>(null);
+  const [pendingEdit, handEdit] = useState<{id: string; patch: Partial<Draft>} | null>(null);
+
+  const setFilters = useCallback((patch: Partial<Filters>) => setAll(f => ({...f, ...patch})), []);
+  const openBudget = useCallback((id: string) => {
+    setPersonOpen(false);
+    setBudgetId(id);
+    setBudgetOpen(true);
+  }, []);
+  const openPerson = useCallback((id: string) => {
+    setBudgetOpen(false);
+    setPersonId(id);
+    setPersonOpen(true);
+  }, []);
+  const closePanels = useCallback(() => {
+    setBudgetOpen(false);
+    setPersonOpen(false);
+  }, []);
+  const decide = useCallback((id: string) => setDecided(d => (d.includes(id) ? d : [...d, id])), []);
+  const undecide = useCallback((id: string) => setDecided(d => d.filter(x => x !== id)), []);
+
+  const value = useMemo(
+    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit}),
+    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useUi(): Ui {
+  const ui = useContext(Ctx);
+  if (!ui) throw new Error('useUi must be used inside UiStore');
+  return ui;
+}

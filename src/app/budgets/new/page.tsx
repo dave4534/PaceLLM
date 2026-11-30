@@ -1,8 +1,9 @@
 'use client';
 
-import {Suspense, useState} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {useBudgets} from '@/lib/store';
+import {useUi} from '@/lib/ui';
 import {people} from '@/lib/data';
 import {draftFrom, emptyDraft, type Draft} from '@/lib/draft';
 import {findTarget, type BriefResult} from '@/lib/brief';
@@ -12,12 +13,15 @@ import {BudgetEditor, type BriefInfo} from '@/components/editor/BudgetEditor';
 function NewBudget() {
   const params = useSearchParams();
   const {byId} = useBudgets();
+  const ui = useUi();
   const from = params.get('from');
   const personId = params.get('person');
   const manual = params.get('mode') === 'manual';
 
   // Duplicate and "Add override" skip the brief: the admin already said what they want.
   const [seed] = useState<Draft | null>(() => {
+    // A draft Pace Assistant prepared comes first.
+    if (ui.pendingDraft) return {...emptyDraft(), ...ui.pendingDraft};
     const source = from ? byId.get(from) : undefined;
     if (source) {
       const copy = draftFrom(source);
@@ -26,6 +30,10 @@ function NewBudget() {
     if (personId && people.has(personId)) return {...emptyDraft(), target: {kind: 'person', id: personId}};
     return manual ? emptyDraft() : null;
   });
+  const {pendingDraft, handDraft} = ui;
+  useEffect(() => {
+    if (pendingDraft) handDraft(null);
+  }, [pendingDraft, handDraft]);
   const [draft, setDraft] = useState<Draft | null>(seed);
   const [brief, setBrief] = useState<BriefInfo | undefined>();
   const [version, setVersion] = useState(0);
@@ -60,10 +68,16 @@ function NewBudget() {
   );
 }
 
+function Keyed() {
+  // A new key remounts the form when the assistant hands over another draft.
+  const k = useSearchParams().get('k') ?? 'form';
+  return <NewBudget key={k} />;
+}
+
 export default function NewBudgetPage() {
   return (
     <Suspense>
-      <NewBudget />
+      <Keyed />
     </Suspense>
   );
 }

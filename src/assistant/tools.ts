@@ -1,0 +1,185 @@
+// Every tool Pace Assistant has. The model calls them; the browser runs them (the data and the
+// screen both live in the browser), and the result goes back so the model can finish its reply.
+// Rule from the AI Chat Kit: everything the admin can click, type or open, the assistant can do.
+
+export type ToolDef = {
+  name: string;
+  description: string;
+  input_schema: {type: 'object'; properties: Record<string, unknown>; required?: string[]; additionalProperties: false};
+};
+
+const str = (description: string) => ({type: 'string', description});
+const obj = (properties: Record<string, unknown>, required: string[] = []): ToolDef['input_schema'] => ({
+  type: 'object',
+  properties,
+  required,
+  additionalProperties: false,
+});
+
+export const tools: ToolDef[] = [
+  // ---- Reading the data ----
+  {
+    name: 'findBudgets',
+    description:
+      'List budgets, optionally filtered. Returns name, type (Per user or Shared), who it applies to, limit, consumed, status and action for each. Use for questions like "which budgets are blocked" or "who burned the most".',
+    input_schema: obj({
+      status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit', 'Within budget']},
+      type: {type: 'string', enum: ['Per user', 'Shared']},
+      search: str('Part of a budget, group or person name'),
+    }),
+  },
+  {
+    name: 'getBudget',
+    description:
+      'Everything about one budget: limit, consumed, status, action, alerts, a forecast for shared budgets (when it ran out, where the month ends, the limit that would cover the month) and its top consumers.',
+    input_schema: obj({budget: str('The budget name, for example "Platform squad · Shared"')}, ['budget']),
+  },
+  {
+    name: 'getPerson',
+    description:
+      "One person's effective budget and the reason it applies: which budget wins, which ones it replaced, every shared budget they count against, what blocks them now and what will block them first.",
+    input_schema: obj({person: str('The person\'s name')}, ['person']),
+  },
+  {
+    name: 'listRequests',
+    description: 'Requests for more budget that are waiting for the admin, with who asked, how much, why, and why the budget agent could not decide alone.',
+    input_schema: obj({}),
+  },
+  {
+    name: 'previewChange',
+    description:
+      'What would happen if a budget\'s limit or action changed, without saving anything: how many people go up, down or stay the same, who would be blocked right away, the extra monthly spend, and whether finance sign-off is needed.',
+    input_schema: obj(
+      {
+        budget: str('The budget name'),
+        limitUsd: {type: 'number', description: 'The new monthly limit in dollars'},
+        action: {type: 'string', enum: ['Monitor', 'Block']},
+      },
+      ['budget'],
+    ),
+  },
+
+  // ---- Working the screen ----
+  {
+    name: 'goTo',
+    description: 'Open a page or a tab of the Budgets page.',
+    input_schema: obj({place: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget']}}, ['place']),
+  },
+  {
+    name: 'openPerson',
+    description: "Open a person's side panel on the Budgets page, which shows their effective budget and why.",
+    input_schema: obj({person: str("The person's name")}, ['person']),
+  },
+  {
+    name: 'openBudget',
+    description: "Open a budget's side panel on the Budgets page.",
+    input_schema: obj({budget: str('The budget name')}, ['budget']),
+  },
+  {name: 'closePanel', description: 'Close the open side panel.', input_schema: obj({})},
+  {
+    name: 'filterBudgets',
+    description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
+    input_schema: obj({
+      status: {type: 'string', enum: ['All', 'Blocked', 'Exceeded', 'Near limit']},
+      kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person']},
+      type: {type: 'string', enum: ['All', 'Per user', 'Shared']},
+      action: {type: 'string', enum: ['All', 'Monitor', 'Block']},
+      search: str('Text for the search box'),
+    }),
+  },
+  {
+    name: 'draftBudget',
+    description:
+      'Open the New budget form filled in with a draft. Nothing is saved: the admin checks the Budget impact and presses "Create budget" or "Set override" (or asks you to press it).',
+    input_schema: obj(
+      {
+        appliesTo: str('A group name, or a person\'s name for an override'),
+        type: {type: 'string', enum: ['Per user', 'Shared']},
+        limitUsd: {type: 'number'},
+        action: {type: 'string', enum: ['Monitor', 'Block']},
+        alertPercents: {type: 'array', items: {type: 'number'}},
+        hardCap: {type: 'boolean'},
+      },
+      ['appliesTo', 'limitUsd'],
+    ),
+  },
+  {
+    name: 'draftEdit',
+    description:
+      'Open the Edit budget form for an existing budget with changes filled in. Nothing is saved until "Save changes" (or "Submit request" when finance sign-off is needed) is pressed.',
+    input_schema: obj(
+      {
+        budget: str('The budget name'),
+        limitUsd: {type: 'number'},
+        action: {type: 'string', enum: ['Monitor', 'Block']},
+        alertPercents: {type: 'array', items: {type: 'number'}},
+      },
+      ['budget'],
+    ),
+  },
+  {
+    name: 'decideRequest',
+    description: 'Approve or decline a waiting request for more budget. This changes data, and the app posts a note with Undo.',
+    input_schema: obj({person: str('Who asked'), decision: {type: 'string', enum: ['approve', 'decline']}}, ['person', 'decision']),
+  },
+  {name: 'undoLast', description: 'Undo the most recent change made through this chat.', input_schema: obj({})},
+
+  // ---- General hands: anything visible that has no tool of its own ----
+  {
+    name: 'lookAtScreen',
+    description: 'Read the text of an open dialog or side panel and list every visible control.',
+    input_schema: obj({}),
+  },
+  {
+    name: 'pressControl',
+    description:
+      'Press any visible button, menu item, tab, checkbox, radio, option or link by its exact label. When a menu, dialog or side panel is open, only its controls count. The result lists what is visible afterwards.',
+    input_schema: obj({label: str('The exact visible label')}, ['label']),
+  },
+  {
+    name: 'typeInField',
+    description: 'Type into any visible field by its label or placeholder. It replaces what is there.',
+    input_schema: obj({label: str('The field label or placeholder'), text: str('What to type')}, ['label', 'text']),
+  },
+
+  // ---- In the chat ----
+  {
+    name: 'suggestAction',
+    description: 'Put a button under your message that presses one visible control. Use when your answer recommends one specific action on what is open.',
+    input_schema: obj({label: str('The exact label of the visible control')}, ['label']),
+  },
+  {
+    name: 'showPersonCard',
+    description: "Show a person's effective budget as a card in the chat. Only when the admin asks to see it.",
+    input_schema: obj({person: str("The person's name")}, ['person']),
+  },
+  {
+    name: 'showBudgetCard',
+    description: 'Show a budget as a card in the chat. Only when the admin asks to see it.',
+    input_schema: obj({budget: str('The budget name')}, ['budget']),
+  },
+];
+
+// What the step line says while a tool runs, and once it is done.
+export const stepLabels: Record<string, [running: string, done: string]> = {
+  findBudgets: ['Looking through budgets', 'Looked through budgets'],
+  getBudget: ['Reading the budget', 'Read the budget'],
+  getPerson: ['Working out the effective budget', 'Worked out the effective budget'],
+  listRequests: ['Checking requests', 'Checked requests'],
+  previewChange: ['Working out the impact', 'Worked out the impact'],
+  goTo: ['Opening the page', 'Opened the page'],
+  openPerson: ['Opening the person', 'Opened the person'],
+  openBudget: ['Opening the budget', 'Opened the budget'],
+  closePanel: ['Closing the panel', 'Closed the panel'],
+  filterBudgets: ['Filtering budgets', 'Filtered budgets'],
+  draftBudget: ['Drafting the budget', 'Drafted the budget'],
+  draftEdit: ['Drafting the change', 'Drafted the change'],
+  decideRequest: ['Deciding the request', 'Decided the request'],
+  undoLast: ['Undoing', 'Undone'],
+  lookAtScreen: ['Looking at the screen', 'Looked at the screen'],
+  pressControl: ['Pressing', 'Pressed'],
+  typeInField: ['Typing', 'Typed'],
+  suggestAction: ['Suggesting an action', 'Suggested an action'],
+  showPersonCard: ['Preparing the card', 'Showed the card'],
+  showBudgetCard: ['Preparing the card', 'Showed the card'],
+};

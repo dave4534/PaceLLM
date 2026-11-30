@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useState} from 'react';
+import {useMemo} from 'react';
 import {useRouter} from 'next/navigation';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -31,6 +31,7 @@ import {
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
+import {useUi} from '@/lib/ui';
 import {BudgetsIcon, MoreIcon, PeopleIcon} from '../icons';
 import {Consumed, KindMark} from './parts';
 
@@ -51,11 +52,13 @@ export function ActiveTab({
   const toast = useToast();
   const router = useRouter();
   const {budgets} = useBudgets();
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<BudgetStatus | null>(null);
-  const [kind, setKind] = useState('All');
-  const [type, setType] = useState('All');
-  const [action, setAction] = useState('All');
+  const {filters, setFilters} = useUi();
+  const {query, status, kind, type, action} = filters;
+  const setQuery = (v: string) => setFilters({query: v});
+  const setStatus = (v: BudgetStatus | null) => setFilters({status: v});
+  const setKind = (v: string) => setFilters({kind: v});
+  const setType = (v: string) => setFilters({type: v});
+  const setAction = (v: string) => setFilters({action: v});
   const q = query.trim().toLowerCase();
 
   const open = (b: BudgetRow) =>
