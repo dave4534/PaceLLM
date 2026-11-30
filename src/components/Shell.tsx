@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, type ReactNode} from 'react';
+import type {ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
@@ -35,11 +35,6 @@ const noop = () => {};
 export function Shell({children}: {children: ReactNode}) {
   const path = usePathname();
   const onBudgets = path.startsWith('/budgets');
-  // The assistant's own panel is marked so its screen tools never read or press it.
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    panel.current?.setAttribute('data-assistant-panel', '');
-  }, []);
 
   return (
     <AssistantProvider>
@@ -77,8 +72,9 @@ export function Shell({children}: {children: ReactNode}) {
       }>
       <Layout
         content={children}
+        // The complementary role also tells the assistant's screen tools to leave its own panel alone.
         end={
-          <LayoutPanel ref={panel} label="Pace Assistant" role="complementary" width={380} hasDivider padding={0} isScrollable={false}>
+          <LayoutPanel label="Pace Assistant" role="complementary" width={380} hasDivider padding={0} isScrollable={false}>
             <AssistantPanel />
           </LayoutPanel>
         }

@@ -54,6 +54,10 @@ type Assistant = {
   retry: () => void;
   undo: (undoId: number) => void;
   runSuggestion: (label: string) => void;
+  voiceOpen: boolean;
+  setVoiceOpen: (open: boolean) => void;
+  /** The voice bar registers to hear each finished part of a reply, so it reads only what is new. */
+  setReplyListener: (fn: ((text: string) => void) | null) => void;
 };
 
 const Ctx = createContext<Assistant | null>(null);
@@ -72,6 +76,15 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   const [items, setItems] = useState<Item[]>([]);
   const [isWorking, setWorking] = useState(false);
   const [activity, setActivity] = useState('Thinking');
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const voice = useRef(false);
+  const replyListener = useRef<((text: string) => void) | null>(null);
+  const setReplyListener = useCallback((fn: ((text: string) => void) | null) => {
+    replyListener.current = fn;
+  }, []);
+  useEffect(() => {
+    voice.current = voiceOpen;
+  }, [voiceOpen]);
 
   // Tools run after awaits, so they read the newest state through refs.
   const live = useRef({store, ui, pathname});
@@ -441,12 +454,14 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const res = await fetch('/api/chat', {
           method: 'POST',
           headers: {'content-type': 'application/json'},
-          body: JSON.stringify({messages: history.current, where: whereNow(), controls: controlSummary(70)}),
+          body: JSON.stringify({messages: history.current, where: whereNow(), controls: controlSummary(70), voice: voice.current}),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) {
           history.current.pop();
-          patch(itemId, () => ({text: offlineReply(prompt), offline: true}));
+          const reply = offlineReply(prompt);
+          patch(itemId, () => ({text: reply, offline: true}));
+          replyListener.current?.(reply);
           break;
         }
         const reader = res.body.getReader();
@@ -455,6 +470,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         let content: Anthropic.ContentBlock[] | null = null;
         let failed = '';
         let started = false;
+        let roundText = '';
         for (;;) {
           const {done, value} = await reader.read();
           if (done) break;
@@ -467,6 +483,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             if (ev.type === 'text' && ev.delta) {
               setActivity('Writing');
               const delta = ev.delta;
+              roundText += delta;
               const lead = !started;
               started = true;
               // A reply that continues after tools starts a new paragraph.
@@ -477,9 +494,12 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         }
         if (failed || !content) {
           patch(itemId, it => ({text: it.text || failed || 'Pace Assistant could not answer just now.'}));
+          replyListener.current?.(failed || 'I could not answer just now.');
           state = 'error';
           break;
         }
+        // Voice mode reads each part once: after a screen action the same answer continues with a new part.
+        replyListener.current?.(roundText);
         history.current.push({role: 'assistant', content: content as Anthropic.ContentBlockParam[]});
         const calls = content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
         if (calls.length === 0) break;
@@ -569,9 +589,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   }, [pathname]);
 
   const value = useMemo(
-    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion}),
+    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [items, isWorking, activity],
+    [items, isWorking, activity, voiceOpen],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

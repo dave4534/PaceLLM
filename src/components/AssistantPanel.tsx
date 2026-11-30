@@ -2,7 +2,7 @@
 
 // Pace Assistant's chat panel. The look and behaviour follow the AI Chat Kit's SPEC.md (modelled on
 // Claude's own chat), built only from Astryx Chat components.
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useSyncExternalStore} from 'react';
 import {
   ChatComposer,
   ChatDictationButton,
@@ -37,8 +37,11 @@ import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark} from './budgets/parts';
-import {CheckIcon, CopyIcon, RetryIcon, SparkleIcon} from './icons';
+import {CheckIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
+import {VoiceBar} from './VoiceBar';
+import {getRecognitionCtor} from '@/assistant/speech/speech';
 
+const noSubscription = () => () => {};
 const starters = ['Why is Maya Cohen blocked?', 'Which shared budgets are over their limit?', 'What needs my decision today?'];
 
 function Seconds({since}: {since: number}) {
@@ -202,7 +205,9 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
 }
 
 export function AssistantPanel() {
-  const {items, isWorking, send, stop, undo} = useAssistant();
+  const {items, isWorking, send, stop, undo, voiceOpen, setVoiceOpen} = useAssistant();
+  // Voice needs the browser's speech recognition (Chrome, Edge, Safari). False on the server, so the server and the browser agree.
+  const canVoice = useSyncExternalStore(noSubscription, () => getRecognitionCtor() !== null, () => false);
   const [value, setValue] = useState('');
   const dictation = useChatDictation({onResult: t => setValue(v => (v ? `${v} ${t}` : t))});
   const lastAssistant = [...items].reverse().find(i => i.role === 'assistant')?.id;
@@ -245,6 +250,9 @@ export function AssistantPanel() {
               />
             }
             composer={
+              voiceOpen ? (
+                <VoiceBar busy={isWorking} onAsk={send} onStopAnswer={stop} onEnd={() => setVoiceOpen(false)} />
+              ) : (
               <VStack gap={1}>
                 <ChatComposer
                   value={value}
@@ -253,12 +261,30 @@ export function AssistantPanel() {
                   onStop={stop}
                   isStopShown={isWorking}
                   placeholder={dictation.isListening ? 'Listening' : 'Ask about budgets or people'}
-                  sendActions={<ChatDictationButton dictation={dictation} size="sm" />}
+                  sendActions={
+                    <HStack gap={1} vAlign="center">
+                      <ChatDictationButton dictation={dictation} size="sm" />
+                      {canVoice && !value.trim() && !isWorking && (
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          label="Start voice chat"
+                          tooltip="Start voice chat"
+                          icon={<Icon icon={WaveIcon} />}
+                          onClick={() => {
+                            dictation.stop();
+                            setVoiceOpen(true);
+                          }}
+                        />
+                      )}
+                    </HStack>
+                  }
                 />
                 <Text type="supporting" color="secondary" justify="center" display="block">
                   Uses Claude Opus 5.5
                 </Text>
               </VStack>
+              )
             }>
             {items.length > 0 && (
               <ChatMessageList isStreaming={isWorking} density="compact">

@@ -15,7 +15,7 @@ function limited(ip: string): boolean {
   return recent.length > 150;
 }
 
-type Body = {messages: Anthropic.MessageParam[]; where?: string; controls?: string[]};
+type Body = {messages: Anthropic.MessageParam[]; where?: string; controls?: string[]; voice?: boolean};
 
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({offline: true}, {status: 503});
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
             // Stable instructions first and cached; the screen context changes every request, so it comes after.
             system: [
               {type: 'text', text: STATIC_INSTRUCTIONS, cache_control: {type: 'ephemeral'}},
-              {type: 'text', text: screenInstructions(body.where ?? '', (body.controls ?? []).slice(0, 70))},
+              {type: 'text', text: screenInstructions(body.where ?? '', (body.controls ?? []).slice(0, 70), Boolean(body.voice))},
             ],
             tools,
             output_config: {effort: 'low'},

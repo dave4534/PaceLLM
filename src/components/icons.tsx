@@ -33,6 +33,10 @@ import {
   Copy,
   Check,
   ArrowCounterClockwise,
+  Microphone,
+  MicrophoneSlash,
+  UserSound,
+  Stop,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -72,3 +76,7 @@ export const ShieldIcon = fill(ShieldWarning);
 export const CopyIcon = fill(Copy);
 export const CheckIcon = fill(Check);
 export const RetryIcon = fill(ArrowCounterClockwise);
+export const MicIcon = fill(Microphone);
+export const MicOffIcon = fill(MicrophoneSlash);
+export const WaveIcon = fill(UserSound);
+export const StopIcon = fill(Stop);

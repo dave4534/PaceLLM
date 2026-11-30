@@ -52,11 +52,14 @@ A: **Platform squad · Shared** ran out on Nov 26, and it blocks everyone in the
 Q: What should I do about it?
 A: Raise **Platform squad · Shared**, because 35 people are stopped and **$4,300** would have covered the month. Leaving it means they wait until Dec 1.`;
 
-export function screenInstructions(where: string, controls: string[]): string {
+export function screenInstructions(where: string, controls: string[], voice = false): string {
+  const spoken = voice
+    ? ' Alex is talking to you by voice and your reply will be read aloud. Answer in one or two short spoken sentences: no lists, no bold, never more than 30 words. Acting on the screen is still required: call the tools, do not only talk about it. In voice, do not narrate actions: after opening, navigating, switching tabs, filtering, searching, pressing controls or typing, write nothing at all, because Alex can see it happen (skip the "Got it. I\'ll ..." line too). After drafting a form, say in one sentence what the Budget impact shows and that nothing is saved. Speak when data changed (a budget saved, a request decided, an undo): one short sentence saying what was done. Also speak when something failed, when you need an answer, or when Alex asked a question.'
+    : '';
   return [
     `Today is Nov 30, 2026. Where Alex is right now: ${where || 'unknown'}.`,
     controls.length ? `Visible controls right now (press with pressControl, using these exact labels): ${controls.join(' | ')}.` : '',
   ]
     .filter(Boolean)
-    .join(' ');
+    .join(' ') + spoken;
 }

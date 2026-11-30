@@ -9,7 +9,8 @@ const FIELDS = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]),
 // Astryx dialogs and drawers are native <dialog> elements, so they are matched by tag as well as by role.
 const LAYERS = '[role=menu],[role=listbox],[role=dialog],[role=alertdialog],dialog[open]';
 // The chat panel itself is never pressed or read by these tools. The panel sets data-assistant-panel on its root.
-const ASSISTANT = "[data-assistant-panel]";
+// The chat panel is the page's complementary landmark (see Shell.tsx).
+const ASSISTANT = "[data-assistant-panel],[role=complementary]";
 
 const isVisible = (el: Element) => {
   const style = getComputedStyle(el);
