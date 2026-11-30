@@ -23,4 +23,4 @@ Dave is a designer, new to AI gateways and budgets. Write in very simple everyda
 
 - Mock data only, no backend. Runs on Dave's laptop.
 - Fetch current library docs with context7 before writing code that uses a library.
-- After each change: commit, push to GitHub (private repo `dave4534/cato-budgets`). Once the app exists, also deploy to Vercel and send Dave the live link.
+- After each change: commit, push to GitHub (public repo `dave4534/PaceLLM`, so the Cato brief PDF and research files stay out of it). Once the app exists, also deploy to Vercel and send Dave the live link.
