@@ -8,9 +8,9 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Badge} from '@astryxdesign/core/Badge';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 // "+12%" beside "vs Oct". More consumption reads as red, less as green, small moves stay neutral.
 // The sign and the words carry the meaning, so it never relies on colour alone.
@@ -62,7 +62,7 @@ export function RankList({title, subtitle, items}: {title: string; subtitle: str
               <Text color="secondary" hasTabularNumbers>
                 {i + 1}
               </Text>
-              <Avatar name={it.name} size="sm" tooltip={false} />
+              <EntityAvatar id={it.id} name={it.name} />
               <VStack gap={0} width="100%">
                 <HStack hAlign="between" gap={2}>
                   <Text weight="medium" maxLines={1}>

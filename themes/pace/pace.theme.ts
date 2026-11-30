@@ -6,10 +6,18 @@ import {neutralPalettes} from '@astryxdesign/theme-neutral';
 import {paceSettings} from './pace.settings';
 
 // Dave's two button colours, taken from the Neutral palette (light mode only).
-// Primary = yellow 85. Approve = green 65. Both carry near-black text for contrast.
+// Primary = yellow 85 with near-black text. Approve = green with white text (Dave, 2026-11-30):
+// green 45, the lightest green that keeps white text at 4.5:1 (green 65 gave only 2.6:1).
 const yellow85 = neutralPalettes.yellow.light[85];
-const green65 = neutralPalettes.green.light[65];
+const green45 = neutralPalettes.green.light[45];
 const ink = neutralPalettes.neutral.light[10];
+const white = neutralPalettes.neutral.light[100];
+
+// Every usage bar in the product (Dave, 2026-11-30): green within budget, mustard near the limit,
+// a bright red over it. The Overview charts read the same three from src/lib/status-colors.ts.
+const barWithin = neutralPalettes.green.light[55];
+const barNear = neutralPalettes.yellow.light[70];
+const barOver = neutralPalettes.red.light[60];
 
 export const paceTheme = defineTheme({
   extends: paceSettings,
@@ -27,7 +35,12 @@ export const paceTheme = defineTheme({
     },
     button: {
       'variant:primary': {backgroundColor: yellow85, color: ink},
-      'variant:approve': {backgroundColor: green65, color: ink},
+      'variant:approve': {backgroundColor: green45, color: white},
+    },
+    'progress-bar-fill': {
+      'variant:success': {backgroundColor: barWithin},
+      'variant:warning': {backgroundColor: barNear},
+      'variant:error': {backgroundColor: barOver},
     },
   },
 });

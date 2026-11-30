@@ -10,7 +10,6 @@ import {
   SideNavSection,
 } from '@astryxdesign/core/SideNav';
 import {Layout, LayoutPanel} from '@astryxdesign/core/Layout';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -22,6 +21,7 @@ import {useUi} from '@/lib/ui';
 import {useResizable} from '@astryxdesign/core/Resizable';
 import {nav, SparkleIcon} from './icons';
 import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 // Menu names follow the wireframes. Only Overview and Budgets open;
 // the rest show a hover state and do nothing (Dave's call).
@@ -48,7 +48,7 @@ export function Shell({children}: {children: ReactNode}) {
             <VStack gap={2}>
               <SideNavItem label="Settings" icon={<Icon icon={nav.settings.icon} />} selectedIcon={<Icon icon={nav.settings.selected} />} onClick={noop} />
               <HStack gap={2} vAlign="center" paddingInline={2}>
-                <Avatar name="Alex Rivera" size="sm" tooltip={false} />
+                <EntityAvatar id="p_alex" name="Alex Rivera" />
                 <VStack gap={0}>
                   <Text type="label">Alex Rivera</Text>
                   <Text type="supporting" color="secondary">

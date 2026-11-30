@@ -23,7 +23,6 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {Token} from '@astryxdesign/core/Token';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {Markdown} from '@astryxdesign/core/Markdown';
@@ -40,6 +39,7 @@ import {Consumed, KindMark} from './budgets/parts';
 import {CheckIcon, CloseIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 const noSubscription = () => () => {};
 const starters = ['Why is Maya Cohen blocked?', 'Which shared budgets are over their limit?', 'What needs my decision today?'];
@@ -83,7 +83,7 @@ function CardView({card}: {card: ChatCard}) {
       <Card padding={3}>
         <VStack gap={2}>
           <HStack gap={2} vAlign="center">
-            <Avatar name={name} size="sm" tooltip={false} />
+            <EntityAvatar id={card.id} name={name} />
             <VStack gap={0}>
               <Text weight="semibold">{name}</Text>
               <Text type="supporting" color="secondary">

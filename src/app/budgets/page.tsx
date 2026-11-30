@@ -84,11 +84,15 @@ export default function BudgetsPage() {
           </LayoutHeader>
         }
         content={
+          // The tabs stay put and only what sits under their line scrolls. The tab card fills the space
+          // left under Suggested actions, but never gets shorter than 480 px: on a short window the page scrolls too.
           <LayoutContent padding={6}>
-            <VStack gap={5}>
+            <VStack gap={5} height="100%">
               {tab === 'active' && <SuggestedActions onOpen={openBudget} />}
-              <Card>
-                <VStack gap={4}>
+              <VStack style={{flex: 1, minHeight: 480}}>
+              <Card height="100%" padding={0}>
+                <VStack height="100%">
+                  <VStack paddingInline={4} paddingBlockStart={2}>
                   <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
                     <Tab value="active" label={`Active (${budgets.length})`} />
                     <Tab
@@ -98,6 +102,8 @@ export default function BudgetsPage() {
                     />
                     <Tab value="resolved" label={`Resolved by agent (${agentActions.length})`} />
                   </TabList>
+                  </VStack>
+                  <VStack isScrollable padding={4} style={{flex: 1, minHeight: 0}}>
                   {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />}
                   {tab === 'review' && (
                     <NeedsReviewTab
@@ -107,8 +113,10 @@ export default function BudgetsPage() {
                     />
                   )}
                   {tab === 'resolved' && <ResolvedTab onOpenPerson={openPerson} />}
+                  </VStack>
                 </VStack>
               </Card>
+              </VStack>
             </VStack>
           </LayoutContent>
         }

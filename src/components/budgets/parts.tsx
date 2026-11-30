@@ -1,29 +1,30 @@
 'use client';
 
-import {Avatar} from '@astryxdesign/core/Avatar';
-import {Icon} from '@astryxdesign/core/Icon';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {BudgetRow, BudgetStatus} from '@/lib/data';
 import {personName} from '@/lib/data';
-import {OrgIcon, PeopleIcon} from '../icons';
+import {EntityAvatar, type AvatarSize} from '../EntityAvatar';
 
-export const barVariant: Record<BudgetStatus | 'Deactivated', 'neutral' | 'warning' | 'error'> = {
-  'Within budget': 'neutral',
+export const barVariant: Record<BudgetStatus | 'Deactivated', 'neutral' | 'success' | 'warning' | 'error'> = {
+  'Within budget': 'success',
   'Near limit': 'warning',
-  Exceeded: 'warning',
+  Exceeded: 'error',
   Blocked: 'error',
   'Applies to no one': 'neutral',
   Deactivated: 'neutral',
 };
 
-// The little picture at the start of a row: a face for a person, a glyph for a group or the whole org.
-export function KindMark({budget}: {budget: BudgetRow}) {
+// The picture at the start of a budget row: the person's photo, or the group's or org's circle.
+// Drawn by the shared EntityAvatar, so it matches every other avatar in the product.
+export function KindMark({budget, size}: {budget: BudgetRow; size?: AvatarSize}) {
   if (budget.kind === 'Person' && budget.personIds[0]) {
-    return <Avatar name={personName(budget.personIds[0])} size="sm" tooltip={false} />;
+    return <EntityAvatar id={budget.personIds[0]} name={personName(budget.personIds[0])} size={size} />;
   }
-  return <Icon icon={budget.kind === 'Org-wide' ? OrgIcon : PeopleIcon} color="secondary" />;
+  if (budget.kind === 'Org-wide') return <EntityAvatar id="org" kind="org" name="Everyone" size={size} />;
+  const g = budget.groupIds[0] ?? budget.id;
+  return <EntityAvatar id={g} kind="group" name={budget.appliesTo} size={size} />;
 }
 
 // Usage bar with the status word and the number, so status never relies on colour alone.

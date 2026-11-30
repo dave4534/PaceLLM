@@ -10,7 +10,6 @@ import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
@@ -21,6 +20,7 @@ import {noFilters, useUi} from '@/lib/ui';
 import {Consumed, KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {Change, RankList, StatTile} from '@/components/overview/parts';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 export default function OverviewPage() {
   const router = useRouter();
@@ -222,7 +222,7 @@ export default function OverviewPage() {
                   </VStack>
                   {users.map(u => (
                     <HStack key={u.id} gap={3} vAlign="center">
-                      <Avatar name={u.name} size="sm" tooltip={false} />
+                      <EntityAvatar id={u.id} name={u.name} />
                       <VStack gap={1} width="100%">
                         <HStack hAlign="between" vAlign="center" gap={2}>
                           <Button variant="ghost" size="sm" label={u.name} tooltip="Open this person" onClick={() => openPerson(u.id)} />
@@ -234,7 +234,7 @@ export default function OverviewPage() {
                           label={`${u.name}: ${percent(u.consumedUsd, u.limitUsd)}% consumed`}
                           isLabelHidden
                           value={Math.min(percent(u.consumedUsd, u.limitUsd), 100)}
-                          variant={percent(u.consumedUsd, u.limitUsd) >= 100 ? 'error' : percent(u.consumedUsd, u.limitUsd) >= 80 ? 'warning' : 'neutral'}
+                          variant={percent(u.consumedUsd, u.limitUsd) >= 100 ? 'error' : percent(u.consumedUsd, u.limitUsd) >= 80 ? 'warning' : 'success'}
                         />
                       </VStack>
                     </HStack>

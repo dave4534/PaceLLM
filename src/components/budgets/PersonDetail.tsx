@@ -9,7 +9,6 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Button} from '@astryxdesign/core/Button';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
@@ -21,6 +20,7 @@ import {explain} from '@/lib/explain';
 import {percent, tokens, usd} from '@/lib/format';
 import {ChevronIcon} from '../icons';
 import {Consumed} from './parts';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The fixed order from Policy logic.md: the first level that has a limit wins.
 const ORDER = ['Override: highest', 'Hard cap: lowest', 'Group: highest', 'Org default'];
@@ -65,7 +65,7 @@ export function PersonDetail({
     <DetailHeader
       title={name}
       subtitle={`Person · Groups: ${groupNames.join(', ') || 'none'}`}
-      startContent={<Avatar name={name} size="md" tooltip={false} />}
+      startContent={<EntityAvatar id={personId} name={name} size="lg" />}
       onClose={onClose}
     />
   );

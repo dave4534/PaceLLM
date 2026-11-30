@@ -11,13 +11,16 @@ import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
 import {daily, DAYS, DEC_1, NOW_DAY, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, percent, usd} from '@/lib/format';
+import {statusColor} from '@/lib/status-colors';
 
 const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
 const ink = 'var(--color-data-neutral, #5b6670)';
 const line = 'var(--color-data-categorical-blue, #0171E3)';
-const alarm = 'var(--color-data-categorical-red, #c62828)';
-const warn = 'var(--color-data-categorical-orange, #EB6E00)';
+// Usage colours shared with every ProgressBar: green within, mustard near, red over.
+const alarm = statusColor.over;
+const warn = statusColor.near;
+const within = statusColor.within;
 
 function Tip({active, payload, label, unit}: {active?: boolean; payload?: {value: number}[]; label?: number; unit: 'usd' | 'people'}) {
   if (!active || !payload?.length) return null;
@@ -159,13 +162,13 @@ export function BudgetBulletChart({rows, onOpen}: {rows: BudgetBar[]; onOpen?: (
           <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}
             onClick={(d: {payload?: BudgetBar}) => d.payload && onOpen?.(d.payload)} cursor={onOpen ? 'pointer' : undefined}>
             {data.map(r => (
-              <Cell key={r.id} fill={r.percent >= 100 ? alarm : r.percent >= 80 ? warn : line} />
+              <Cell key={r.id} fill={r.percent >= 100 ? alarm : r.percent >= 80 ? warn : within} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
       <Text type="supporting" color="secondary">
-        Bar: consumed this month. Dotted line: the limit. Red: at or past it. Orange: 80% or more.
+        Bar: consumed this month. Dotted line: the limit. Green: within budget. Mustard: 80% or more. Red: at or past it.
       </Text>
     </VStack>
   );

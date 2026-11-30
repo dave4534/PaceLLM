@@ -445,8 +445,8 @@
   }
 
   .astryx-button[data-variant="approve"] {
-    background-color: #6ab26b;
-    color: #1b1b1b;
+    background-color: #2f7d33;
+    color: #ffffff;
   }
 
   .astryx-badge[data-variant="neutral"] {
@@ -543,6 +543,18 @@
 
   .astryx-progress-bar-fill[data-variant="disabled"] {
     background-color: light-dark(var(--color-text-secondary), #b9b9b9);
+  }
+
+  .astryx-progress-bar-fill[data-variant="success"] {
+    background-color: #4a984c;
+  }
+
+  .astryx-progress-bar-fill[data-variant="warning"] {
+    background-color: #d2a700;
+  }
+
+  .astryx-progress-bar-fill[data-variant="error"] {
+    background-color: #ed5753;
   }
 
   .astryx-card {

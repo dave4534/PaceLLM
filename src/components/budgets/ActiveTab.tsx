@@ -7,7 +7,6 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {Card} from '@astryxdesign/core/Card';
 import {List} from '@astryxdesign/core/List';
 import {Item} from '@astryxdesign/core/Item';
@@ -32,8 +31,9 @@ import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
 import {useUi} from '@/lib/ui';
-import {BudgetsIcon, MoreIcon, PeopleIcon} from '../icons';
+import {BudgetsIcon, MoreIcon} from '../icons';
 import {Consumed, KindMark} from './parts';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 const statusFilters: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit'];
 const kinds = ['All', 'Org-wide', 'Group', 'Person'];
@@ -137,7 +137,6 @@ export function ActiveTab({
     {
       key: 'limitUsd',
       header: 'Limit',
-      align: 'end',
       width: proportional(0.8, {minWidth: 76}),
       renderCell: b => (
         <Text hasTabularNumbers textWrap="nowrap">
@@ -157,6 +156,7 @@ export function ActiveTab({
       header: '',
       width: proportional(0.4, {minWidth: 40}),
       renderCell: b => (
+        <HStack hAlign="end">
         <MoreMenu
           label={`More actions for ${b.name}`}
           icon={<Icon icon={MoreIcon} />}
@@ -171,6 +171,7 @@ export function ActiveTab({
               : [{type: 'divider' as const}, {label: 'Delete budget', variant: 'destructive' as const, onClick: () => onDelete(b)}]),
           ]}
         />
+        </HStack>
       ),
     },
   ];
@@ -220,7 +221,7 @@ export function ActiveTab({
                         description={`${groupNamesOf(p.id).filter(g => g !== 'Everyone').join(', ') || 'No groups'} · ${
                           eff ? `${usd(eff.limitUsd)} limit from ${eff.source === 'override' ? 'an override' : eff.appliesTo}` : 'No budget'
                         }`}
-                        startContent={<Avatar name={p.name} size="sm" tooltip={false} />}
+                        startContent={<EntityAvatar id={p.id} name={p.name} />}
                         onClick={() => onOpenPerson(p.id)}
                       />
                     );
@@ -237,7 +238,7 @@ export function ActiveTab({
                         as="li"
                         label={g.name}
                         description={`${membersOf(g.id).length.toLocaleString('en-US')} people · ${own.length} ${own.length === 1 ? 'budget' : 'budgets'} · Owner: ${personName(g.owner)}`}
-                        startContent={<Icon icon={PeopleIcon} color="secondary" />}
+                        startContent={<EntityAvatar id={g.id} kind="group" name={g.name} />}
                         isDisabled={own.length === 0}
                         onClick={() => own[0] && onOpenBudget(own.find(b => b.type === 'Shared') ?? own[0])}
                       />

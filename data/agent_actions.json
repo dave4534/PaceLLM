@@ -11,7 +11,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_05",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_04",
@@ -25,7 +26,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_04",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_06",
@@ -39,7 +41,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_06",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_08",
@@ -53,7 +56,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_08",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_16",
@@ -67,7 +71,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_16",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_03",
@@ -81,7 +86,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_03",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_07",
@@ -95,7 +101,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_07",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_10",
@@ -109,7 +116,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_10",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_18",
@@ -123,7 +131,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_18",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_01",
@@ -137,7 +146,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_01",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_02",
@@ -151,7 +161,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_02",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_12",
@@ -165,7 +176,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_12",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_13",
@@ -179,7 +191,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_13",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_14",
@@ -193,7 +206,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_14",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_15",
@@ -207,7 +221,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_15",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_17",
@@ -221,7 +236,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_17",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_priya",
@@ -235,7 +251,8 @@
     "status": "Escalated",
     "basis": "Hard cap",
     "request": "r_priya",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Sent to you, approved Nov 24"
   },
   {
     "id": "act_incident_1",
@@ -249,7 +266,8 @@
     "status": "Alerted",
     "basis": "No Block budget",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex in Slack"
   },
   {
     "id": "act_r_transfer",
@@ -263,7 +281,23 @@
     "status": "Approved",
     "basis": "Giver started",
     "request": "r_transfer",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved two linked overrides"
+  },
+  {
+    "id": "act_r_support_new",
+    "date": "2026-11-23",
+    "type": "New budget",
+    "about": {
+      "group": "g_support"
+    },
+    "what_happened": "Mei Kaur asked for a $1500 monthly budget for Customer support.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "New budget",
+    "request": "r_support_new",
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   },
   {
     "id": "act_r_auto_09",
@@ -277,7 +311,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_09",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_r_auto_11",
@@ -291,7 +326,8 @@
     "status": "Approved",
     "basis": "Under 25%",
     "request": "r_auto_11",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Approved $300 override until Dec 1"
   },
   {
     "id": "act_incident_2",
@@ -305,7 +341,8 @@
     "status": "Alerted",
     "basis": "Usage spike",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex in Slack"
   },
   {
     "id": "act_r_daniel",
@@ -319,7 +356,8 @@
     "status": "Escalated",
     "basis": "Over 25%",
     "request": "r_daniel",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   },
   {
     "id": "act_incident_3",
@@ -333,7 +371,8 @@
     "status": "Alerted",
     "basis": "Pool at 90%",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex in Slack"
   },
   {
     "id": "act_incident_4",
@@ -347,7 +386,8 @@
     "status": "Alerted",
     "basis": "Runaway agent",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex in Slack"
   },
   {
     "id": "act_incident_5",
@@ -361,7 +401,23 @@
     "status": "Alerted",
     "basis": "Runaway agent",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex and Jill in Slack"
+  },
+  {
+    "id": "act_r_ds_raise",
+    "date": "2026-11-28",
+    "type": "Budget change",
+    "about": {
+      "budget": "b_ds_shared"
+    },
+    "what_happened": "Yusuf Evans asked for $3000 more every month for Data science · Shared.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "Lasting change",
+    "request": "r_ds_raise",
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   },
   {
     "id": "act_incident_6",
@@ -375,7 +431,8 @@
     "status": "Alerted",
     "basis": "Ends Dec 1",
     "request": null,
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Alerted Alex in Slack"
   },
   {
     "id": "act_r_omri",
@@ -389,7 +446,8 @@
     "status": "Escalated",
     "basis": "Hard cap",
     "request": "r_omri",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   },
   {
     "id": "act_r_transfer_cap",
@@ -403,7 +461,8 @@
     "status": "Escalated",
     "basis": "Receiver hard cap",
     "request": "r_transfer_cap",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   },
   {
     "id": "act_r_sales",
@@ -417,6 +476,7 @@
     "status": "Escalated",
     "basis": "Over 25%",
     "request": "r_sales",
-    "undone": false
+    "undone": false,
+    "agent_did_short": "Sent to Needs review"
   }
 ]

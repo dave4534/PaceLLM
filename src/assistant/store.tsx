@@ -213,7 +213,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           count: open.length,
           requests: open.map(r => ({
             from: personName(r.requester),
-            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
+            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : r.type === 'raise_budget' ? `lasting raise for ${groups.get(r.group ?? '')?.name} · Shared` : r.type === 'new_budget' ? `new monthly budget for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
             amount: usd(r.amount_usd),
             reason: r.reason,
             whyItNeedsAlex: escalationReason(r),
@@ -386,7 +386,11 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         u.decide(r.id);
         const who = firstName(r.requester);
         note(
-          input.decision === 'approve' ? `Approved ${usd(r.amount_usd)} more for ${who} until Dec 1.` : `Declined ${who}'s request for ${usd(r.amount_usd)}.`,
+          input.decision === 'approve'
+            ? r.type === 'raise_budget' || r.type === 'new_budget'
+              ? `Approved ${who}'s request: ${usd(r.amount_usd)} a month for ${groups.get(r.group ?? '')?.name} from Dec 1.`
+              : `Approved ${usd(r.amount_usd)} more for ${who} until Dec 1.`
+            : `Declined ${who}'s request for ${usd(r.amount_usd)}.`,
           () => live.current.ui.undecide(r.id),
         );
         return {ok: true, decision: input.decision, confirmedInChat: true};

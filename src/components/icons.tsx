@@ -1,7 +1,7 @@
 'use client';
 
 // Phosphor icons, shaped so Astryx's Icon can size and colour them.
-// Fill weight everywhere, except the menu: regular, with the fill version on the selected item.
+// Regular weight everywhere (Dave, 2026-11-30). The menu uses the fill version on the selected item.
 import type {ComponentType, SVGProps} from 'react';
 import type {Icon as PhosphorIcon} from '@phosphor-icons/react';
 import {
@@ -19,12 +19,11 @@ import {
   Buildings,
   User,
   Robot,
-  DotsThree,
+  DotsThreeVertical,
   Info,
   ArrowsClockwise,
   TrendDown,
   Warning,
-  SlackLogo,
   CaretRight,
   Gauge,
   CalendarBlank,
@@ -69,37 +68,55 @@ export const nav = {
   settings: {icon: regular(GearSix), selected: fill(GearSix)},
 };
 
-export const OverviewIcon = fill(ChartPieSlice);
-export const BudgetsIcon = fill(Wallet);
-export const ModelsIcon = fill(Cube);
-export const ProvidersIcon = fill(Plugs);
-export const LogsIcon = fill(ListMagnifyingGlass);
-export const PeopleIcon = fill(UsersThree);
-export const KeyIcon = fill(Key);
-export const SettingsIcon = fill(GearSix);
-export const SearchIcon = fill(MagnifyingGlass);
-export const PlusIcon = fill(Plus);
-export const SparkleIcon = fill(Sparkle);
-export const OrgIcon = fill(Buildings);
-export const PersonIcon = fill(User);
-export const AgentIcon = fill(Robot);
-export const MoreIcon = fill(DotsThree);
-export const InfoIcon = fill(Info);
-export const RepeatIcon = fill(ArrowsClockwise);
-export const TrendDownIcon = fill(TrendDown);
-export const WarningIcon = fill(Warning);
-export const SlackIcon = fill(SlackLogo);
-export const ChevronIcon = fill(CaretRight);
-export const GaugeIcon = fill(Gauge);
-export const CalendarIcon = fill(CalendarBlank);
-export const BellIcon = fill(Bell);
-export const HistoryIcon = fill(ClockCounterClockwise);
-export const ShieldIcon = fill(ShieldWarning);
-export const CopyIcon = fill(Copy);
-export const CheckIcon = fill(Check);
-export const RetryIcon = fill(ArrowCounterClockwise);
-export const MicIcon = fill(Microphone);
-export const MicOffIcon = fill(MicrophoneSlash);
-export const WaveIcon = fill(UserSound);
-export const StopIcon = fill(Stop);
-export const CloseIcon = fill(X);
+export const OverviewIcon = regular(ChartPieSlice);
+export const BudgetsIcon = regular(Wallet);
+export const ModelsIcon = regular(Cube);
+export const ProvidersIcon = regular(Plugs);
+export const LogsIcon = regular(ListMagnifyingGlass);
+export const PeopleIcon = regular(UsersThree);
+export const KeyIcon = regular(Key);
+export const SettingsIcon = regular(GearSix);
+export const SearchIcon = regular(MagnifyingGlass);
+export const PlusIcon = regular(Plus);
+export const SparkleIcon = regular(Sparkle);
+export const OrgIcon = regular(Buildings);
+export const PersonIcon = regular(User);
+export const AgentIcon = regular(Robot);
+// Row and card menus: three dots stacked vertically.
+export const MoreIcon = regular(DotsThreeVertical);
+export const InfoIcon = regular(Info);
+export const RepeatIcon = regular(ArrowsClockwise);
+export const TrendDownIcon = regular(TrendDown);
+export const WarningIcon = regular(Warning);
+export const ChevronIcon = regular(CaretRight);
+export const GaugeIcon = regular(Gauge);
+export const CalendarIcon = regular(CalendarBlank);
+export const BellIcon = regular(Bell);
+export const HistoryIcon = regular(ClockCounterClockwise);
+export const ShieldIcon = regular(ShieldWarning);
+export const CopyIcon = regular(Copy);
+export const CheckIcon = regular(Check);
+export const RetryIcon = regular(ArrowCounterClockwise);
+export const MicIcon = regular(Microphone);
+export const MicOffIcon = regular(MicrophoneSlash);
+export const WaveIcon = regular(UserSound);
+export const StopIcon = regular(Stop);
+export const CloseIcon = regular(X);
+
+// The real Slack mark, drawn in one colour as a duotone: two pieces solid, two at 40%.
+export function SlackIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 122.8 122.8" fill="currentColor" aria-hidden="true" {...props}>
+      <path
+        opacity="0.4"
+        d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"
+      />
+      <path d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z" />
+      <path
+        opacity="0.4"
+        d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"
+      />
+      <path d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z" />
+    </svg>
+  );
+}

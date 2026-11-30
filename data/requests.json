@@ -367,6 +367,23 @@
     "vision_example": true
   },
   {
+    "id": "r_support_new",
+    "created_at": "2026-11-23",
+    "source": "slack",
+    "requester": "p_0647",
+    "type": "new_budget",
+    "group": "g_support",
+    "budget": null,
+    "amount_usd": 1500,
+    "reason": "Our ticket triage agent has no budget. It spent $160 in one day.",
+    "duration": "every month from Dec 1",
+    "approver": "p_alex",
+    "approver_ok": null,
+    "status": "needs_your_decision",
+    "decided_at": null,
+    "result_budget": null
+  },
+  {
     "id": "r_auto_09",
     "created_at": "2026-11-24",
     "source": "slack",
@@ -426,6 +443,23 @@
     "approver": "p_0059",
     "approver_ok": null,
     "status": "waiting_for_owner",
+    "decided_at": null,
+    "result_budget": null
+  },
+  {
+    "id": "r_ds_raise",
+    "created_at": "2026-11-28",
+    "source": "slack",
+    "requester": "p_0570",
+    "type": "raise_budget",
+    "group": "g_datasci",
+    "budget": "b_ds_shared",
+    "amount_usd": 3000,
+    "reason": "Year-end forecasts for every team. Our pool passed 90% again this month.",
+    "duration": "every month from Dec 1",
+    "approver": "p_alex",
+    "approver_ok": null,
+    "status": "needs_your_decision",
     "decided_at": null,
     "result_budget": null
   },

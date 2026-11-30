@@ -125,11 +125,10 @@ export function BudgetImpact({
 
   const columns: TableColumn<PersonRow>[] = [
     {key: 'name', header: 'Person', width: proportional(2.4, {minWidth: 150})},
-    {key: 'was', header: 'Effective now', align: 'end', width: proportional(1.2, {minWidth: 100}), renderCell: r => <Text hasTabularNumbers>{usd(r.was)}</Text>},
+    {key: 'was', header: 'Effective now', width: proportional(1.2, {minWidth: 100}), renderCell: r => <Text hasTabularNumbers>{usd(r.was)}</Text>},
     {
       key: 'now',
       header: 'After saving',
-      align: 'end',
       width: proportional(1.2, {minWidth: 100}),
       renderCell: r => (
         <Text hasTabularNumbers weight={r.now !== r.was ? 'semibold' : 'normal'}>
@@ -138,7 +137,7 @@ export function BudgetImpact({
         </Text>
       ),
     },
-    {key: 'consumed', header: 'Consumed', align: 'end', width: proportional(1.2, {minWidth: 100}), renderCell: r => <Text hasTabularNumbers>{usd(r.consumed)}</Text>},
+    {key: 'consumed', header: 'Consumed', width: proportional(1.2, {minWidth: 100}), renderCell: r => <Text hasTabularNumbers>{usd(r.consumed)}</Text>},
   ];
 
   return (

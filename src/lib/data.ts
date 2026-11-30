@@ -200,13 +200,27 @@ export function shortDate(iso: string): string {
   return `${months[m - 1]} ${d}`;
 }
 
+// When something happened, counted back from today (Nov 30): "Today", "Yesterday", "3 days ago",
+// up to "14 days ago". Older than two weeks shows the date, with a dot after a shortened month ("Nov. 2").
+const TODAY = '2026-11-30'; // the mock data's today (data/README.md)
+
+export function timeAgo(iso: string): string {
+  const days = Math.round((Date.parse(TODAY) - Date.parse(iso.slice(0, 10))) / 86_400_000);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days <= 14) return `${days} days ago`;
+  const [, m, d] = iso.split('-').map(Number);
+  const months = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  return `${months[m - 1]} ${d}`;
+}
+
 // ---- Requests (Needs review) ----
 
 export type Request = {
   id: string;
   created_at: string;
   requester: string;
-  type: 'more_for_person' | 'more_for_group' | 'transfer';
+  type: 'more_for_person' | 'more_for_group' | 'transfer' | 'raise_budget' | 'new_budget';
   to?: string | null;
   group?: string;
   budget?: string;
@@ -232,6 +246,7 @@ export type AgentAction = {
   about: {person?: string; budget?: string; source?: string};
   what_happened: string;
   what_the_agent_did: string;
+  agent_did_short: string;
   status: 'Approved' | 'Escalated' | 'Alerted';
   basis: string;
   request: string | null;
@@ -246,6 +261,8 @@ export const agentActions = (actionsJson as unknown as AgentAction[])
 export function escalationReason(r: Request): string {
   const who = firstName(r.requester);
   const cap = personSummaries.get(r.type === 'transfer' && r.to ? r.to : r.requester);
+  if (r.type === 'raise_budget') return 'Needs your approval: a lasting change, not just this month';
+  if (r.type === 'new_budget') return 'Needs your approval: only you can add a budget';
   if (r.status === 'waiting_for_owner') {
     return `Waiting for ${personName(r.approver)}, the group owner. You can decide now instead.`;
   }

@@ -350,8 +350,8 @@ export const paceTheme = {
         "color": "#1b1b1b"
       },
       "variant:approve": {
-        "backgroundColor": "#6ab26b",
-        "color": "#1b1b1b"
+        "backgroundColor": "#2f7d33",
+        "color": "#ffffff"
       }
     },
     "badge": {
@@ -438,6 +438,15 @@ export const paceTheme = {
       },
       "variant:disabled": {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
+      },
+      "variant:success": {
+        "backgroundColor": "#4a984c"
+      },
+      "variant:warning": {
+        "backgroundColor": "#d2a700"
+      },
+      "variant:error": {
+        "backgroundColor": "#ed5753"
       }
     },
     "card": {

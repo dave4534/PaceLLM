@@ -944,6 +944,25 @@ def requests_and_actions(world, people, extra, res, rng):
     reqs.append({"id": "r_platform_pool", "created_at": "2026-11-27", "source": "slack", "requester": "p_maya", "type": "more_for_group",
                  "group": "g_platform", "budget": "b_platform_shared", "amount_usd": 1000, "reason": "The log summarizer drained our pool; the squad is blocked.",
                  "duration": "until Dec 1", "approver": owner, "approver_ok": None, "status": "waiting_for_owner", "decided_at": None, "result_budget": None})
+    # Bigger requests than one person's (Dave, 2026-11-30): a lasting raise for a group's shared budget,
+    # and a new budget for a team that has none. The agent never decides either alone.
+    ds_owner = [g for g in GROUPS if g["id"] == "g_datasci"][0]["owner"]
+    support_owner = [g for g in GROUPS if g["id"] == "g_support"][0]["owner"]
+    bigger = [
+        ("r_ds_raise", "2026-11-28", ds_owner, "raise_budget", "g_datasci", "b_ds_shared", 3000,
+         "Year-end forecasts for every team. Our pool passed 90% again this month.", "every month from Dec 1", "Lasting change"),
+        ("r_support_new", "2026-11-23", support_owner, "new_budget", "g_support", None, 1500,
+         "Our ticket triage agent has no budget. It spent $160 in one day.", "every month from Dec 1", "New budget"),
+    ]
+    for rid, day, pid, typ, grp, bud, amt, why, dur, basis in bigger:
+        reqs.append({"id": rid, "created_at": day, "source": "slack", "requester": pid, "type": typ, "group": grp, "budget": bud,
+                     "amount_usd": amt, "reason": why, "duration": dur, "approver": "p_alex", "approver_ok": None,
+                     "status": "needs_your_decision", "decided_at": None, "result_budget": None})
+        acts.append({"id": "act_" + rid, "date": day, "type": "Budget change" if typ == "raise_budget" else "New budget",
+                     "about": {"budget": bud} if bud else {"group": grp},
+                     "what_happened": "%s asked for %s." % (by[pid]["name"], "$%d more every month for Data science · Shared" % amt
+                                                         if typ == "raise_budget" else "a $%d monthly budget for Customer support" % amt),
+                     "what_the_agent_did": "Sent to Needs review.", "status": "Escalated", "basis": basis, "request": rid, "undone": False})
     # Repeated exceptions: one data scientist got one every month
     ds = [p["id"] for p in people if p["department"] == "Data science" and p["id"] not in NAMED_IDS and p["employment"] == "employee"]
     rep = ds[5]
@@ -983,6 +1002,24 @@ def requests_and_actions(world, people, extra, res, rng):
     for i, (d, typ, about, what, did, status, basis) in enumerate(incidents):
         acts.append({"id": "act_incident_%d" % (i + 1), "date": d, "type": typ, "about": about, "what_happened": what,
                      "what_the_agent_did": did, "status": status, "basis": basis, "request": None, "undone": False})
+    # A six-word-or-less version of what the agent did, for the Resolved by agent table.
+    for a in acts:
+        did = a["what_the_agent_did"]
+        if did.startswith("Approved: override of"):
+            a["agent_did_short"] = "Approved $%s override until Dec 1" % did.split("$")[1].split()[0]
+        elif did.startswith("Approved: two linked"):
+            a["agent_did_short"] = "Approved two linked overrides"
+        elif "Alex approved on" in did:
+            a["agent_did_short"] = "Sent to you, approved " + did.split("approved on ")[1].rstrip(".")
+        elif did.startswith("Sent to Needs review"):
+            a["agent_did_short"] = "Sent to Needs review"
+        elif did.startswith("Alerted Alex and Jill"):
+            a["agent_did_short"] = "Alerted Alex and Jill in Slack"
+        elif did.startswith("Alerted Alex"):
+            a["agent_did_short"] = "Alerted Alex in Slack"
+        else:
+            a["agent_did_short"] = " ".join(did.split()[:6])
+        assert len(a["agent_did_short"].split()) <= 6, a["agent_did_short"]
     acts.sort(key=lambda a: a["date"])
     reqs.sort(key=lambda r: r["created_at"])
     return reqs, acts
@@ -1256,7 +1293,7 @@ def verify(world, people, res, summaries, budgets, requests):
               and 100 <= jill["consumed_percent"] <= 106, "%s%%" % jill["consumed_percent"]))
     ds = sb["b_ds_shared"]
     c.append(("Data science pool near limit", ds["status"] == "Near limit", "%s%%" % ds["consumed_percent"]))
-    c.append(("Needs your decision = 4", sum(1 for r in requests if r["status"] == "needs_your_decision") == 4, ""))
+    c.append(("Needs your decision = 6", sum(1 for r in requests if r["status"] == "needs_your_decision") == 6, ""))
     k = summaries["kpis"]
     c.append(("KPIs", k["blocked_requests"] > 0, "$%d this month, %s%% vs Oct, %s blocked requests, %s%% hit a limit"
               % (k["consumed_this_month_usd"], k["consumed_vs_last_month_percent"], k["blocked_requests"], k["hit_a_limit_percent"])))

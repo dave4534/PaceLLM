@@ -6,7 +6,7 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 |---|---|---|---|
 | Consumed cell | Budgets table | `ProgressBar` + `Text` | A per-user budget shows the person closest to their limit ("Highest: 81% consumed"), since a group total would hide who is about to be blocked. The status word sits beside the number, so status never relies on the bar colour alone. |
 | Status filters | Budgets page | clickable `Token`s | "17 Blocked", "2 Exceeded", "10 Near limit". Press to filter, press again to clear. |
-| Approve button | Theme | `Button variant="approve"` | A custom variant in the Pace theme: green 65 with near-black text. |
+| Approve button | Theme | `Button variant="approve"` | A custom variant in the Pace theme: green 45 with white text (green 65 with white text would fail contrast). |
 | Suggested action card | Budgets page | `Card` + `Icon` + `Heading` + `Text` + `Button`s | Written from the mock data for now. Pace Assistant will write them from live usage. |
 | Search results by section | Budgets page | `Card` + `List` + `Item` | People, Groups, Budgets. Shown in place of the table, not as a floating menu like the wireframe. |
 | Priority chain | Person panel | `Token`s with a chevron `Icon` between | "1 Override > 2 Hard cap > 3 Group > 4 Org default". The level that applies is blue and says so to screen readers. |
@@ -34,3 +34,6 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Blocked message | End-user view (`/blocked/[person]`) | `Banner` (error) + `Text` + `Button` + Astryx `ChatMessageBubble` | What a person sees inside an AI tool: which budget stopped them, when access resumes, where to ask. A "Seen by" picker shows the other cases, including not blocked. |
 | Details view | Budgets page | `Layout` + `Breadcrumbs` + `Heading` + `Button` | A budget's or person's details open in place of the list, not as an overlay panel like the wireframe. Astryx's `Drawer` covers the right edge, which would hide Pace Assistant and block typing to it. |
 | Assistant panel controls | Every page | `LayoutPanel` with Astryx `useResizable`, `IconButton` | Drag its edge to resize (300 to 560 px), or close it to a slim strip with a button to reopen. |
+| Avatar (`EntityAvatar`) | Every row with a person, group, org, agent or model | Astryx `Avatar` with a photo, or a drawn circle image | One part for all. People: a photo from `public/avatars`, picked by id. Others: a circle in a light colour (tone 90) with a ring (tone 80) and a regular Phosphor glyph, the colour picked by id. |
+| Chip icon (`ChipIcon`) | Chips with an icon | Astryx `Icon` at `xsm` | Astryx draws a chip's icon at 20 px, as tall as a small chip. |
+| Slack mark | Slack buttons | inline SVG through Astryx `Icon` | The real Slack logo in one colour, two pieces solid and two at 40%. |

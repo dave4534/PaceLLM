@@ -11,7 +11,6 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Button} from '@astryxdesign/core/Button';
-import {Avatar} from '@astryxdesign/core/Avatar';
 import {Divider} from '@astryxdesign/core/Divider';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {useToast} from '@astryxdesign/core/Toast';
@@ -19,6 +18,7 @@ import {useRouter} from 'next/navigation';
 import {forecastOf, groups, personName, topConsumers, type BudgetRow} from '@/lib/data';
 import {tokens, usd} from '@/lib/format';
 import {Consumed, KindMark} from './parts';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 function Stat({label, value}: {label: string; value: string}) {
   return (
@@ -67,7 +67,7 @@ export function BudgetDetail({
   return (
       <Layout
         header={
-          <DetailHeader title={b.name} subtitle={subtitle} startContent={<KindMark budget={b} />} onClose={onClose} />
+          <DetailHeader title={b.name} subtitle={subtitle} startContent={<KindMark budget={b} size="lg" />} onClose={onClose} />
         }
         content={
           <LayoutContent padding={6}>
@@ -120,7 +120,7 @@ export function BudgetDetail({
                 <Heading level={2}>Top consumers</Heading>
                 {top.map(t => (
                   <HStack key={t.id} gap={3} vAlign="center">
-                    <Avatar name={t.name} size="sm" tooltip={false} />
+                    <EntityAvatar id={t.id} name={t.name} />
                     <VStack gap={1} width="100%">
                       <HStack hAlign="between" gap={2}>
                         <Button variant="ghost" size="sm" label={t.name} onClick={() => onOpenPerson(t.id)} />

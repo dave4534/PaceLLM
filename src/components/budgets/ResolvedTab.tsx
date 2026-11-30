@@ -12,8 +12,9 @@ import {Selector} from '@astryxdesign/core/Selector';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {agentActions, shortDate, type AgentAction} from '@/lib/data';
-import {AgentIcon, MoreIcon, SparkleIcon} from '../icons';
+import {ChipIcon} from '../chip';
+import {agentActions, shortDate, timeAgo, type AgentAction} from '@/lib/data';
+import {MoreIcon, SparkleIcon} from '../icons';
 
 const statuses = ['All', 'Approved', 'Escalated', 'Alerted'];
 
@@ -27,33 +28,22 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
   const rows = agentActions.filter(
     a =>
       (status === 'All' || a.status === status) &&
-      (!q || `${a.type} ${a.what_happened} ${a.what_the_agent_did}`.toLowerCase().includes(q)),
+      (!q || `${a.type} ${a.what_happened} ${a.agent_did_short}`.toLowerCase().includes(q)),
   );
 
   const columns: TableColumn<AgentAction>[] = [
     {
       key: 'type',
       header: 'Type',
-      width: proportional(2.3, {minWidth: 240}),
-      renderCell: a => (
-        <VStack gap={0.5}>
-          <Text weight="semibold">{a.type}</Text>
-          <Text type="supporting" color="secondary" maxLines={2}>
-            {a.what_happened}
-          </Text>
-        </VStack>
-      ),
+      width: proportional(1.1, {minWidth: 130}),
+      renderCell: a => <Text weight="semibold">{a.type}</Text>,
     },
     {
       key: 'what_the_agent_did',
       header: 'What the agent did',
-      width: proportional(1.9, {minWidth: 200}),
-      renderCell: a => (
-        <HStack gap={2} vAlign="start">
-          <Icon icon={AgentIcon} color="secondary" />
-          <Text maxLines={2}>{undone.includes(a.id) ? 'Undone by you.' : a.what_the_agent_did}</Text>
-        </HStack>
-      ),
+      width: proportional(1.7, {minWidth: 190}),
+      // Six words at most (agent_did_short in the data).
+      renderCell: a => <Text>{undone.includes(a.id) ? 'Undone by you' : a.agent_did_short}</Text>,
     },
     {
       key: 'status',
@@ -64,20 +54,22 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'basis',
       header: 'Basis',
-      width: proportional(1.2, {minWidth: 130}),
-      renderCell: a => <Token size="sm" color="blue" icon={<Icon icon={SparkleIcon} />} label={a.basis} />,
+      width: proportional(1.4, {minWidth: 160}),
+      renderCell: a => <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label={a.basis} />,
     },
     {
       key: 'date',
       header: 'When',
       width: proportional(0.7, {minWidth: 70}),
-      renderCell: a => <Text textWrap="nowrap">{shortDate(a.date)}</Text>,
+      renderCell: a => <Text textWrap="nowrap">{timeAgo(a.date)}</Text>,
     },
     {
       key: 'id',
       header: '',
       width: proportional(0.4, {minWidth: 48}),
+      // The row's menu sits in the top-right corner of the row.
       renderCell: a => (
+        <HStack hAlign="end">
         <MoreMenu
           label={`More actions for ${a.type}, ${shortDate(a.date)}`}
           icon={<Icon icon={MoreIcon} />}
@@ -98,6 +90,7 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
             },
           ]}
         />
+        </HStack>
       ),
     },
   ];
