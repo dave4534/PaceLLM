@@ -1,0 +1,269 @@
+{
+  "month": "2026-11",
+  "as_of": "2026-11-30",
+  "consumed_this_month_usd": 44428.51,
+  "consumed_vs_last_month_percent": 1,
+  "consumed_by_model_usd": {
+    "claude-sonnet-5-5": 22305.98,
+    "gpt-5": 11122.02,
+    "claude-haiku-5-5": 5072.64,
+    "gpt-5-mini": 4067.97,
+    "gemini-2-5-flash": 950.27,
+    "gemini-2-5-pro": 909.63
+  },
+  "consumed_by_provider_usd": {
+    "anthropic": 27378.62,
+    "openai": 15189.99,
+    "google": 1859.9
+  },
+  "tokens_this_month": 18126802029,
+  "blocked_requests": 93976,
+  "people_who_hit_a_limit": 52,
+  "people_active": 1199,
+  "hit_a_limit_percent": 4.3,
+  "unused_individual_allowance_usd": 78325.34,
+  "over_individual_limits_usd": 64.05,
+  "budgets_by_status": {
+    "Blocked": 17,
+    "Exceeded": 2,
+    "Near limit": 10,
+    "Within budget": 5,
+    "Applies to no one": 4
+  },
+  "people_blocked_by_day": [
+    {
+      "date": "2026-11-01",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-02",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-03",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-04",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-05",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-06",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-07",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-08",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-09",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-10",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-11",
+      "people_blocked": 0
+    },
+    {
+      "date": "2026-11-12",
+      "people_blocked": 1
+    },
+    {
+      "date": "2026-11-13",
+      "people_blocked": 1
+    },
+    {
+      "date": "2026-11-14",
+      "people_blocked": 1
+    },
+    {
+      "date": "2026-11-15",
+      "people_blocked": 1
+    },
+    {
+      "date": "2026-11-16",
+      "people_blocked": 1
+    },
+    {
+      "date": "2026-11-17",
+      "people_blocked": 2
+    },
+    {
+      "date": "2026-11-18",
+      "people_blocked": 3
+    },
+    {
+      "date": "2026-11-19",
+      "people_blocked": 3
+    },
+    {
+      "date": "2026-11-20",
+      "people_blocked": 6
+    },
+    {
+      "date": "2026-11-21",
+      "people_blocked": 6
+    },
+    {
+      "date": "2026-11-22",
+      "people_blocked": 6
+    },
+    {
+      "date": "2026-11-23",
+      "people_blocked": 7
+    },
+    {
+      "date": "2026-11-24",
+      "people_blocked": 9
+    },
+    {
+      "date": "2026-11-25",
+      "people_blocked": 14
+    },
+    {
+      "date": "2026-11-26",
+      "people_blocked": 48
+    },
+    {
+      "date": "2026-11-27",
+      "people_blocked": 49
+    },
+    {
+      "date": "2026-11-28",
+      "people_blocked": 50
+    },
+    {
+      "date": "2026-11-29",
+      "people_blocked": 50
+    }
+  ],
+  "consumed_by_day_usd": [
+    {
+      "date": "2026-11-01",
+      "usd": 540.12
+    },
+    {
+      "date": "2026-11-02",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-03",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-04",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-05",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-06",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-07",
+      "usd": 540.12
+    },
+    {
+      "date": "2026-11-08",
+      "usd": 540.12
+    },
+    {
+      "date": "2026-11-09",
+      "usd": 2270.9
+    },
+    {
+      "date": "2026-11-10",
+      "usd": 2266.7
+    },
+    {
+      "date": "2026-11-11",
+      "usd": 2266.7
+    },
+    {
+      "date": "2026-11-12",
+      "usd": 2266.4
+    },
+    {
+      "date": "2026-11-13",
+      "usd": 2263.5
+    },
+    {
+      "date": "2026-11-14",
+      "usd": 539.42
+    },
+    {
+      "date": "2026-11-15",
+      "usd": 539.42
+    },
+    {
+      "date": "2026-11-16",
+      "usd": 2263.5
+    },
+    {
+      "date": "2026-11-17",
+      "usd": 2263.5
+    },
+    {
+      "date": "2026-11-18",
+      "usd": 2239.88
+    },
+    {
+      "date": "2026-11-19",
+      "usd": 2238.56
+    },
+    {
+      "date": "2026-11-20",
+      "usd": 2361.0
+    },
+    {
+      "date": "2026-11-21",
+      "usd": 518.13
+    },
+    {
+      "date": "2026-11-22",
+      "usd": 518.13
+    },
+    {
+      "date": "2026-11-23",
+      "usd": 1441.05
+    },
+    {
+      "date": "2026-11-24",
+      "usd": 1429.33
+    },
+    {
+      "date": "2026-11-25",
+      "usd": 1376.98
+    },
+    {
+      "date": "2026-11-26",
+      "usd": 1314.77
+    },
+    {
+      "date": "2026-11-27",
+      "usd": 494.93
+    },
+    {
+      "date": "2026-11-28",
+      "usd": 292.25
+    },
+    {
+      "date": "2026-11-29",
+      "usd": 288.6
+    }
+  ]
+}

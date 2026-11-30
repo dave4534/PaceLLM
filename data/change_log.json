@@ -1,0 +1,327 @@
+[
+  {
+    "date": "2026-10-02",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_ov_jill",
+    "new": {
+      "limit_usd": 150,
+      "action": "block"
+    }
+  },
+  {
+    "date": "2026-10-05",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_hackathon_pu",
+    "new": {
+      "limit_usd": 120
+    }
+  },
+  {
+    "date": "2026-10-15",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_ov_jonas_300",
+    "new": {
+      "limit_usd": 300
+    }
+  },
+  {
+    "date": "2026-11-03",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_ov_jonas_400",
+    "new": {
+      "limit_usd": 400
+    },
+    "note": "Jonas now has two overrides; the higher one, $400, applies."
+  },
+  {
+    "date": "2026-11-10",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_ov_noah",
+    "new": {
+      "limit_usd": 60
+    },
+    "note": "Holds Noah below Engineering's $150 after October's spike."
+  },
+  {
+    "date": "2026-11-12",
+    "who": "p_alex",
+    "what": "membership_changed",
+    "person": "p_erik",
+    "old": {
+      "groups": [
+        "g_datasci"
+      ]
+    },
+    "new": {
+      "groups": [
+        "g_engineering"
+      ]
+    },
+    "note": "Erik's effective budget went from Data science's $250 to Engineering's $150. His usage before Nov 12 stays in Data science · Shared."
+  },
+  {
+    "date": "2026-11-13",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_05",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_05"
+  },
+  {
+    "date": "2026-11-15",
+    "who": "p_alex",
+    "what": "membership_added",
+    "person": "p_sofia",
+    "group": "g_platform",
+    "note": "Sofia's effective budget went from Engineering's $150 to Platform squad's $200. The Platform pool counts her usage from today."
+  },
+  {
+    "date": "2026-11-16",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_04",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_04"
+  },
+  {
+    "date": "2026-11-17",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_06",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_06"
+  },
+  {
+    "date": "2026-11-17",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_08",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_08"
+  },
+  {
+    "date": "2026-11-17",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_16",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_16"
+  },
+  {
+    "date": "2026-11-18",
+    "who": "p_alex",
+    "what": "group_deleted",
+    "group": "g_hackathon",
+    "budget": "b_hackathon_pu",
+    "note": "24 people moved to their next budget. Lior went from Hackathon's $120 to Design's $80. Past usage stays in reports."
+  },
+  {
+    "date": "2026-11-18",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_03",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_03"
+  },
+  {
+    "date": "2026-11-18",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_07",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_07"
+  },
+  {
+    "date": "2026-11-18",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_10",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_10"
+  },
+  {
+    "date": "2026-11-18",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_18",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_18"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_01",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_01"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_02",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_02"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_12",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_12"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_13",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_13"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_14",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_14"
+  },
+  {
+    "date": "2026-11-19",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_15",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_15"
+  },
+  {
+    "date": "2026-11-20",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_sales_shared",
+    "new": {
+      "limit_usd": 2000,
+      "action": "monitor"
+    },
+    "note": "Usage since Nov 1 counts, so it was already over its limit when added."
+  },
+  {
+    "date": "2026-11-20",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_ben",
+    "note": "Ben left the company. His history stays; his override now applies to no one."
+  },
+  {
+    "date": "2026-11-20",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_17",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_17"
+  },
+  {
+    "date": "2026-11-24",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_ov_priya",
+    "new": {
+      "limit_usd": 120,
+      "expires_at": "2026-12-05"
+    },
+    "note": "Approved from a request. Lifts Priya above the Contractors hard cap."
+  },
+  {
+    "date": "2026-11-24",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_09",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_09"
+  },
+  {
+    "date": "2026-11-24",
+    "who": "budget_agent",
+    "what": "budget_created",
+    "budget": "b_ov_req_11",
+    "new": {
+      "limit_usd": 300,
+      "expires_at": "2026-12-01"
+    },
+    "request": "r_auto_11"
+  },
+  {
+    "date": "2026-11-25",
+    "who": "p_alex",
+    "what": "budget_created",
+    "budget": "b_aipilot_pu",
+    "new": {
+      "limit_usd": 100
+    },
+    "note": "AI pilot has no members yet."
+  },
+  {
+    "date": "2026-11-25",
+    "who": "p_alex",
+    "what": "person_added",
+    "person": "p_lea",
+    "note": "Lea joined Sales and marketing. Full $30 for November."
+  }
+]

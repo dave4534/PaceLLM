@@ -1,0 +1,422 @@
+[
+  {
+    "id": "act_r_auto_05",
+    "date": "2026-11-13",
+    "type": "Exception",
+    "about": {
+      "person": "p_0610"
+    },
+    "what_happened": "Kara Suzuki asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_05",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_04",
+    "date": "2026-11-16",
+    "type": "Exception",
+    "about": {
+      "person": "p_0601"
+    },
+    "what_happened": "Chloe Larsen asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_04",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_06",
+    "date": "2026-11-17",
+    "type": "Exception",
+    "about": {
+      "person": "p_0635"
+    },
+    "what_happened": "Mara Hansen asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_06",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_08",
+    "date": "2026-11-17",
+    "type": "Exception",
+    "about": {
+      "person": "p_0587"
+    },
+    "what_happened": "Luis Bose asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_08",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_16",
+    "date": "2026-11-17",
+    "type": "Exception",
+    "about": {
+      "person": "p_0634"
+    },
+    "what_happened": "Nate Okafor asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_16",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_03",
+    "date": "2026-11-18",
+    "type": "Exception",
+    "about": {
+      "person": "p_0572"
+    },
+    "what_happened": "Rosa Zhang asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_03",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_07",
+    "date": "2026-11-18",
+    "type": "Exception",
+    "about": {
+      "person": "p_0643"
+    },
+    "what_happened": "Dalia Wang asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_07",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_10",
+    "date": "2026-11-18",
+    "type": "Exception",
+    "about": {
+      "person": "p_0591"
+    },
+    "what_happened": "Chloe Kumar asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_10",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_18",
+    "date": "2026-11-18",
+    "type": "Exception",
+    "about": {
+      "person": "p_0598"
+    },
+    "what_happened": "Kai Rossi asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_18",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_01",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0602"
+    },
+    "what_happened": "Ben Weber asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_01",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_02",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0578"
+    },
+    "what_happened": "Aisha Farah asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_02",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_12",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0592"
+    },
+    "what_happened": "Gabe Lam asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_12",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_13",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0588"
+    },
+    "what_happened": "Leo Sato asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_13",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_14",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0627"
+    },
+    "what_happened": "Bianca Dahl asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_14",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_15",
+    "date": "2026-11-19",
+    "type": "Exception",
+    "about": {
+      "person": "p_0599"
+    },
+    "what_happened": "Lina Farah asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_15",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_17",
+    "date": "2026-11-20",
+    "type": "Exception",
+    "about": {
+      "person": "p_0575"
+    },
+    "what_happened": "Aaron Bose asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_17",
+    "undone": false
+  },
+  {
+    "id": "act_r_priya",
+    "date": "2026-11-20",
+    "type": "Exception",
+    "about": {
+      "person": "p_priya"
+    },
+    "what_happened": "Priya asked for $90 more. She is under the Contractors hard cap.",
+    "what_the_agent_did": "Sent to Needs review. Alex approved on Nov 24.",
+    "status": "Escalated",
+    "basis": "Hard cap",
+    "request": "r_priya",
+    "undone": false
+  },
+  {
+    "id": "act_incident_1",
+    "date": "2026-11-20",
+    "type": "Spike",
+    "about": {
+      "source": "a_ticket_triage"
+    },
+    "what_happened": "Ticket triage agent spent $160 today, 6 times its usual. No budget blocks it.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: add a Customer support · Shared budget.",
+    "status": "Alerted",
+    "basis": "No Block budget",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_r_transfer",
+    "date": "2026-11-21",
+    "type": "Transfer",
+    "about": {
+      "person": "p_0008"
+    },
+    "what_happened": "Jade Dahl gave $30 of unused budget to Anika Larsen.",
+    "what_the_agent_did": "Approved: two linked overrides until Dec 1 (vision example; not applied to the numbers).",
+    "status": "Approved",
+    "basis": "Giver started",
+    "request": "r_transfer",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_09",
+    "date": "2026-11-24",
+    "type": "Exception",
+    "about": {
+      "person": "p_0609"
+    },
+    "what_happened": "Yara Quinn asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_09",
+    "undone": false
+  },
+  {
+    "id": "act_r_auto_11",
+    "date": "2026-11-24",
+    "type": "Exception",
+    "about": {
+      "person": "p_0590"
+    },
+    "what_happened": "Sean Becker asked for $50 more this month. Their manager approved.",
+    "what_the_agent_did": "Approved: override of $300 until Dec 1.",
+    "status": "Approved",
+    "basis": "Under 25%",
+    "request": "r_auto_11",
+    "undone": false
+  },
+  {
+    "id": "act_incident_2",
+    "date": "2026-11-24",
+    "type": "Spike",
+    "about": {
+      "person": "p_sam"
+    },
+    "what_happened": "Sam Ortiz is consuming 80% more than his August to October average.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: check with Sam.",
+    "status": "Alerted",
+    "basis": "Usage spike",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_r_daniel",
+    "date": "2026-11-25",
+    "type": "Exception",
+    "about": {
+      "person": "p_daniel"
+    },
+    "what_happened": "Daniel Levi asked for $100 more.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "Over 25%",
+    "request": "r_daniel",
+    "undone": false
+  },
+  {
+    "id": "act_incident_3",
+    "date": "2026-11-25",
+    "type": "Pool running out",
+    "about": {
+      "budget": "b_ds_shared"
+    },
+    "what_happened": "Data science · Shared passed 90%.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: raise the pool for the last week.",
+    "status": "Alerted",
+    "basis": "Pool at 90%",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_incident_4",
+    "date": "2026-11-26",
+    "type": "Runaway agent",
+    "about": {
+      "source": "a_log_summarizer"
+    },
+    "what_happened": "Log summarizer agent looped on a failing log stream and used up Platform squad · Shared.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: pause the agent and raise the pool for Platform squad.",
+    "status": "Alerted",
+    "basis": "Runaway agent",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_incident_5",
+    "date": "2026-11-27",
+    "type": "Runaway agent",
+    "about": {
+      "source": "a_campaign"
+    },
+    "what_happened": "Jill's campaign agent looped while she is away. Her $150 override blocked it.",
+    "what_the_agent_did": "Alerted Alex and Jill in Slack. Suggested: pause the agent until Jill is back.",
+    "status": "Alerted",
+    "basis": "Runaway agent",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_incident_6",
+    "date": "2026-11-28",
+    "type": "Expiring exceptions",
+    "about": {
+      "group": "g_everyone"
+    },
+    "what_happened": "18 exceptions end on Dec 1.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: review the people who asked twice.",
+    "status": "Alerted",
+    "basis": "Ends Dec 1",
+    "request": null,
+    "undone": false
+  },
+  {
+    "id": "act_r_omri",
+    "date": "2026-11-29",
+    "type": "Exception",
+    "about": {
+      "person": "p_omri"
+    },
+    "what_happened": "Omri Shapiro asked for $20 more.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "Hard cap",
+    "request": "r_omri",
+    "undone": false
+  },
+  {
+    "id": "act_r_transfer_cap",
+    "date": "2026-11-29",
+    "type": "Transfer",
+    "about": {
+      "person": "p_0007"
+    },
+    "what_happened": "Ava Kim asked for $20 for Elena Alvarez.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "Receiver hard cap",
+    "request": "r_transfer_cap",
+    "undone": false
+  },
+  {
+    "id": "act_r_sales",
+    "date": "2026-11-29",
+    "type": "Exception",
+    "about": {
+      "person": "p_0800"
+    },
+    "what_happened": "Rosa Gold asked for $20 more.",
+    "what_the_agent_did": "Sent to Needs review.",
+    "status": "Escalated",
+    "basis": "Over 25%",
+    "request": "r_sales",
+    "undone": false
+  }
+]

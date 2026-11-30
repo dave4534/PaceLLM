@@ -1,0 +1,122 @@
+[
+  {
+    "group": "g_everyone",
+    "name": "Everyone",
+    "consumed_usd_by_month": {
+      "2026-08": 38623.27,
+      "2026-09": 41599.48,
+      "2026-10": 44090.39,
+      "2026-11": 44428.51
+    }
+  },
+  {
+    "group": "g_engineering",
+    "name": "Engineering",
+    "consumed_usd_by_month": {
+      "2026-08": 17565.92,
+      "2026-09": 18984.73,
+      "2026-10": 20348.36,
+      "2026-11": 19726.65
+    }
+  },
+  {
+    "group": "g_design",
+    "name": "Design",
+    "consumed_usd_by_month": {
+      "2026-08": 858.19,
+      "2026-09": 893.91,
+      "2026-10": 962.91,
+      "2026-11": 941.41
+    }
+  },
+  {
+    "group": "g_product",
+    "name": "Product",
+    "consumed_usd_by_month": {
+      "2026-08": 1136.84,
+      "2026-09": 1234.6,
+      "2026-10": 1327.12,
+      "2026-11": 1254.48
+    }
+  },
+  {
+    "group": "g_datasci",
+    "name": "Data science",
+    "consumed_usd_by_month": {
+      "2026-08": 12154.74,
+      "2026-09": 13085.1,
+      "2026-10": 13511.34,
+      "2026-11": 14398.92
+    }
+  },
+  {
+    "group": "g_support",
+    "name": "Customer support",
+    "consumed_usd_by_month": {
+      "2026-08": 1543.09,
+      "2026-09": 1641.77,
+      "2026-10": 1780.52,
+      "2026-11": 1514.95
+    }
+  },
+  {
+    "group": "g_salesmkt",
+    "name": "Sales and marketing",
+    "consumed_usd_by_month": {
+      "2026-08": 2656.92,
+      "2026-09": 2857.8,
+      "2026-10": 3065.59,
+      "2026-11": 2899.97
+    }
+  },
+  {
+    "group": "g_platform",
+    "name": "Platform squad",
+    "consumed_usd_by_month": {
+      "2026-08": 2800.03,
+      "2026-09": 2960.01,
+      "2026-10": 3160.0,
+      "2026-11": 4119.84
+    }
+  },
+  {
+    "group": "g_dataguild",
+    "name": "Data guild",
+    "consumed_usd_by_month": {
+      "2026-08": 10744.58,
+      "2026-09": 11739.2,
+      "2026-10": 12248.09,
+      "2026-11": 12742.1
+    }
+  },
+  {
+    "group": "g_contractors",
+    "name": "Contractors",
+    "consumed_usd_by_month": {
+      "2026-08": 674.0,
+      "2026-09": 709.67,
+      "2026-10": 757.7,
+      "2026-11": 779.31
+    }
+  },
+  {
+    "group": "g_aipilot",
+    "name": "AI pilot",
+    "consumed_usd_by_month": {
+      "2026-08": 0.0,
+      "2026-09": 0.0,
+      "2026-10": 0.0,
+      "2026-11": 0.0
+    }
+  },
+  {
+    "group": "g_hackathon",
+    "name": "Hackathon",
+    "consumed_usd_by_month": {
+      "2026-08": 0.0,
+      "2026-09": 0.0,
+      "2026-10": 979.97,
+      "2026-11": 693.77
+    }
+  }
+]

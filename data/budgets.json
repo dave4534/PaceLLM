@@ -1,0 +1,990 @@
+[
+  {
+    "id": "b_org_default",
+    "name": "Org default",
+    "type": "per_user",
+    "source": "default",
+    "targets": {
+      "groups": [
+        "g_everyone"
+      ]
+    },
+    "limit_usd": 50,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Each person's own monthly baseline. Built in: can be edited, never deleted."
+  },
+  {
+    "id": "b_everyone_shared",
+    "name": "Everyone · Shared",
+    "type": "shared",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_everyone"
+      ]
+    },
+    "limit_usd": 60000,
+    "action": "monitor",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "admins"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "One pool the whole company draws from."
+  },
+  {
+    "id": "b_eng_pu",
+    "name": "Engineering · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_engineering"
+      ]
+    },
+    "limit_usd": 150,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_design_pu",
+    "name": "Design · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_design"
+      ]
+    },
+    "limit_usd": 80,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_ds_pu",
+    "name": "Data science · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_datasci"
+      ]
+    },
+    "limit_usd": 250,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_ds_shared",
+    "name": "Data science · Shared",
+    "type": "shared",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_datasci"
+      ]
+    },
+    "limit_usd": 15000,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 90,
+        "to": "every member"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_sales_pu",
+    "name": "Sales and marketing · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_salesmkt"
+      ]
+    },
+    "limit_usd": 30,
+    "action": "monitor",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_sales_shared",
+    "name": "Sales and marketing · Shared",
+    "type": "shared",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_salesmkt"
+      ]
+    },
+    "limit_usd": 2000,
+    "action": "monitor",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "admins"
+      }
+    ],
+    "created_at": "2026-11-20",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Added mid-month; usage since Nov 1 counts."
+  },
+  {
+    "id": "b_platform_pu",
+    "name": "Platform squad · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_platform"
+      ]
+    },
+    "limit_usd": 200,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_platform_shared",
+    "name": "Platform squad · Shared",
+    "type": "shared",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_platform"
+      ]
+    },
+    "limit_usd": 4000,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 90,
+        "to": "every member"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_dataguild_pu",
+    "name": "Data guild · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_dataguild"
+      ]
+    },
+    "limit_usd": 80,
+    "action": "monitor",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_contractors_pu",
+    "name": "Contractors · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_contractors"
+      ]
+    },
+    "limit_usd": 30,
+    "action": "block",
+    "hard_cap": true,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-06-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Hard cap: no group budget can raise this. Only an override can."
+  },
+  {
+    "id": "b_aipilot_pu",
+    "name": "AI pilot · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_aipilot"
+      ]
+    },
+    "limit_usd": 100,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-25",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_hackathon_pu",
+    "name": "Hackathon · Per user",
+    "type": "per_user",
+    "source": "group",
+    "targets": {
+      "groups": [
+        "g_hackathon"
+      ]
+    },
+    "limit_usd": 120,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-10-05",
+    "created_by": "p_alex",
+    "deleted_at": "2026-11-18",
+    "expires_at": null,
+    "from_request": null,
+    "note": "Deleted with its group on Nov 18."
+  },
+  {
+    "id": "b_ov_jonas_300",
+    "name": "Jonas Berg · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_jonas"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-10-15",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_ov_jonas_400",
+    "name": "Jonas Berg · Override (evals)",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_jonas"
+      ]
+    },
+    "limit_usd": 400,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-03",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": null
+  },
+  {
+    "id": "b_ov_priya",
+    "name": "Priya Nair · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_priya"
+      ]
+    },
+    "limit_usd": 120,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-24",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": "2026-12-05",
+    "from_request": "r_priya",
+    "note": "Lifts Priya above the Contractors hard cap until Dec 5."
+  },
+  {
+    "id": "b_ov_ben",
+    "name": "Ben Carter · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_ben"
+      ]
+    },
+    "limit_usd": 150,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-09-01",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Ben left the company on Nov 20, so this applies to no one."
+  },
+  {
+    "id": "b_ov_noah",
+    "name": "Noah Fischer · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_noah"
+      ]
+    },
+    "limit_usd": 60,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-10",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Holds Noah below Engineering's $150 after a cost spike in October."
+  },
+  {
+    "id": "b_ov_jill",
+    "name": "Jill Turner · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_jill"
+      ]
+    },
+    "limit_usd": 150,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-10-02",
+    "created_by": "p_alex",
+    "deleted_at": null,
+    "expires_at": null,
+    "from_request": null,
+    "note": "Jill runs a campaign agent, so she has her own Block limit."
+  },
+  {
+    "id": "b_ov_req_01",
+    "name": "Ben Weber · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0602"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_01",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_02",
+    "name": "Aisha Farah · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0578"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_02",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_03",
+    "name": "Rosa Zhang · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0572"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-18",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_03",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_04",
+    "name": "Chloe Larsen · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0601"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-16",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_04",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_05",
+    "name": "Kara Suzuki · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0610"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-13",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_05",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_06",
+    "name": "Mara Hansen · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0635"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-17",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_06",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_07",
+    "name": "Dalia Wang · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0643"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-18",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_07",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_08",
+    "name": "Luis Bose · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0587"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-17",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_08",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_09",
+    "name": "Yara Quinn · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0609"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-24",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_09",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_10",
+    "name": "Chloe Kumar · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0591"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-18",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_10",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_11",
+    "name": "Sean Becker · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0590"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-24",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_11",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_12",
+    "name": "Gabe Lam · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0592"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_12",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_13",
+    "name": "Leo Sato · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0588"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_13",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_14",
+    "name": "Bianca Dahl · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0627"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_14",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_15",
+    "name": "Lina Farah · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0599"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-19",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_15",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_16",
+    "name": "Nate Okafor · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0634"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-17",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_16",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_17",
+    "name": "Aaron Bose · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0575"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-20",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_17",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  },
+  {
+    "id": "b_ov_req_18",
+    "name": "Kai Rossi · Override",
+    "type": "per_user",
+    "source": "override",
+    "targets": {
+      "people": [
+        "p_0598"
+      ]
+    },
+    "limit_usd": 300,
+    "action": "block",
+    "hard_cap": false,
+    "alerts": [
+      {
+        "at_percent": 80,
+        "to": "the person"
+      }
+    ],
+    "created_at": "2026-11-18",
+    "created_by": "budget_agent",
+    "deleted_at": null,
+    "expires_at": "2026-12-01",
+    "from_request": "r_auto_18",
+    "note": "Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."
+  }
+]

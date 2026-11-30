@@ -1,0 +1,299 @@
+{
+  "org": {
+    "name": "Spotify",
+    "note": "Fictional demo data. People, emails and numbers are invented.",
+    "unit": "USD",
+    "estimate_unit": "tokens",
+    "time_zone": "America/New_York",
+    "today": "2026-11-30",
+    "current_month": "2026-11",
+    "resets_on": "2026-12-01",
+    "admins": [
+      "p_alex"
+    ],
+    "slack": {
+      "connected": true,
+      "workspace": "spotify-demo",
+      "admin_alert_channel": "#ai-budget-alerts"
+    },
+    "admin_alerts_go_to": "slack",
+    "end_user_alerts_go_to": "slack_dm"
+  },
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "gateway_key": "sk-...a41f",
+      "key_status": "active"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "gateway_key": "sk-ant-...7c02",
+      "key_status": "active"
+    },
+    {
+      "id": "google",
+      "name": "Google (Gemini)",
+      "gateway_key": "AIza...9d3e",
+      "key_status": "active"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "gateway_key": "ms-...e118",
+      "key_status": "active"
+    }
+  ],
+  "models": [
+    {
+      "id": "gpt-5",
+      "name": "GPT-5",
+      "provider": "openai",
+      "price_per_million": {
+        "input": 1.25,
+        "cached_input": 0.125,
+        "output": 10.0
+      }
+    },
+    {
+      "id": "gpt-5-mini",
+      "name": "GPT-5 mini",
+      "provider": "openai",
+      "price_per_million": {
+        "input": 0.25,
+        "cached_input": 0.025,
+        "output": 2.0
+      }
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "provider": "anthropic",
+      "price_per_million": {
+        "input": 3.0,
+        "cached_input": 0.3,
+        "output": 15.0
+      }
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "provider": "anthropic",
+      "price_per_million": {
+        "input": 1.0,
+        "cached_input": 0.1,
+        "output": 5.0
+      }
+    },
+    {
+      "id": "gemini-2-5-pro",
+      "name": "Gemini 2.5 Pro",
+      "provider": "google",
+      "price_per_million": {
+        "input": 1.25,
+        "cached_input": 0.31,
+        "output": 10.0
+      }
+    },
+    {
+      "id": "gemini-2-5-flash",
+      "name": "Gemini 2.5 Flash",
+      "provider": "google",
+      "price_per_million": {
+        "input": 0.3,
+        "cached_input": 0.075,
+        "output": 2.5
+      }
+    },
+    {
+      "id": "mistral-medium-3",
+      "name": "Mistral Medium 3",
+      "provider": "mistral",
+      "price_per_million": {
+        "input": 0.4,
+        "cached_input": 0.04,
+        "output": 2.0
+      }
+    },
+    {
+      "id": "mistral-small-3",
+      "name": "Mistral Small 3",
+      "provider": "mistral",
+      "price_per_million": {
+        "input": 0.1,
+        "cached_input": 0.01,
+        "output": 0.3
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT Enterprise",
+      "type": "chatbot",
+      "models": [
+        "gpt-5",
+        "gpt-5-mini"
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "type": "chatbot",
+      "models": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "type": "chatbot",
+      "models": [
+        "gemini-2-5-pro",
+        "gemini-2-5-flash"
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "type": "copilot",
+      "models": [
+        "claude-sonnet-5-5",
+        "gpt-5"
+      ]
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "type": "copilot",
+      "models": [
+        "gpt-5-mini",
+        "claude-haiku-5-5"
+      ]
+    },
+    {
+      "id": "a_log_summarizer",
+      "name": "Log summarizer agent",
+      "type": "agent",
+      "owner": {
+        "group": "g_platform"
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "id": "a_code_review",
+      "name": "Code review agent",
+      "type": "agent",
+      "owner": {
+        "person": "p_ava"
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    },
+    {
+      "id": "a_ticket_triage",
+      "name": "Ticket triage agent",
+      "type": "agent",
+      "owner": {
+        "group": "g_support"
+      },
+      "models": [
+        "gpt-5-mini"
+      ]
+    },
+    {
+      "id": "a_campaign",
+      "name": "Campaign agent",
+      "type": "agent",
+      "owner": {
+        "person": "p_jill"
+      },
+      "models": [
+        "gpt-5"
+      ]
+    },
+    {
+      "id": "k_notebook",
+      "name": "Notebook key",
+      "type": "api_key",
+      "owner": {
+        "group": "g_datasci"
+      },
+      "models": [
+        "claude-sonnet-5-5",
+        "gpt-5"
+      ]
+    },
+    {
+      "id": "k_ci",
+      "name": "CI test runner",
+      "type": "api_key",
+      "owner": {
+        "group": "g_platform"
+      },
+      "models": [
+        "gpt-5-mini"
+      ]
+    },
+    {
+      "id": "k_newsletter",
+      "name": "Newsletter generator",
+      "type": "api_key",
+      "owner": {
+        "group": "g_salesmkt"
+      },
+      "models": [
+        "gemini-2-5-flash"
+      ]
+    },
+    {
+      "id": "k_eval",
+      "name": "Eval script",
+      "type": "api_key",
+      "owner": {
+        "person": "p_jonas"
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ]
+    }
+  ],
+  "budget_agent": {
+    "id": "budget_agent",
+    "name": "Budget agent",
+    "is_member": false,
+    "consumes_budget": false
+  },
+  "agent_policy": {
+    "description": "What the budget agent may decide alone. Everything else goes to Needs review. Alex can edit every value.",
+    "personal_request": {
+      "approve_alone": true,
+      "requires": "manager_ok",
+      "max_extra_percent": 25,
+      "ends": "next_reset",
+      "never_when": "person is under a hard cap"
+    },
+    "transfer": {
+      "approve_alone": true,
+      "started_by": "giver",
+      "max_amount": "giver's unused budget this month",
+      "ends": "next_reset",
+      "never_when": "receiver is under a hard cap"
+    },
+    "group_request": {
+      "approve_alone": true,
+      "requires": "group_owner_ok",
+      "never_when": "the group's budget is a hard cap"
+    },
+    "incidents": {
+      "action": "alert_admin_and_suggest",
+      "acts_alone": false,
+      "channel": "slack"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "org": {
+    "name": "Spotify",
+    "note": "Empty-state demo: same people and groups as the main data, no budgets yet.",
+    "unit": "USD",
+    "estimate_unit": "tokens",
+    "time_zone": "America/New_York",
+    "today": "2026-11-30",
+    "current_month": "2026-11",
+    "resets_on": "2026-12-01",
+    "admins": [
+      "p_alex"
+    ],
+    "slack": {
+      "connected": true,
+      "workspace": "spotify-demo",
+      "admin_alert_channel": "#ai-budget-alerts"
+    },
+    "admin_alerts_go_to": "slack",
+    "end_user_alerts_go_to": "slack_dm"
+  },
+  "budgets": [],
+  "requests": [],
+  "agent_actions": []
+}
