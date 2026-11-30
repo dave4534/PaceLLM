@@ -18,6 +18,13 @@ import {
   Buildings,
   User,
   Robot,
+  DotsThree,
+  Info,
+  ArrowsClockwise,
+  TrendDown,
+  Warning,
+  SlackLogo,
+  CaretRight,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -42,3 +49,10 @@ export const SparkleIcon = fill(Sparkle);
 export const OrgIcon = fill(Buildings);
 export const PersonIcon = fill(User);
 export const AgentIcon = fill(Robot);
+export const MoreIcon = fill(DotsThree);
+export const InfoIcon = fill(Info);
+export const RepeatIcon = fill(ArrowsClockwise);
+export const TrendDownIcon = fill(TrendDown);
+export const WarningIcon = fill(Warning);
+export const SlackIcon = fill(SlackLogo);
+export const ChevronIcon = fill(CaretRight);

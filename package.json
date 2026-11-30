@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@astryxdesign/charts": "^0.0.0-bootstrap.0",
     "@astryxdesign/core": "^0.7.17",
     "@astryxdesign/theme-neutral": "^0.7.17",
     "@phosphor-icons/react": "^2.1.10",

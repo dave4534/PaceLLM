@@ -2,6 +2,10 @@ import budgetsJson from '../../data/budgets.json';
 import summaryJson from '../../data/summary_budgets.json';
 import groupsJson from '../../data/groups.json';
 import peopleJson from '../../data/people.json';
+import summaryPeopleJson from '../../data/summary_people.json';
+import membershipsJson from '../../data/memberships.json';
+import requestsJson from '../../data/requests.json';
+import actionsJson from '../../data/agent_actions.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -17,6 +21,8 @@ export type BudgetRow = {
   source: 'default' | 'group' | 'override';
   kind: 'Org-wide' | 'Group' | 'Person';
   appliesTo: string;
+  groupIds: string[];
+  personIds: string[];
   people: number;
   type: 'Per user' | 'Shared';
   limitUsd: number;
@@ -26,6 +32,9 @@ export type BudgetRow = {
   action: 'Monitor' | 'Block';
   hardCap: boolean;
   status: BudgetStatus;
+  ranOutOn: string | null;
+  alerts: {at_percent: number; to: string}[];
+  daily: number[];
 };
 
 type RawBudget = {
@@ -38,6 +47,7 @@ type RawBudget = {
   action: 'monitor' | 'block';
   hard_cap: boolean;
   deleted_at: string | null;
+  alerts?: {at_percent: number; to: string}[];
 };
 type RawSummary = {
   budget: string;
@@ -48,48 +58,201 @@ type RawSummary = {
   highest_person_percent?: number;
   active: boolean;
   status: BudgetStatus;
+  ran_out_on?: string | null;
+  daily_cumulative_usd?: number[];
+};
+type RawPerson = {id: string; name: string; title: string; department: string; status: string};
+type RawGroup = {id: string; name: string; built_in: boolean; owner: string};
+
+export type PersonSummary = {
+  person: string;
+  status: BudgetStatus | 'Deactivated';
+  effective_budget?: string;
+  effective_limit_usd?: number;
+  effective_action?: 'block' | 'monitor';
+  why?: 'override' | 'hard_cap' | 'highest_group' | 'org_default';
+  source_tag?: 'Override' | 'Group' | 'Default';
+  replaced?: {budget: string; limit_usd: number}[];
+  shared_budgets?: string[];
+  consumed_usd: number;
+  consumed_percent?: number;
+  blocking_budgets?: string[];
+  blocks_first?: string | null;
+  lifts_hard_cap?: boolean;
 };
 
-const groupName = new Map((groupsJson as {id: string; name: string}[]).map(g => [g.id, g.name]));
-const personName = new Map((peopleJson as {id: string; name: string}[]).map(p => [p.id, p.name]));
+const rawPeople = peopleJson as unknown as RawPerson[];
+const rawGroups = groupsJson as unknown as RawGroup[];
+export const people = new Map(rawPeople.map(p => [p.id, p]));
+export const groups = new Map(rawGroups.map(g => [g.id, g]));
 const summaries = new Map((summaryJson as unknown as RawSummary[]).map(s => [s.budget, s]));
+export const personSummaries = new Map(
+  (summaryPeopleJson as unknown as PersonSummary[]).map(p => [p.person, p]),
+);
 
-function appliesTo(b: RawBudget): string {
-  const groups = (b.targets.groups ?? []).map(id => groupName.get(id) ?? id);
-  const people = (b.targets.people ?? []).map(id => personName.get(id) ?? id);
-  return [...groups, ...people].join(', ');
+const memberships = (membershipsJson as {person: string; group: string; left: string | null}[]).filter(
+  m => !m.left,
+);
+const groupsOfPerson = new Map<string, string[]>();
+const peopleOfGroup = new Map<string, string[]>();
+for (const m of memberships) {
+  groupsOfPerson.set(m.person, [...(groupsOfPerson.get(m.person) ?? []), m.group]);
+  peopleOfGroup.set(m.group, [...(peopleOfGroup.get(m.group) ?? []), m.person]);
 }
 
+export function personName(id: string): string {
+  return people.get(id)?.name ?? id;
+}
+export function firstName(id: string): string {
+  return personName(id).split(' ')[0];
+}
+export function groupNamesOf(personId: string): string[] {
+  return (groupsOfPerson.get(personId) ?? []).map(g => groups.get(g)?.name ?? g);
+}
+export function membersOf(groupId: string): string[] {
+  return peopleOfGroup.get(groupId) ?? [];
+}
+
+function toRow(b: RawBudget): BudgetRow {
+  const s = summaries.get(b.id);
+  const consumed = s?.consumed_usd ?? 0;
+  // A per-user budget is compared with everyone's allowance added up; a shared one with its single limit.
+  const allowance = b.type === 'shared' ? b.limit_usd : (s?.allowance_usd ?? b.limit_usd);
+  const groupIds = b.targets.groups ?? [];
+  const personIds = b.targets.people ?? [];
+  const everyone = groupIds.includes('g_everyone');
+  return {
+    id: b.id,
+    name: b.name,
+    source: b.source,
+    kind: everyone ? 'Org-wide' : b.source === 'override' ? 'Person' : 'Group',
+    appliesTo: [...groupIds.map(g => groups.get(g)?.name ?? g), ...personIds.map(personName)].join(', '),
+    groupIds,
+    personIds,
+    people: s?.applies_to_people ?? 0,
+    type: b.type === 'shared' ? 'Shared' : 'Per user',
+    limitUsd: b.limit_usd,
+    consumedUsd: consumed,
+    allowanceUsd: allowance,
+    // Shared: the pool's own percentage. Per user: the person closest to (or furthest past) their limit.
+    consumedPercent:
+      b.type === 'shared'
+        ? (s?.consumed_percent ?? percent(consumed, allowance))
+        : (s?.highest_person_percent ?? s?.consumed_percent ?? percent(consumed, allowance)),
+    action: b.action === 'block' ? 'Block' : 'Monitor',
+    hardCap: b.hard_cap,
+    status: s?.status ?? 'Within budget',
+    ranOutOn: s?.ran_out_on ?? null,
+    alerts: b.alerts ?? [],
+    daily: s?.daily_cumulative_usd ?? [],
+  };
+}
+
+const allBudgets = (budgetsJson as unknown as RawBudget[]).map(toRow);
+export const budgetById = new Map(allBudgets.map(b => [b.id, b]));
 export const budgets: BudgetRow[] = (budgetsJson as unknown as RawBudget[])
   .filter(b => !b.deleted_at && (summaries.get(b.id)?.active ?? true))
-  .map(b => {
-    const s = summaries.get(b.id);
-    const consumed = s?.consumed_usd ?? 0;
-    // A per-user budget is compared with everyone's allowance added up; a shared one with its single limit.
-    const allowance = b.type === 'shared' ? b.limit_usd : (s?.allowance_usd ?? b.limit_usd);
-    const everyone = (b.targets.groups ?? []).includes('g_everyone');
-    return {
-      id: b.id,
-      name: b.name,
-      source: b.source,
-      kind: everyone ? 'Org-wide' : b.source === 'override' ? 'Person' : 'Group',
-      appliesTo: appliesTo(b),
-      people: s?.applies_to_people ?? 0,
-      type: b.type === 'shared' ? 'Shared' : 'Per user',
-      limitUsd: b.limit_usd,
-      consumedUsd: consumed,
-      allowanceUsd: allowance,
-      // Shared: the pool's own percentage. Per user: the person closest to (or furthest past) their limit.
-      consumedPercent:
-        b.type === 'shared'
-          ? (s?.consumed_percent ?? percent(consumed, allowance))
-          : (s?.highest_person_percent ?? percent(consumed, allowance)),
-      action: b.action === 'block' ? 'Block' : 'Monitor',
-      hardCap: b.hard_cap,
-      status: s?.status ?? 'Within budget',
-    };
-  });
+  .map(b => budgetById.get(b.id)!);
 
 export function countByStatus(rows: BudgetRow[], status: BudgetStatus): number {
   return rows.filter(r => r.status === status).length;
+}
+
+// ---- Shared budget detail: forecast and top consumers ----
+
+export type Forecast = {
+  ranOut: string | null; // "Nov 26" when the pool already reached its limit
+  projectedUsd: number; // where the month ends at the last 14 days' pace
+  neededUsd: number; // limit that would have covered the month
+  dailyPaceUsd: number;
+};
+
+export function forecastOf(b: BudgetRow): Forecast {
+  const d = b.daily;
+  const last = d.length ? d[d.length - 1] : b.consumedUsd;
+  const window = Math.min(14, Math.max(d.length - 1, 1));
+  const pace = d.length > 1 ? (last - d[d.length - 1 - window]) / window : 0;
+  const daysLeft = Math.max(30 - d.length, 0);
+  const projected = last + pace * daysLeft;
+  return {
+    ranOut: b.ranOutOn ? shortDate(b.ranOutOn) : null,
+    projectedUsd: projected,
+    neededUsd: Math.ceil(Math.max(projected, last) / 50) * 50,
+    dailyPaceUsd: pace,
+  };
+}
+
+export function topConsumers(b: BudgetRow, n = 4): {id: string; name: string; consumedUsd: number}[] {
+  const ids = new Set<string>(b.personIds);
+  for (const g of b.groupIds) for (const p of membersOf(g)) ids.add(p);
+  return [...ids]
+    .map(id => ({id, name: personName(id), consumedUsd: personSummaries.get(id)?.consumed_usd ?? 0}))
+    .sort((a, z) => z.consumedUsd - a.consumedUsd)
+    .slice(0, n);
+}
+
+export function shortDate(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[m - 1]} ${d}`;
+}
+
+// ---- Requests (Needs review) ----
+
+export type Request = {
+  id: string;
+  created_at: string;
+  requester: string;
+  type: 'more_for_person' | 'more_for_group' | 'transfer';
+  to?: string | null;
+  group?: string;
+  budget?: string;
+  amount_usd: number;
+  reason: string;
+  duration: string;
+  approver: string;
+  approver_ok: boolean | null;
+  status: string;
+};
+
+export const requests = requestsJson as unknown as Request[];
+export const openRequests = requests.filter(
+  r => r.status === 'needs_your_decision' || r.status === 'waiting_for_owner',
+);
+
+// ---- Agent actions (Resolved by agent) ----
+
+export type AgentAction = {
+  id: string;
+  date: string;
+  type: string;
+  about: {person?: string; budget?: string; source?: string};
+  what_happened: string;
+  what_the_agent_did: string;
+  status: 'Approved' | 'Escalated' | 'Alerted';
+  basis: string;
+  request: string | null;
+  undone: boolean;
+};
+
+export const agentActions = (actionsJson as unknown as AgentAction[])
+  .slice()
+  .sort((a, z) => z.date.localeCompare(a.date));
+
+// Why the agent could not decide alone, in plain words (Agent policy in data/org.json).
+export function escalationReason(r: Request): string {
+  const who = firstName(r.requester);
+  const cap = personSummaries.get(r.type === 'transfer' && r.to ? r.to : r.requester);
+  if (r.status === 'waiting_for_owner') {
+    return `Waiting for ${personName(r.approver)}, the group owner. You can decide now instead.`;
+  }
+  if (cap?.why === 'hard_cap') {
+    const name = r.type === 'transfer' && r.to ? firstName(r.to) : who;
+    return `Needs your approval: ${name} is under a hard cap`;
+  }
+  const limit = personSummaries.get(r.requester)?.effective_limit_usd ?? 0;
+  if (limit && r.amount_usd > limit * 0.25) {
+    return 'Needs your approval: above the 25% the agent may approve alone';
+  }
+  return 'Needs your approval: outside what the agent may approve alone';
 }
