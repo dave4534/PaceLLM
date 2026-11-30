@@ -13,29 +13,14 @@ import {Button} from '@astryxdesign/core/Button';
 import {Avatar} from '@astryxdesign/core/Avatar';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {groups, countByStatus, type BudgetRow, type BudgetStatus} from '@/lib/data';
-import {compactUsd, percent, tokens, usd} from '@/lib/format';
-import {atRisk, byModel, byProvider, daily, dayOfMonth, kpis, projectedUsd, topUsers} from '@/lib/overview';
+import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {percent, tokens, usd} from '@/lib/format';
+import {allowanceUsd, atRisk, budgetBars, byProvider, daily, dayOfMonth, exceeded, kpis, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {Consumed, KindMark} from '@/components/budgets/parts';
-import {BlockedChart, UsageChart} from '@/components/overview/Charts';
-
-function Tile({label, value, children}: {label: string; value: string; children: React.ReactNode}) {
-  return (
-    <Card>
-      <VStack gap={2}>
-        <Text type="label" color="secondary">
-          {label}
-        </Text>
-        <Text type="display-3" hasTabularNumbers>
-          {value}
-        </Text>
-        {children}
-      </VStack>
-    </Card>
-  );
-}
+import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
+import {Change, RankList, StatTile} from '@/components/overview/parts';
 
 export default function OverviewPage() {
   const router = useRouter();
@@ -49,6 +34,11 @@ export default function OverviewPage() {
   const risky = atRisk(budgets);
   const users = topUsers(budgets);
   const last = daily[daily.length - 1];
+  const over = exceeded(budgets);
+  const unused = kpis.unused_individual_allowance_usd;
+  // The budgets furthest along, for both budget charts.
+  const bars = budgetBars(budgets).sort((a, z) => z.percent - a.percent).slice(0, 7);
+  const byGap = [...bars].sort((a, z) => z.overUsd - a.overUsd || z.unusedUsd - a.unusedUsd);
   const worstPool = budgets
     .filter(b => b.type === 'Shared' && b.status === 'Blocked')
     .sort((a, z) => z.people - a.people)[0];
@@ -100,54 +90,37 @@ export default function OverviewPage() {
       content={
         <LayoutContent padding={6}>
           <VStack gap={5}>
-            <Grid columns={{minWidth: 170}} gap={3}>
-              <Tile label="Consumed this month" value={usd(consumed)}>
-                <Text color="secondary">
-                  ≈ {tokens(consumed)} tokens · {change >= 0 ? '+' : ''}
-                  {change}% vs Oct
-                </Text>
+            {/* Stats: one shared tile, four equal columns across the page. */}
+            <Grid columns={{minWidth: 170, max: 4, repeat: 'fit'}} gap={3}>
+              <StatTile label="Consumed this month" value={usd(consumed)} change={<Change value={change} />}>
                 <Text type="supporting" color="secondary">
-                  {byProvider.map(p => `${p.name} ${p.share}%`).join(' · ')}
+                  ≈ {tokens(consumed)} tokens
                 </Text>
-              </Tile>
-              <Tile label="Projected by Dec 1" value={usd(projectedUsd)}>
-                <Text color="secondary">At the last 7 days&apos; pace</Text>
-                {everyone && (
-                  <Text type="supporting" color="secondary">
-                    {percent(projectedUsd, everyone.limitUsd)}% of the {compactUsd(everyone.limitUsd)} shared limit for everyone
-                  </Text>
-                )}
-              </Tile>
-              <Tile label="Blocked requests" value={kpis.blocked_requests.toLocaleString('en-US')}>
-                <Text color="secondary">
+                <SplitBar
+                  parts={byProvider.map(p => ({name: p.name, share: p.share}))}
+                  label={`By provider: ${byProvider.map(p => `${p.name} ${p.share}%`).join(', ')}.`}
+                />
+              </StatTile>
+              <StatTile label="Exceeded" value={usd(over.usd)}>
+                <Text type="supporting" color="secondary">
+                  Consumed past a limit, on {over.pools.length} shared {over.pools.length === 1 ? 'budget' : 'budgets'} and by people past their own
+                  {over.pools[0] ? `. Most from ${over.pools[0].name}` : ''}
+                </Text>
+              </StatTile>
+              <StatTile label="Blocked requests" value={kpis.blocked_requests.toLocaleString('en-US')}>
+                <Text type="supporting" color="secondary">
                   {kpis.people_who_hit_a_limit} people hit a limit ({kpis.hit_a_limit_percent}% of everyone)
+                  {worstPool ? `. Most from ${worstPool.name}` : ''}
                 </Text>
-                {worstPool && (
-                  <Text type="supporting" color="secondary">
-                    Most from {worstPool.name}
-                  </Text>
-                )}
-              </Tile>
-              <Card>
-                <VStack gap={2}>
-                  <Text type="label" color="secondary">
-                    Budgets
-                  </Text>
-                  {(['Blocked', 'Exceeded', 'Near limit'] as BudgetStatus[]).map(s => (
-                    <HStack key={s} hAlign="between" vAlign="center" gap={2}>
-                      <Text hasTabularNumbers>
-                        <Text weight="semibold" size="lg">
-                          {countByStatus(budgets, s)}
-                        </Text>{' '}
-                        {s}
-                      </Text>
-                      <Button variant="ghost" size="sm" label="View" tooltip={`View ${s} budgets`} onClick={() => showStatus(s)} />
-                    </HStack>
-                  ))}
-                </VStack>
-              </Card>
+              </StatTile>
+              <StatTile label="Unused spend" value={usd(unused)}>
+                <Text type="supporting" color="secondary">
+                  {percent(unused, allowanceUsd)}% of {usd(allowanceUsd)} in per-user budgets went unconsumed
+                </Text>
+              </StatTile>
             </Grid>
 
+            {/* 1 column: the month so far and the forecast. */}
             <Card>
               <VStack gap={4}>
                 <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
@@ -161,8 +134,42 @@ export default function OverviewPage() {
               </VStack>
             </Card>
 
-            <Grid columns={{minWidth: 320}} gap={3}>
-              <Card>
+            {/* 2 columns when there's room (stacks to 1 while Pace Assistant is open on a laptop screen, so labels stay on one line). */}
+            <Grid columns={{minWidth: 460, max: 2, repeat: 'fit'}} gap={3}>
+              <Card height="100%">
+                <VStack gap={3}>
+                  <VStack gap={1}>
+                    <Heading level={2}>Consumed against budget</Heading>
+                    <Text type="supporting" color="secondary">
+                      Group and org budgets furthest along. Press a bar to open the budget.
+                    </Text>
+                  </VStack>
+                  <BudgetBulletChart rows={bars} onOpen={b => openBudget(b.budget)} />
+                </VStack>
+              </Card>
+              <Card height="100%">
+                <VStack gap={3}>
+                  <VStack gap={1}>
+                    <Heading level={2}>Unused vs past the limit</Heading>
+                    <Text type="supporting" color="secondary">
+                      The same budgets: allowance left unconsumed, and consumption past the limit
+                    </Text>
+                  </VStack>
+                  <UnusedOverChart rows={byGap} />
+                </VStack>
+              </Card>
+            </Grid>
+
+            {/* 3 columns: where the money goes. */}
+            <Grid columns={{minWidth: 220, max: 3, repeat: 'fit'}} gap={3}>
+              <RankList title="Top groups" subtitle="Share of all consumption · change vs Oct. A request counts for every group its person is in." items={topGroups.slice(0, 5)} />
+              <RankList title="Top models" subtitle="Share of all consumption · change vs Oct" items={topModels.slice(0, 5)} />
+              <RankList title="Top agents" subtitle="By owner · share of all consumption · change vs Oct" items={topAgents.slice(0, 5)} />
+            </Grid>
+
+            {/* 2 columns: budgets and people to act on. */}
+            <Grid columns={{minWidth: 360, max: 2, repeat: 'fit'}} gap={3}>
+              <Card height="100%">
                 <VStack gap={3}>
                   <VStack gap={1}>
                     <Heading level={2}>Budgets at risk</Heading>
@@ -170,6 +177,18 @@ export default function OverviewPage() {
                       Group and org budgets that are Blocked, Exceeded or Near limit
                     </Text>
                   </VStack>
+                  {/* The same counts as the Budgets list (decision 14). Each opens the list filtered. */}
+                  <HStack gap={2} wrap="wrap">
+                    {(['Blocked', 'Exceeded', 'Near limit'] as BudgetStatus[]).map(st => (
+                      <Button
+                        key={st}
+                        size="sm"
+                        label={`${countByStatus(budgets, st)} ${st}`}
+                        tooltip={`View ${st} budgets`}
+                        onClick={() => showStatus(st)}
+                      />
+                    ))}
+                  </HStack>
                   {risky.length === 0 && <Text color="secondary">No budget is near its limit.</Text>}
                   {risky.map(b => (
                     <HStack key={b.id} gap={3} vAlign="center">
@@ -193,7 +212,7 @@ export default function OverviewPage() {
                 </VStack>
               </Card>
 
-              <Card>
+              <Card height="100%">
                 <VStack gap={3}>
                   <VStack gap={1}>
                     <Heading level={2}>Top users by consumption</Heading>
@@ -224,45 +243,19 @@ export default function OverviewPage() {
               </Card>
             </Grid>
 
-            <Grid columns={{minWidth: 320}} gap={3}>
-              <Card>
-                <VStack gap={3}>
-                  <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                    <Heading level={2}>People blocked per day</Heading>
-                    <Text type="supporting" color="secondary">
-                      {last.blocked} on {last.label}
-                      {worstPool ? ` · ${worstPool.people} of them by ${worstPool.name}` : ''}
-                    </Text>
-                  </HStack>
-                  <BlockedChart />
-                </VStack>
-              </Card>
-
-              <Card>
-                <VStack gap={3}>
-                  <VStack gap={1}>
-                    <Heading level={2}>Consumed by model</Heading>
-                    <Text type="supporting" color="secondary">
-                      Share of {usd(consumed)} this month
-                    </Text>
-                  </VStack>
-                  {byModel.map(m => (
-                    <VStack key={m.name} gap={1}>
-                      <HStack hAlign="between" gap={2}>
-                        <Text>{m.name}</Text>
-                        <Text hasTabularNumbers>
-                          {usd(m.usd)} · {m.share}%
-                        </Text>
-                      </HStack>
-                      <ProgressBar label={`${m.name}: ${m.share}% of consumption`} isLabelHidden value={m.share} variant="neutral" />
-                    </VStack>
-                  ))}
+            {/* 1 column: who was stopped, day by day. */}
+            <Card>
+              <VStack gap={3}>
+                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                  <Heading level={2}>People blocked per day</Heading>
                   <Text type="supporting" color="secondary">
-                    {usd(kpis.unused_individual_allowance_usd)} of per-user allowance went unused this month.
+                    {last.blocked} on {last.label}
+                    {worstPool ? ` · ${worstPool.people} of them by ${worstPool.name}` : ''}
                   </Text>
-                </VStack>
-              </Card>
-            </Grid>
+                </HStack>
+                <BlockedChart />
+              </VStack>
+            </Card>
           </VStack>
         </LayoutContent>
       }

@@ -23,7 +23,7 @@ import {usd} from '@/lib/format';
 import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
-import {atRisk, byModel, byProvider, daily, kpis, projectedUsd, topUsers} from '@/lib/overview';
+import {atRisk, byModel, byProvider, daily, exceeded, kpis, projectedUsd, topAgents, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
@@ -258,6 +258,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           byModel: byModel.map(m => `${m.name} ${usd(m.usd)} (${m.share}%)`),
           topUsers: topUsers(s.budgets).map(t => `${t.name} ${usd(t.consumedUsd)} of ${usd(t.limitUsd)}`),
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
+          exceeded: usd(exceeded(s.budgets).usd),
+          topGroups: topGroups.slice(0, 5).map(r => `${r.name} ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
+          topAgents: topAgents.map(r => `${r.name} agent, owned by ${r.detail}: ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
         };
       }
 

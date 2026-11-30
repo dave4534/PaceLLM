@@ -589,6 +589,30 @@
     --astryx-section-padding: var(--spacing-3);
   }
 
+  .astryx-app-shell-sidenav {
+    background-color: var(--color-background-surface);
+  }
+
+  .astryx-layout-panel {
+    background-color: var(--color-background-surface);
+  }
+
+  .astryx-side-nav {
+    padding-inline: 8px;
+  }
+
+  .astryx-side-nav-item {
+    min-height: 34px;
+    gap: 10px;
+    border-radius: 8px;
+    padding-inline: 8px;
+    font-weight: 400;
+  }
+
+  .astryx-side-nav-item[data-selected="selected"] {
+    font-weight: 600;
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

@@ -62,7 +62,7 @@ export const tools: ToolDef[] = [
   {
     name: 'getOverview',
     description:
-      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, and unused allowance.',
+      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, top groups and top agents, consumption past limits (exceeded), and unused allowance.',
     input_schema: obj({}),
   },
 

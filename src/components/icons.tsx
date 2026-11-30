@@ -1,6 +1,7 @@
 'use client';
 
-// Phosphor icons, fill weight, shaped so Astryx's Icon can size and colour them.
+// Phosphor icons, shaped so Astryx's Icon can size and colour them.
+// Fill weight everywhere, except the menu: regular, with the fill version on the selected item.
 import type {ComponentType, SVGProps} from 'react';
 import type {Icon as PhosphorIcon} from '@phosphor-icons/react';
 import {
@@ -47,6 +48,26 @@ function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
   Filled.displayName = `Fill(${Glyph.displayName ?? 'Icon'})`;
   return Filled;
 }
+
+function regular(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
+  const Regular = (props: SVGProps<SVGSVGElement>) => (
+    <Glyph weight="regular" {...(props as object)} />
+  );
+  Regular.displayName = `Regular(${Glyph.displayName ?? 'Icon'})`;
+  return Regular;
+}
+
+// Menu icons: regular, and fill when selected.
+export const nav = {
+  overview: {icon: regular(ChartPieSlice), selected: fill(ChartPieSlice)},
+  budgets: {icon: regular(Wallet), selected: fill(Wallet)},
+  models: {icon: regular(Cube), selected: fill(Cube)},
+  providers: {icon: regular(Plugs), selected: fill(Plugs)},
+  logs: {icon: regular(ListMagnifyingGlass), selected: fill(ListMagnifyingGlass)},
+  people: {icon: regular(UsersThree), selected: fill(UsersThree)},
+  keys: {icon: regular(Key), selected: fill(Key)},
+  settings: {icon: regular(GearSix), selected: fill(GearSix)},
+};
 
 export const OverviewIcon = fill(ChartPieSlice);
 export const BudgetsIcon = fill(Wallet);

@@ -476,6 +476,33 @@ export const paceTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "app-shell-sidenav": {
+      "base": {
+        "backgroundColor": "var(--color-background-surface)"
+      }
+    },
+    "layout-panel": {
+      "base": {
+        "backgroundColor": "var(--color-background-surface)"
+      }
+    },
+    "side-nav": {
+      "base": {
+        "paddingInline": "8px"
+      }
+    },
+    "side-nav-item": {
+      "base": {
+        "minHeight": "34px",
+        "gap": "10px",
+        "borderRadius": "8px",
+        "paddingInline": "8px",
+        "fontWeight": "400"
+      },
+      "selected": {
+        "fontWeight": "600"
+      }
     }
   },
   __onDark: {

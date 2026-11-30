@@ -1128,8 +1128,14 @@ def build_summaries(world, people, res, past, budgets):
     # KPIs
     total = sum(r["cost_usd"] for r in recs)
     oct_total = sum(r["cost_usd"] for r in past if r["month"] == "2026-10")
-    by_model, by_provider = {}, {}
+    by_model, by_provider, by_source = {}, {}, {}
+    oct_by_model, oct_by_source = {}, {}
+    for r in past:
+        if r["month"] == "2026-10":
+            oct_by_model[r["model"]] = oct_by_model.get(r["model"], 0) + r["cost_usd"]
+            oct_by_source[r["source"]] = oct_by_source.get(r["source"], 0) + r["cost_usd"]
     for r in recs:
+        by_source[r["source"]] = by_source.get(r["source"], 0) + r["cost_usd"]
         by_model[r["model"]] = by_model.get(r["model"], 0) + r["cost_usd"]
         pv = MODEL[r["model"]]["provider"]
         by_provider[pv] = by_provider.get(pv, 0) + r["cost_usd"]
@@ -1142,6 +1148,9 @@ def build_summaries(world, people, res, past, budgets):
         "consumed_vs_last_month_percent": round(100 * (total - oct_total) / oct_total) if oct_total else None,
         "consumed_by_model_usd": {k: money(v) for k, v in sorted(by_model.items(), key=lambda kv: -kv[1])},
         "consumed_by_provider_usd": {k: money(v) for k, v in sorted(by_provider.items(), key=lambda kv: -kv[1])},
+        "consumed_by_source_usd": {k: money(v) for k, v in sorted(by_source.items(), key=lambda kv: -kv[1])},
+        "october_by_model_usd": {k: money(v) for k, v in sorted(oct_by_model.items(), key=lambda kv: -kv[1])},
+        "october_by_source_usd": {k: money(v) for k, v in sorted(oct_by_source.items(), key=lambda kv: -kv[1])},
         "tokens_this_month": sum(r["input_tokens"] + r["cached_input_tokens"] + r["output_tokens"] for r in recs),
         "blocked_requests": sum(r["blocked_requests"] for r in recs),
         "people_who_hit_a_limit": len(hit_limit), "people_active": len(active_people),

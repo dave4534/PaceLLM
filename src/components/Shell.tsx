@@ -20,17 +20,8 @@ import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {useUi} from '@/lib/ui';
 import {useResizable} from '@astryxdesign/core/Resizable';
-import {
-  OverviewIcon,
-  BudgetsIcon,
-  ModelsIcon,
-  ProvidersIcon,
-  LogsIcon,
-  PeopleIcon,
-  KeyIcon,
-  SettingsIcon,
-  SparkleIcon,
-} from './icons';
+import {nav, SparkleIcon} from './icons';
+import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
 
 // Menu names follow the wireframes. Only Overview and Budgets open;
 // the rest show a hover state and do nothing (Dave's call).
@@ -41,6 +32,7 @@ export function Shell({children}: {children: ReactNode}) {
   const onBudgets = path.startsWith('/budgets');
   const ui = useUi();
   const [assistantOpen, setAssistantOpen] = useState(true);
+  useScrollbarsWhileScrolling();
   const assistantSize = useResizable({defaultSize: 340, minSize: 300, maxSize: 560, autoSaveId: 'pace-assistant'});
   // The end-user view is another tool's screen: no admin menu and no assistant.
   if (path.startsWith('/blocked')) return <>{children}</>;
@@ -54,7 +46,7 @@ export function Shell({children}: {children: ReactNode}) {
           header={<SideNavHeading heading="PaceLLM" />}
           footer={
             <VStack gap={2}>
-              <SideNavItem label="Settings" icon={<Icon icon={SettingsIcon} />} onClick={noop} />
+              <SideNavItem label="Settings" icon={<Icon icon={nav.settings.icon} />} selectedIcon={<Icon icon={nav.settings.selected} />} onClick={noop} />
               <HStack gap={2} vAlign="center" paddingInline={2}>
                 <Avatar name="Alex Rivera" size="sm" tooltip={false} />
                 <VStack gap={0}>
@@ -67,15 +59,15 @@ export function Shell({children}: {children: ReactNode}) {
             </VStack>
           }>
           <SideNavSection title="Gateway">
-            <SideNavItem label="Overview" href="/" isSelected={!onBudgets} icon={<Icon icon={OverviewIcon} />} />
-            <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={BudgetsIcon} />} onClick={ui.closePanels} />
-            <SideNavItem label="Models" icon={<Icon icon={ModelsIcon} />} onClick={noop} />
-            <SideNavItem label="Providers" icon={<Icon icon={ProvidersIcon} />} onClick={noop} />
-            <SideNavItem label="Logs" icon={<Icon icon={LogsIcon} />} onClick={noop} />
+            <SideNavItem label="Overview" href="/" isSelected={!onBudgets} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
+            <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={nav.budgets.icon} />} selectedIcon={<Icon icon={nav.budgets.selected} />} onClick={ui.closePanels} />
+            <SideNavItem label="Models" icon={<Icon icon={nav.models.icon} />} selectedIcon={<Icon icon={nav.models.selected} />} onClick={noop} />
+            <SideNavItem label="Providers" icon={<Icon icon={nav.providers.icon} />} selectedIcon={<Icon icon={nav.providers.selected} />} onClick={noop} />
+            <SideNavItem label="Logs" icon={<Icon icon={nav.logs.icon} />} selectedIcon={<Icon icon={nav.logs.selected} />} onClick={noop} />
           </SideNavSection>
           <SideNavSection title="Access">
-            <SideNavItem label="People & groups" icon={<Icon icon={PeopleIcon} />} onClick={noop} />
-            <SideNavItem label="API keys" icon={<Icon icon={KeyIcon} />} onClick={noop} />
+            <SideNavItem label="People & groups" icon={<Icon icon={nav.people.icon} />} selectedIcon={<Icon icon={nav.people.selected} />} onClick={noop} />
+            <SideNavItem label="API keys" icon={<Icon icon={nav.keys.icon} />} selectedIcon={<Icon icon={nav.keys.selected} />} onClick={noop} />
           </SideNavSection>
         </SideNav>
       }>

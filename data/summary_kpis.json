@@ -16,6 +16,41 @@
     "openai": 15189.99,
     "google": 1859.9
   },
+  "consumed_by_source_usd": {
+    "claude": 16820.99,
+    "cursor": 11856.01,
+    "chatgpt": 10012.57,
+    "k_notebook": 1620.0,
+    "gemini": 1303.9,
+    "a_log_summarizer": 955.54,
+    "a_ticket_triage": 780.0,
+    "k_newsletter": 556.0,
+    "k_ci": 330.0,
+    "a_campaign": 84.5,
+    "k_eval": 69.0,
+    "a_code_review": 40.0
+  },
+  "october_by_model_usd": {
+    "claude-sonnet-5-5": 30721.22,
+    "gpt-5": 10052.91,
+    "gemini-2-5-pro": 1567.61,
+    "gpt-5-mini": 1195.75,
+    "gemini-2-5-flash": 552.9
+  },
+  "october_by_source_usd": {
+    "claude": 16649.65,
+    "cursor": 12251.5,
+    "chatgpt": 10017.46,
+    "k_notebook": 1613.73,
+    "gemini": 1567.61,
+    "a_ticket_triage": 822.74,
+    "k_newsletter": 552.9,
+    "k_ci": 373.01,
+    "a_log_summarizer": 97.88,
+    "k_eval": 68.78,
+    "a_code_review": 39.68,
+    "a_campaign": 35.45
+  },
   "tokens_this_month": 18126802029,
   "blocked_requests": 93976,
   "people_who_hit_a_limit": 52,

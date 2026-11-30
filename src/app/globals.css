@@ -1,2 +1,23 @@
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
+
+/* Scrollbars (Dave, 2026-11-30): no rail or track, only the thumb, and only while scrolling.
+   src/lib/scrollbars.ts sets data-scrolling on whatever is scrolling. */
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: transparent transparent !important;
+}
+[data-scrolling] {
+  scrollbar-color: var(--color-border-emphasized, rgba(0, 0, 0, 0.3)) transparent !important;
+}
+@media (forced-colors: active) {
+  * { scrollbar-color: auto !important; }
+}
+
+/* Menu section titles like Dave's reference: small, medium weight, secondary colour.
+   SideNav has no theme target for the title, so this uses its documented class. */
+.astryx-side-nav-section [id$='-title'] {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}

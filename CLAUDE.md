@@ -14,7 +14,9 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 - **One exception: charts.** The Overview charts use Recharts with Astryx data colour tokens, as Astryx's own dashboard template does, because `@astryxdesign/charts` is not released. Swap to it when it is.
 - **When Astryx has no ready-made part:** compose it only from Astryx components and tokens, with no custom styling, and list it in `docs/composed-parts.md` for Dave to review.
 - **Buttons.** `variant="primary"` is yellow 85: the main action on a screen. `variant="approve"` is green 65: saying yes to something proposed (approve, apply). `destructive` is red. Colours live in `themes/pace/pace.theme.ts`; after editing run `npx astryx experimental theme compile themes/pace/pace.theme.ts`.
-- **Icons.** Phosphor, fill weight (`@phosphor-icons/react`), passed through Astryx's `Icon`.
+- **Icons.** Phosphor (`@phosphor-icons/react`), passed through Astryx's `Icon`. Fill weight, except the left menu: regular, with the fill version on the selected item.
+- **Surfaces.** The page is the lightest gray (neutral 95); cards, the menu and Pace Assistant are white. Scrollbars show only the thumb, only while scrolling (`globals.css`, `src/lib/scrollbars.ts`).
+- **Overview layout.** Rows of 1, 2 or 3 equal columns across the middle pane. Every stat is the shared `StatTile` (label, value, change, supporting); every Top list is the shared `RankList` (`src/components/overview/parts.tsx`). Charts are data visualisations, not plain bar lists.
 - **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.
 - **Words.** Every label and message follows `language guidelines.md`. Layout and menu names follow the wireframes.
 - **Menu.** Only Overview and Budgets open. Models, Providers, Logs, People & groups, API keys and Settings show a hover state and do nothing.

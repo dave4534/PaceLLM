@@ -1,6 +1,9 @@
 // The dashboard's numbers: this month's totals from the mock data, plus whatever the admin changed this session.
 import kpisJson from '../../data/summary_kpis.json';
-import {people, personSummaries, shortDate, type BudgetRow} from './data';
+import orgJson from '../../data/org.json';
+import groupsSummary from '../../data/summary_groups.json';
+import {groups, membersOf, people, personSummaries, shortDate, type BudgetRow} from './data';
+import {percent} from './format';
 import {resolve} from './engine';
 
 type Kpis = {
@@ -76,3 +79,139 @@ export function atRisk(list: BudgetRow[], n = 7): BudgetRow[] {
     .sort((a, z) => rank[a.status] - rank[z.status] || z.consumedPercent - a.consumedPercent)
     .slice(0, n);
 }
+
+// ---- Added 2026-11-30: stats row, forecast, budget charts and the Top lists. ----
+
+type MoreKpis = {
+  consumed_by_source_usd: Record<string, number>;
+  october_by_model_usd: Record<string, number>;
+  october_by_source_usd: Record<string, number>;
+  over_individual_limits_usd: number;
+};
+const more = kpisJson as unknown as MoreKpis;
+
+const changeVs = (now: number, before: number | undefined) => (before ? Math.round(((now - before) / before) * 100) : null);
+
+// Consumption past a limit: people past their own budget, plus shared budgets past theirs.
+export function exceeded(list: BudgetRow[]) {
+  const pools = list.filter(b => b.type === 'Shared' && b.consumedUsd > b.limitUsd);
+  const poolsUsd = pools.reduce((s, b) => s + (b.consumedUsd - b.limitUsd), 0);
+  return {usd: more.over_individual_limits_usd + poolsUsd, pools: pools.sort((a, z) => z.consumedUsd - z.limitUsd - (a.consumedUsd - a.limitUsd))};
+}
+
+// Per-user allowance nobody consumed, out of everyone's allowance.
+export const allowanceUsd = [...personSummaries.values()]
+  .filter(p => p.status !== 'Deactivated')
+  .reduce((s, p) => s + (p.effective_limit_usd ?? 0), 0);
+
+// The month so far plus a dashed forecast to the month's end, at the last seven days' pace.
+export const DAYS = DAYS_IN_MONTH;
+export const paceUsd = pace;
+export const forecastSeries = (() => {
+  const last = daily[daily.length - 1];
+  const rows: {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number}[] = daily.map(d => ({
+    day: d.day,
+    label: d.label,
+    cumulative: d.cumulative,
+    daily: d.daily,
+  }));
+  // The forecast starts where the actuals end, so the two lines join.
+  rows[rows.length - 1].forecastCumulative = last.cumulative;
+  rows[rows.length - 1].forecastDaily = last.daily;
+  for (let day = last.day + 1; day <= DAYS_IN_MONTH; day++) {
+    rows.push({
+      day,
+      label: `Nov ${day}`,
+      forecastCumulative: Math.round(last.cumulative + pace * (day - last.day)),
+      forecastDaily: Math.round(pace),
+    });
+  }
+  return rows;
+})();
+
+// Each group or org budget against its limit. Per-user budgets compare everyone's consumption with everyone's allowance.
+export type BudgetBar = {id: string; name: string; consumedUsd: number; limitUsd: number; percent: number; unusedUsd: number; overUsd: number; status: BudgetRow['status']; budget: BudgetRow};
+export function budgetBars(list: BudgetRow[]): BudgetBar[] {
+  const overByBudget = new Map<string, {over: number; unused: number}>();
+  for (const p of personSummaries.values()) {
+    if (p.status === 'Deactivated' || !p.effective_budget) continue;
+    const limit = p.effective_limit_usd ?? 0;
+    const row = overByBudget.get(p.effective_budget) ?? {over: 0, unused: 0};
+    row.over += Math.max(0, p.consumed_usd - limit);
+    row.unused += Math.max(0, limit - p.consumed_usd);
+    overByBudget.set(p.effective_budget, row);
+  }
+  return list
+    .filter(b => b.kind !== 'Person' && b.people > 0 && b.status !== 'Applies to no one')
+    .map(b => {
+      const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
+      const perUser = overByBudget.get(b.id);
+      return {
+        id: b.id,
+        name: b.name,
+        consumedUsd: b.consumedUsd,
+        limitUsd,
+        percent: percent(b.consumedUsd, limitUsd),
+        unusedUsd: b.type === 'Shared' ? Math.max(0, b.limitUsd - b.consumedUsd) : perUser?.unused ?? Math.max(0, limitUsd - b.consumedUsd),
+        overUsd: b.type === 'Shared' ? Math.max(0, b.consumedUsd - b.limitUsd) : perUser?.over ?? 0,
+        status: b.status,
+        budget: b,
+      };
+    })
+    .filter(b => b.limitUsd > 0);
+}
+
+// The Top lists: one shape for groups, models and agents.
+export type Ranked = {id: string; name: string; detail: string; usd: number; share: number; change: number | null};
+
+export const topGroups: Ranked[] = (groupsSummary as {group: string; name: string; consumed_usd_by_month: Record<string, number>}[])
+  .filter(g => g.group !== 'g_everyone' && (g.consumed_usd_by_month['2026-11'] ?? 0) > 0)
+  .map(g => {
+    const now = g.consumed_usd_by_month['2026-11'];
+    const members = membersOf(g.group).length;
+    return {
+      id: g.group,
+      name: g.name,
+      detail: `${members.toLocaleString('en-US')} ${members === 1 ? 'person' : 'people'}`,
+      usd: now,
+      share: Math.round((now / kpis.consumed_this_month_usd) * 100),
+      change: changeVs(now, g.consumed_usd_by_month['2026-10']),
+    };
+  })
+  .sort((a, z) => z.usd - a.usd);
+
+const providerOf: Record<string, string> = {
+  'claude-sonnet-5-5': 'Anthropic',
+  'claude-haiku-5-5': 'Anthropic',
+  'gpt-5': 'OpenAI',
+  'gpt-5-mini': 'OpenAI',
+  'gemini-2-5-pro': 'Google',
+  'gemini-2-5-flash': 'Google',
+};
+export const topModels: Ranked[] = Object.entries(kpis.consumed_by_model_usd)
+  .map(([id, usd]) => ({
+    id,
+    name: modelNames[id] ?? id,
+    detail: providerOf[id] ?? '',
+    usd,
+    share: Math.round((usd / kpis.consumed_this_month_usd) * 100),
+    change: changeVs(usd, more.october_by_model_usd[id]),
+  }))
+  .sort((a, z) => z.usd - a.usd);
+
+type Source = {id: string; name: string; type: string; owner?: {group?: string; person?: string}};
+export const topAgents: Ranked[] = (orgJson as unknown as {sources: Source[]}).sources
+  .filter(s => s.type === 'agent')
+  .map(s => {
+    const usd = more.consumed_by_source_usd[s.id] ?? 0;
+    const owner = s.owner?.group ? groups.get(s.owner.group)?.name : s.owner?.person ? people.get(s.owner.person)?.name : undefined;
+    return {
+      id: s.id,
+      name: s.name.replace(/ agent$/, ''),
+      detail: owner ?? 'No owner',
+      usd,
+      share: Math.round((usd / kpis.consumed_this_month_usd) * 100),
+      change: changeVs(usd, more.october_by_source_usd[s.id]),
+    };
+  })
+  .sort((a, z) => z.usd - a.usd);
