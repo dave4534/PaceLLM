@@ -38,6 +38,8 @@ import {
   UserSound,
   Stop,
   X,
+  Binoculars,
+  PencilSimple,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -102,6 +104,9 @@ export const MicOffIcon = regular(MicrophoneSlash);
 export const WaveIcon = regular(UserSound);
 export const StopIcon = regular(Stop);
 export const CloseIcon = regular(X);
+export const EditIcon = regular(PencilSimple);
+// The one solid icon outside the menu: the empty Budget impact panel (Dave, 2026-11-30).
+export const TelescopeFillIcon = fill(Binoculars);
 
 // The real Slack mark, drawn in one colour as a duotone: two pieces solid, two at 40%.
 export function SlackIcon(props: SVGProps<SVGSVGElement>) {

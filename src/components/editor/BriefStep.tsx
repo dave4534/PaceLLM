@@ -5,23 +5,14 @@ import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Card} from '@astryxdesign/core/Card';
-import {Heading} from '@astryxdesign/core/Heading';
-import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
-import {Icon} from '@astryxdesign/core/Icon';
-import {Token} from '@astryxdesign/core/Token';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {Stepper, Step} from '@astryxdesign/core/Stepper';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {draftByRules, type BriefResult} from '@/lib/brief';
+import {Heading} from '@astryxdesign/core/Heading';
 import {SparkleIcon} from '../icons';
-
-const suggestions = [
-  'Give everyone in Design $60 a month each and alert them at 80%.',
-  'Platform squad shares $5,000 a month. Block at the limit, alert at 90%.',
-  'Give Maya Cohen $300 this month, on Monitor.',
-];
+import {FormSection} from './FormSection';
 
 export function BriefStep({
   initialText,
@@ -35,10 +26,8 @@ export function BriefStep({
   const router = useRouter();
   const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
-  const [tried, setTried] = useState(false);
 
   const generate = async () => {
-    setTried(true);
     const brief = text.trim();
     if (!brief) return;
     setBusy(true);
@@ -68,10 +57,7 @@ export function BriefStep({
               <BreadcrumbItem isCurrent>New budget</BreadcrumbItem>
             </Breadcrumbs>
             <HStack hAlign="between" vAlign="start" gap={4} wrap="wrap">
-              <VStack gap={1}>
-                <Heading level={1}>New budget</Heading>
-                <Text color="secondary">All budgets reset Dec 1</Text>
-              </VStack>
+              <Heading level={1}>New budget</Heading>
               <Button label="Cancel" onClick={() => router.push('/budgets')} />
             </HStack>
           </VStack>
@@ -84,43 +70,32 @@ export function BriefStep({
               <Step step={0} label="Brief" />
               <Step step={1} label="Define budget" />
             </Stepper>
-            <Card>
-              <VStack gap={4}>
-                <HStack gap={2} vAlign="center">
-                  <Icon icon={SparkleIcon} color="accent" />
-                  <Heading level={2}>Describe the budget</Heading>
-                </HStack>
-                <TextArea
-                  label="Describe the budget"
-                  isLabelHidden
-                  rows={4}
-                  value={text}
-                  onChange={setText}
-                  placeholder="Who is it for, how much a month, and what should happen at the limit?"
-                  hasAutoFocus
-                  isDisabled={busy}
-                  status={tried && !text.trim() ? {type: 'error', message: 'Describe the budget, or set it up manually.'} : undefined}
+            <FormSection
+              icon={SparkleIcon}
+              title="Describe the budget"
+              description="Pace Assistant fills in the form from your words. You check every field before anything is saved.">
+              <TextArea
+                label="Brief"
+                value={text}
+                onChange={setText}
+                rows={4}
+                isRequired
+                placeholder="Who is it for, how much a month, and what should happen at the limit?"
+                hasAutoFocus
+                isDisabled={busy}
+              />
+              <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                <Button variant="ghost" label="Set it up manually" onClick={onManual} isDisabled={busy} />
+                <Button
+                  variant="primary"
+                  label="Generate draft"
+                  isLoading={busy}
+                  isDisabled={!text.trim()}
+                  tooltip={text.trim() ? undefined : 'Describe the budget first, or set it up manually.'}
+                  onClick={generate}
                 />
-                <VStack gap={2}>
-                  <Text type="supporting" color="secondary">
-                    Try one of these
-                  </Text>
-                  <HStack gap={2} wrap="wrap">
-                    {suggestions.map(s => (
-                      <Token key={s} label={s} onClick={() => setText(s)} isDisabled={busy} />
-                    ))}
-                  </HStack>
-                </VStack>
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Button variant="ghost" label="Set it up manually" onClick={onManual} isDisabled={busy} />
-                  <Button variant="primary" label="Generate draft" isLoading={busy} onClick={generate} />
-                </HStack>
-              </VStack>
-            </Card>
-            <Text color="secondary">
-              Pace Assistant fills in the form from your words. You check every field and see who is affected before
-              anything is saved.
-            </Text>
+              </HStack>
+            </FormSection>
           </VStack>
         </LayoutContent>
       }

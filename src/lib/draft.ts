@@ -1,8 +1,10 @@
 // The budget form's working copy, and how it becomes a saved budget.
 import {groups, membersOf, personName, type BudgetRow} from './data';
+import {poss, usd} from './format';
 import {consumedBy, refreshRow} from './engine';
 
-export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'};
+// `message` is set only when the admin wrote their own words. Without it the standard message is sent.
+export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'; message?: string};
 export type Target = {kind: 'group' | 'person'; id: string};
 export type Draft = {
   id: string;
@@ -51,7 +53,7 @@ export function draftFrom(b: BudgetRow): Draft {
     limit: b.limitUsd,
     hardCap: b.hardCap,
     action: b.action,
-    alerts: b.alerts.map(a => ({percent: a.at_percent, via: /email/i.test(a.to) ? 'Email' : 'Slack DM'})),
+    alerts: b.alerts.map(a => ({percent: a.at_percent, via: /email/i.test(a.to) ? 'Email' : 'Slack DM', ...(a.message ? {message: a.message} : {})})),
   };
 }
 
@@ -59,6 +61,30 @@ export function draftFrom(b: BudgetRow): Draft {
 export function alertAudience(d: Pick<Draft, 'type' | 'action'>): string {
   if (d.type === 'Per user') return 'the person';
   return d.action === 'Block' ? 'every member' : 'admins';
+}
+
+// The standard alert message (language guidelines, decision 18). Words in braces fill in for each person.
+// The first sentence is the subject line.
+export function standardMessage(d: Pick<Draft, 'type' | 'action' | 'target'>): string {
+  const shared = d.type === 'Shared' && d.target?.kind === 'group';
+  const subject = shared
+    ? `${poss(targetName(d.target))} shared AI budget is {percent}% consumed.`
+    : `You've consumed {percent}% of your monthly AI budget.`;
+  const reset = shared ? 'It resets {reset date}.' : 'Your budget resets {reset date}.';
+  const atLimit =
+    d.action === 'Block'
+      ? 'At 100%, new requests are blocked until then. Need more? Ask your admin.'
+      : 'At 100%, requests continue, and your admin is notified.';
+  return `${subject} {consumed} of {limit} consumed. ${reset} ${atLimit}`;
+}
+
+// The message as one person would get it.
+export function fillMessage(template: string, percent: number, limit: number): string {
+  return template
+    .replaceAll('{percent}', String(percent))
+    .replaceAll('{consumed}', usd((limit * percent) / 100))
+    .replaceAll('{limit}', usd(limit))
+    .replaceAll('{reset date}', 'Dec 1');
 }
 
 export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): BudgetRow {
@@ -81,7 +107,11 @@ export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): Budget
     hardCap: !person && d.type === 'Per user' && d.hardCap,
     status: 'Within budget',
     ranOutOn: original?.ranOutOn ?? null,
-    alerts: d.alerts.map(a => ({at_percent: a.percent, to: `${alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`})),
+    alerts: d.alerts.map(a => ({
+      at_percent: a.percent,
+      to: `${alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`,
+      ...(a.message ? {message: a.message} : {}),
+    })),
     daily: original?.daily ?? [],
   };
   const next = [...list.filter(b => b.id !== row.id), row];

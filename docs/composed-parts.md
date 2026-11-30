@@ -15,10 +15,12 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Top consumers | Budget panel | `Avatar` + `Button` (ghost) + `ProgressBar` | The name opens that person's panel. |
 | Request card | Needs review | `Card` + `Avatar` + `Heading` + `Token` + `Button`s + `MoreMenu` | Approve uses the green approve button. |
 | Get started cards | Empty state (`/budgets/empty`) | `Card` + `Heading` + `Text` + `Button`s | |
-| Budget impact rows | New and edit budget | `Card` + `Icon` + `Text` + `Divider` + `Button`s | One fact per row: What it does, Who's affected, Takes effect, plus warnings (Already over, Already exists, Lifts a hard cap, Needs sign-off, No alerts). |
+| Budget impact panel | New and edit budget, right of the form | `LayoutPanel` + `Card` + `EmptyState` + `Icon` + `Text` + `Divider` + `Button`s | Empty state (solid binoculars, "Impact preview") until there is a target and a limit. Then one fact per item: icon beside a label and supporting text of 10 words at most, any action as a secondary button on a third row. |
 | Who's affected list | New and edit budget | `Dialog` + `Table` | Each person's effective budget now and after saving. |
 | Limit presets | New budget | `SelectableCard`s in a `Grid` | Light, Standard, Heavy, worked out from what the group's members consumed this month. |
-| Alert message preview | New and edit budget | `Card` + `Text` | The words a person will get. |
+| Alert message preview | New and edit budget | `Card` + `EntityAvatar` + `Text` + `Button`s + `SegmentedControl` | The message as a person gets it in Slack: app name, subject, body, "Ask for more" and "View my usage". Says Standard or Custom message. With more than one alert, a switch picks which to preview. |
+| Alert rows | New and edit budget | `Item` + `Icon` + `IconButton`s + `Divider` | One row per alert: "Alert at 80%", how it is sent, Standard or Custom message, Edit and Remove. |
+| Form section (`FormSection`) | Every form | `Card` + `Heading` + `Text` | Title, one line on what the part is for, an optional action at the far right, then the fields. |
 | "From your brief" notes | New budget | `Icon` + `Text` | Pace Assistant's one-line reason under each field it filled. |
 | Version history | Edit budget | `DropdownMenu` | Placeholder: the mock data has no edit history, only when a budget was created. |
 | Pace Assistant panel | Every page | Astryx `ChatLayout`, `ChatMessageList`, `ChatMessage`, `ChatMessageBubble`, `ChatToolCalls`, `ChatComposer`, `ChatDictationButton`, `Markdown` | Behaviour from the AI Chat Kit's SPEC.md. Steps fold to "Checked N things". Copy and Try again sit under each answer. |

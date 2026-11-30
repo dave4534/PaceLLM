@@ -2,7 +2,7 @@
 
 import {useMemo, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
+import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -13,6 +13,10 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
 import {Banner} from '@astryxdesign/core/Banner';
+import {Divider} from '@astryxdesign/core/Divider';
+import {Item} from '@astryxdesign/core/Item';
+import {IconButton} from '@astryxdesign/core/IconButton';
+import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -26,9 +30,11 @@ import {firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
 import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
-import {alertAudience, autoName, presetsFor, targetName, toRow, type Draft} from '@/lib/draft';
+import {alertAudience, autoName, fillMessage, presetsFor, standardMessage, targetName, toRow, type AlertDef, type Draft} from '@/lib/draft';
 import type {BriefDraft} from '@/lib/brief';
-import {HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {BellIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {EntityAvatar} from '../EntityAvatar';
+import {FormSection} from './FormSection';
 import {BudgetImpact} from './BudgetImpact';
 import {AddAlertDialog} from './AddAlertDialog';
 import {DeleteBudgetDialog} from '../budgets/DeleteBudgetDialog';
@@ -62,8 +68,11 @@ export function BudgetEditor({
   const toast = useToast();
   const {budgets, save} = useBudgets();
   const [draft, setDraft] = useState<Draft>(initial);
-  const [tried, setTried] = useState(false);
-  const [alertOpen, setAlertOpen] = useState(false);
+  // A field shows its error once the admin has typed in it or left it, never before.
+  const [touched, setTouched] = useState({name: false, limit: false});
+  // The alert pop-up: closed, adding, or editing one alert. A new key each time gives it a clean start.
+  const [alertDialog, setAlertDialog] = useState<{key: number; isOpen: boolean; editing?: AlertDef}>({key: 0, isOpen: false});
+  const [previewAt, setPreviewAt] = useState<number | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const set = (patch: Partial<Draft>) => setDraft(d => ({...d, ...patch}));
 
@@ -137,7 +146,6 @@ export function BudgetEditor({
   );
 
   const submit = () => {
-    setTried(true);
     if (blocked || !row || !impact) return;
     if (needsSignOff) {
       toast({body: `Request sent to #finance-approvals. ${row.name} stays at ${usd(original!.limitUsd)} until someone approves.`});
@@ -175,8 +183,33 @@ export function BudgetEditor({
         ? 'Sent to every member when the group reaches it.'
         : 'Sent to Alex in Slack. Members keep working, so they get no alert.';
 
-  const firstAlert = [...draft.alerts].sort((a, z) => a.percent - z.percent)[0];
+  const sortedAlerts = [...draft.alerts].sort((a, z) => a.percent - z.percent);
+  const shownAlert = sortedAlerts.find(a => a.percent === previewAt) ?? sortedAlerts[0];
+  const standard = standardMessage(draft);
+  const shownText = shownAlert && draft.limit ? fillMessage(shownAlert.message ?? standard, shownAlert.percent, draft.limit) : '';
+  // The standard message opens with its subject line. A custom one is shown as written.
+  const cut = shownAlert?.message ? -1 : shownText.indexOf('. ');
+  const subject = cut > 0 ? shownText.slice(0, cut) : '';
+  const body = cut > 0 ? shownText.slice(cut + 2) : shownText;
+  const recipient =
+    alertAudience(draft) === 'admins' ? 'Alex' : alertAudience(draft) === 'every member' ? 'every member' : person && draft.target ? firstName(draft.target.id) : 'each person';
+
   const primaryLabel = needsSignOff ? 'Submit request' : mode === 'edit' ? 'Save changes' : person ? 'Set override' : 'Create budget';
+  // The main button stays off until the form can be saved, and this line says what is left.
+  const missing = [errors.name && 'a name', errors.target && 'who it applies to', errors.limit && 'a monthly limit'].filter(Boolean) as string[];
+  const missingList = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0];
+  const blockedReason = missing.length
+    ? `To ${mode === 'edit' ? 'save' : person ? 'set this override' : 'create this budget'}, add ${missingList}.`
+    : duplicate
+      ? `${targetName(draft.target)} already has a ${draft.type} budget. Edit that one instead.`
+      : null;
+
+  const openAlert = (editing?: AlertDef) => setAlertDialog(d => ({key: d.key + 1, isOpen: true, editing}));
+  const saveAlert = (a: AlertDef) => {
+    const was = alertDialog.editing?.percent;
+    set({alerts: [...draft.alerts.filter(x => x.percent !== was), a]});
+    setPreviewAt(a.percent);
+  };
 
   return (
     <>
@@ -192,13 +225,13 @@ export function BudgetEditor({
               <HStack hAlign="between" vAlign="start" gap={4} wrap="wrap">
                 <VStack gap={1}>
                   <Heading level={1}>{mode === 'edit' ? 'Edit budget' : 'New budget'}</Heading>
-                  <Text color="secondary">
-                    {original
-                      ? original.type === 'Shared'
+                  {original && (
+                    <Text color="secondary">
+                      {original.type === 'Shared'
                         ? `${original.name} · ${usd(original.consumedUsd)} of ${usd(original.limitUsd)} consumed this month`
-                        : `${original.name} · ${usd(original.limitUsd)} each · Resets Dec 1`
-                      : 'All budgets reset Dec 1'}
-                  </Text>
+                        : `${original.name} · ${usd(original.limitUsd)} each · Resets Dec 1`}
+                    </Text>
+                  )}
                 </VStack>
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <Button label="Cancel" onClick={() => router.push('/budgets')} />
@@ -216,6 +249,8 @@ export function BudgetEditor({
                     variant="primary"
                     label={primaryLabel}
                     icon={needsSignOff ? <Icon icon={SlackIcon} /> : undefined}
+                    isDisabled={blocked}
+                    tooltip={blockedReason ?? undefined}
                     onClick={submit}
                   />
                 </HStack>
@@ -235,197 +270,255 @@ export function BudgetEditor({
                   endContent={onEditBrief ? <Button size="sm" label="Edit brief" onClick={onEditBrief} /> : undefined}
                 />
               )}
-              {tried && blocked && (
-                <Banner
-                  status="error"
-                  title="This budget can't be saved yet"
-                  description={[errors.name, errors.target, errors.limit, duplicate ? `${targetName(draft.target)} already has a ${draft.type} budget.` : null]
-                    .filter(Boolean)
-                    .join(' ')}
-                />
-              )}
 
-              <Card>
-                <VStack gap={5}>
-                  <Grid columns={{minWidth: 260}} gap={4}>
-                    <VStack gap={1}>
-                      <TextInput
-                        label="Name"
-                        value={name}
-                        onChange={v => set({name: v, nameEdited: true})}
-                        description={draft.nameEdited ? 'Shown in lists and on user pages.' : 'Filled in from Applies to and Type. You can edit it.'}
-                        isRequired
-                        status={tried && errors.name ? {type: 'error', message: errors.name} : undefined}
-                      />
-                    </VStack>
-                    <VStack gap={1}>
-                      <Selector
-                        label="Applies to"
-                        description={isDefault ? 'The org default always applies to everyone.' : mode === 'edit' ? "Who a budget applies to can't change. Create a new budget instead." : 'Pick a group or a person.'}
-                        placeholder="Pick a group or a person"
-                        options={targetOptions}
-                        hasSearch
-                        searchPlaceholder="Search groups and people"
-                        isRequired
-                        isDisabled={mode === 'edit'}
-                        value={draft.target ? `${draft.target.kind}:${draft.target.id}` : undefined}
-                        onChange={v => {
-                          if (!v) return;
-                          const [kind, id] = v.split(':') as ['group' | 'person', string];
-                          set({target: {kind, id}, ...(kind === 'person' ? {type: 'Per user' as const, hardCap: false} : {})});
-                        }}
-                        status={tried && errors.target ? {type: 'error', message: errors.target} : undefined}
-                      />
-                      {fromBrief(brief?.reasons.target)}
-                    </VStack>
-                  </Grid>
-
+              <FormSection title="Basics" description="Name the budget and pick who it applies to.">
+                <Grid columns={{minWidth: 240}} gap={4}>
+                  <TextInput
+                    label="Name"
+                    value={name}
+                    onChange={v => {
+                      set({name: v, nameEdited: true});
+                      setTouched(t => ({...t, name: true}));
+                    }}
+                    description={draft.nameEdited ? 'Shown in lists and on user pages.' : 'Filled in from Applies to and Type. You can edit it.'}
+                    isRequired
+                    status={touched.name && errors.name ? {type: 'error', message: errors.name} : undefined}
+                  />
                   <VStack gap={1}>
-                    <HStack gap={2} vAlign="center">
-                      {changed('type') && <Token size="sm" color="blue" label="Changed" />}
-                    </HStack>
-                    <RadioList
-                      label="Type"
-                      orientation="horizontal"
-                      value={person ? 'Per user' : draft.type}
-                      onChange={v => set({type: v as Draft['type'], ...(v === 'Shared' ? {hardCap: false} : {})})}
-                      isDisabled={person || mode === 'edit'}
-                      disabledMessage={person ? 'A budget for one person is always their own.' : "A budget's type can't change. Create a new budget instead."}>
-                      <RadioListItem
-                        value="Per user"
-                        label="Per user"
-                        description={draft.limit ? `Each person gets their own ${usd(draft.limit)}` : 'Each person gets their own amount'}
-                      />
-                      <RadioListItem
-                        value="Shared"
-                        label="Shared"
-                        description={draft.limit ? `The whole group shares ${usd(draft.limit)}` : 'The whole group shares one amount'}
-                      />
-                    </RadioList>
-                    {fromBrief(brief?.reasons.type)}
-                  </VStack>
-
-                  <VStack gap={2}>
-                    <HStack gap={2} vAlign="center">
-                      {changed('limit') && <Token size="sm" color="blue" label="Changed" />}
-                    </HStack>
-                    <NumberInput
-                      label="Monthly limit"
-                      value={draft.limit}
-                      onChange={v => set({limit: v})}
-                      formatValue={v => usd(v)}
-                      units="USD"
-                      min={0}
-                      isIntegerOnly
+                    <Selector
+                      label="Applies to"
+                      description={isDefault ? 'The org default always applies to everyone.' : mode === 'edit' ? "Who a budget applies to can't change. Create a new budget instead." : 'Pick a group or a person.'}
+                      placeholder="Pick a group or a person"
+                      options={targetOptions}
+                      hasSearch
+                      searchPlaceholder="Search groups and people"
                       isRequired
-                      description={
-                        draft.limit
-                          ? `${changed('limit') && original ? `Was ${usd(original.limitUsd)} · ` : ''}≈ ${tokens(draft.limit)} tokens`
-                          : 'A whole dollar amount. Tokens are shown as an estimate.'
-                      }
-                      status={tried && errors.limit ? {type: 'error', message: errors.limit} : undefined}
+                      isDisabled={mode === 'edit'}
+                      value={draft.target ? `${draft.target.kind}:${draft.target.id}` : undefined}
+                      onChange={v => {
+                        if (!v) return;
+                        const [kind, id] = v.split(':') as ['group' | 'person', string];
+                        set({target: {kind, id}, ...(kind === 'person' ? {type: 'Per user' as const, hardCap: false} : {})});
+                      }}
                     />
-                    {fromBrief(brief?.reasons.limit)}
-                    {presets.length > 0 && (
-                      <VStack gap={2}>
-                        <Text type="supporting" color="secondary">
-                          Presets, from what {poss(targetName(draft.target))} members consumed this month
-                        </Text>
-                        <Grid columns={{minWidth: 150}} gap={2}>
-                          {presets.map(p => (
-                            <SelectableCard
-                              key={p.label}
-                              label={`${p.label}: ${usd(p.amount)} a month, covers ${p.covers}% of members`}
-                              isSelected={draft.limit === p.amount}
-                              onChange={() => set({limit: p.amount})}
-                              padding={3}>
-                              <VStack gap={0.5}>
-                                <Text weight="semibold">{p.label}</Text>
-                                <Text hasTabularNumbers>{usd(p.amount)} a month</Text>
-                                <Text type="supporting" color="secondary">
-                                  Covers {p.covers}% of members
-                                </Text>
-                              </VStack>
-                            </SelectableCard>
-                          ))}
-                        </Grid>
-                      </VStack>
-                    )}
+                    {fromBrief(brief?.reasons.target)}
                   </VStack>
+                </Grid>
+              </FormSection>
 
-                  {!person && draft.type === 'Per user' && !isDefault && (
-                    <CheckboxInput
-                      label="Make this a hard cap"
-                      description="No group budget can raise this. Only an override can."
-                      value={draft.hardCap}
-                      onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
-                    />
+              <FormSection title="Limit" description="How much can be consumed each month, and whether it is split or shared.">
+                <VStack gap={1}>
+                  {changed('type') && (
+                    <HStack>
+                      <Token size="sm" color="blue" label="Changed" />
+                    </HStack>
                   )}
-
-                  <VStack gap={1}>
-                    <HStack gap={2} vAlign="center">
-                      {changed('action') && <Token size="sm" color="blue" label="Changed" />}
-                    </HStack>
-                    <RadioList
-                      label="At the limit"
-                      orientation="horizontal"
-                      value={draft.action}
-                      onChange={v => set({action: v as Draft['action']})}
-                      isDisabled={draft.hardCap}
-                      disabledMessage="A hard cap always blocks.">
-                      <RadioListItem value="Monitor" label="Monitor" description="Requests continue and are logged" />
-                      <RadioListItem value="Block" label="Block" description="Requests are rejected until Dec 1" />
-                    </RadioList>
-                    {fromBrief(brief?.reasons.action)}
-                  </VStack>
-
-                  <VStack gap={2}>
-                    <Text type="label">Alerts</Text>
-                    <HStack gap={2} vAlign="center" wrap="wrap">
-                      {draft.alerts.length === 0 && <Text color="secondary">No alerts</Text>}
-                      {[...draft.alerts]
-                        .sort((a, z) => a.percent - z.percent)
-                        .map(a => (
-                          <Token
-                            key={a.percent}
-                            label={`Alert at ${a.percent}%${a.via === 'Email' ? ' · Email' : ''}`}
-                            onRemove={() => set({alerts: draft.alerts.filter(x => x.percent !== a.percent)})}
-                          />
-                        ))}
-                      <Button size="sm" label="Add alert" icon={<Icon icon={PlusIcon} />} onClick={() => setAlertOpen(true)} />
-                    </HStack>
-                    <Text type="supporting" color="secondary">
-                      {draft.alerts.length === 0
-                        ? draft.action === 'Block'
-                          ? 'Without an alert, people only find out when a request is rejected.'
-                          : 'Without an alert, nobody is told when the limit is passed.'
-                        : audienceLine}
-                    </Text>
-                    {fromBrief(brief?.reasons.alerts)}
-                    {firstAlert && draft.limit && draft.target && (
-                      <Card variant="muted" padding={3}>
-                        <VStack gap={1}>
-                          <Text type="supporting" color="secondary">
-                            Message preview · {firstAlert.via} to {alertAudience(draft) === 'admins' ? 'Alex' : alertAudience(draft) === 'every member' ? 'every member' : person ? firstName(draft.target.id) : 'each person'}
-                          </Text>
-                          <Text weight="semibold">
-                            {draft.type === 'Shared' && !person
-                              ? `${poss(targetName(draft.target))} shared AI budget is ${firstAlert.percent}% consumed`
-                              : `You've consumed ${firstAlert.percent}% of your monthly AI budget`}
-                          </Text>
-                          <Text>
-                            {usd((draft.limit * firstAlert.percent) / 100)} of {usd(draft.limit)} consumed. {draft.type === 'Shared' && !person ? 'It' : 'Your budget'} resets Dec 1.{' '}
-                            {draft.action === 'Block'
-                              ? 'At 100%, new requests are blocked until then. Need more? Ask your admin.'
-                              : 'At 100%, requests continue, and your admin is notified.'}
-                          </Text>
-                        </VStack>
-                      </Card>
-                    )}
-                  </VStack>
+                  <RadioList
+                    label="Type"
+                    orientation="horizontal"
+                    value={person ? 'Per user' : draft.type}
+                    onChange={v => set({type: v as Draft['type'], ...(v === 'Shared' ? {hardCap: false} : {})})}
+                    isDisabled={person || mode === 'edit'}
+                    disabledMessage={person ? 'A budget for one person is always their own.' : "A budget's type can't change. Create a new budget instead."}>
+                    <RadioListItem
+                      value="Per user"
+                      label="Per user"
+                      description={draft.limit ? `Each person gets their own ${usd(draft.limit)}` : 'Each person gets their own amount'}
+                    />
+                    <RadioListItem
+                      value="Shared"
+                      label="Shared"
+                      description={draft.limit ? `The whole group shares ${usd(draft.limit)}` : 'The whole group shares one amount'}
+                    />
+                  </RadioList>
+                  {fromBrief(brief?.reasons.type)}
                 </VStack>
-              </Card>
 
+                <VStack gap={2}>
+                  {changed('limit') && (
+                    <HStack>
+                      <Token size="sm" color="blue" label="Changed" />
+                    </HStack>
+                  )}
+                  <NumberInput
+                    label="Monthly limit"
+                    value={draft.limit}
+                    onChange={v => set({limit: v})}
+                    onBlur={() => setTouched(t => ({...t, limit: true}))}
+                    formatValue={v => usd(v)}
+                    units="USD"
+                    min={0}
+                    isIntegerOnly
+                    isRequired
+                    description={
+                      draft.limit
+                        ? `${changed('limit') && original ? `Was ${usd(original.limitUsd)} · ` : ''}≈ ${tokens(draft.limit)} tokens`
+                        : 'A whole dollar amount. Tokens are shown as an estimate.'
+                    }
+                    status={touched.limit && errors.limit ? {type: 'error', message: errors.limit} : undefined}
+                  />
+                  {fromBrief(brief?.reasons.limit)}
+                  {presets.length > 0 && (
+                    <VStack gap={2}>
+                      <Text type="supporting" color="secondary">
+                        Presets, from what {poss(targetName(draft.target))} members consumed this month
+                      </Text>
+                      <Grid columns={{minWidth: 150}} gap={2}>
+                        {presets.map(p => (
+                          <SelectableCard
+                            key={p.label}
+                            label={`${p.label}: ${usd(p.amount)} a month, covers ${p.covers}% of members`}
+                            isSelected={draft.limit === p.amount}
+                            onChange={() => set({limit: p.amount})}
+                            padding={3}>
+                            <VStack gap={0.5}>
+                              <Text weight="semibold">{p.label}</Text>
+                              <Text hasTabularNumbers>{usd(p.amount)} a month</Text>
+                              <Text type="supporting" color="secondary">
+                                Covers {p.covers}% of members
+                              </Text>
+                            </VStack>
+                          </SelectableCard>
+                        ))}
+                      </Grid>
+                    </VStack>
+                  )}
+                </VStack>
+
+                {!person && draft.type === 'Per user' && !isDefault && (
+                  <CheckboxInput
+                    label="Make this a hard cap"
+                    description="No group budget can raise this. Only an override can."
+                    value={draft.hardCap}
+                    onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
+                  />
+                )}
+              </FormSection>
+
+              <FormSection title="At the limit" description="What happens to new requests once the limit is reached.">
+                <VStack gap={1}>
+                  {changed('action') && (
+                    <HStack>
+                      <Token size="sm" color="blue" label="Changed" />
+                    </HStack>
+                  )}
+                  <RadioList
+                    label="At the limit"
+                    isLabelHidden
+                    orientation="horizontal"
+                    value={draft.action}
+                    onChange={v => set({action: v as Draft['action']})}
+                    isDisabled={draft.hardCap}
+                    disabledMessage="A hard cap always blocks.">
+                    <RadioListItem value="Monitor" label="Monitor" description="Requests continue and are logged" />
+                    <RadioListItem value="Block" label="Block" description="Requests are rejected until Dec 1" />
+                  </RadioList>
+                  {fromBrief(brief?.reasons.action)}
+                </VStack>
+              </FormSection>
+
+              <FormSection
+                title="Alerts"
+                description="A message sent before the limit is reached."
+                action={<Button label="Add alert" icon={<Icon icon={PlusIcon} />} onClick={() => openAlert()} />}>
+                {sortedAlerts.length === 0 ? (
+                  <Text color="secondary">
+                    No alerts yet.{' '}
+                    {draft.action === 'Block'
+                      ? 'Without one, people only find out when a request is rejected.'
+                      : 'Without one, nobody is told when the limit is passed.'}
+                  </Text>
+                ) : (
+                  <VStack gap={1}>
+                    {sortedAlerts.map((a, i) => (
+                      <VStack key={a.percent} gap={1}>
+                        {i > 0 && <Divider />}
+                        <Item
+                          startContent={<Icon icon={BellIcon} color="secondary" />}
+                          label={`Alert at ${a.percent}%`}
+                          description={`${a.via} · ${a.message ? 'Custom message' : 'Standard message'}`}
+                          endContent={
+                            <HStack gap={1}>
+                              <IconButton
+                                variant="ghost"
+                                size="sm"
+                                label={`Edit alert at ${a.percent}%`}
+                                tooltip="Edit alert"
+                                icon={<Icon icon={EditIcon} />}
+                                onClick={() => openAlert(a)}
+                              />
+                              <IconButton
+                                variant="ghost"
+                                size="sm"
+                                label={`Remove alert at ${a.percent}%`}
+                                tooltip="Remove alert"
+                                icon={<Icon icon={CloseIcon} />}
+                                onClick={() => set({alerts: draft.alerts.filter(x => x.percent !== a.percent)})}
+                              />
+                            </HStack>
+                          }
+                        />
+                      </VStack>
+                    ))}
+                  </VStack>
+                )}
+                {fromBrief(brief?.reasons.alerts)}
+                {shownAlert && draft.limit && draft.target && (
+                  <Card variant="muted" padding={3}>
+                    <VStack gap={3}>
+                      <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
+                        <Text type="supporting" color="secondary">
+                          Message preview · {shownAlert.via} to {recipient}
+                        </Text>
+                        <HStack gap={2} vAlign="center">
+                          {sortedAlerts.length > 1 && (
+                            <SegmentedControl
+                              size="sm"
+                              label="Alert to preview"
+                              value={String(shownAlert.percent)}
+                              onChange={v => setPreviewAt(Number(v))}>
+                              {sortedAlerts.map(a => (
+                                <SegmentedControlItem key={a.percent} value={String(a.percent)} label={`${a.percent}%`} />
+                              ))}
+                            </SegmentedControl>
+                          )}
+                          <Text type="supporting" color="secondary">
+                            {shownAlert.message ? 'Custom message' : 'Standard message'}
+                          </Text>
+                        </HStack>
+                      </HStack>
+                      <HStack gap={3} vAlign="start">
+                        <EntityAvatar id="a_pacellm" name="PaceLLM" />
+                        <VStack gap={1}>
+                          <Text weight="semibold">PaceLLM</Text>
+                          {subject && <Text weight="semibold">{subject}</Text>}
+                          <Text>{body}</Text>
+                          <HStack gap={2} wrap="wrap">
+                            <Button size="sm" label="Ask for more" />
+                            {shownAlert.via === 'Slack DM' && <Button size="sm" label="View my usage" />}
+                          </HStack>
+                        </VStack>
+                      </HStack>
+                    </VStack>
+                  </Card>
+                )}
+              </FormSection>
+
+              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
+
+              {mode === 'edit' && (
+                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                  <Text type="supporting" color="secondary">
+                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
+                  </Text>
+                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
+                </HStack>
+              )}
+            </VStack>
+          </LayoutContent>
+        }
+        end={
+          <LayoutPanel label="Budget impact" role="region" width={340} padding={6}>
               <BudgetImpact
                 draft={draft}
                 row={row}
@@ -440,26 +533,19 @@ export function BudgetEditor({
                 onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
                 onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
               />
-
-              {mode === 'edit' && (
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
-                  </Text>
-                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
-                </HStack>
-              )}
-            </VStack>
-          </LayoutContent>
+          </LayoutPanel>
         }
       />
       <AddAlertDialog
-        isOpen={alertOpen}
-        onClose={() => setAlertOpen(false)}
-        onAdd={a => set({alerts: [...draft.alerts, a]})}
+        key={alertDialog.key}
+        isOpen={alertDialog.isOpen}
+        onClose={() => setAlertDialog(d => ({...d, isOpen: false}))}
+        onSave={saveAlert}
         limit={draft.limit}
-        taken={draft.alerts.map(a => a.percent)}
+        taken={draft.alerts.map(a => a.percent).filter(p => p !== alertDialog.editing?.percent)}
         audienceLine={audienceLine}
+        standard={standard}
+        initial={alertDialog.editing}
       />
       <DeleteBudgetDialog
         budget={original ?? null}
