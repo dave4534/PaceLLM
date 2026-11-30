@@ -4,7 +4,6 @@ import {useState, type ComponentType, type ReactNode, type SVGProps} from 'react
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -17,6 +16,7 @@ import {consumedBy, resolve, type Impact} from '@/lib/engine';
 import {poss, usd} from '@/lib/format';
 import type {Draft} from '@/lib/draft';
 import {alertAudience, targetName} from '@/lib/draft';
+import {FormSection} from './FormSection';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {BellIcon, CalendarIcon, GaugeIcon, PeopleIcon, ShieldIcon, TelescopeFillIcon, WarningIcon} from '../icons';
 
@@ -63,7 +63,7 @@ export function BudgetImpact({
   onUsePreset,
   onAddAlert,
   onEditExisting,
-  caption = 'Updates as you edit',
+  caption = 'Updates as you edit.',
 }: {
   draft: Draft;
   row: BudgetRow | null;
@@ -83,13 +83,13 @@ export function BudgetImpact({
 
   if (!row || !impact) {
     return (
-      <Card variant="muted">
+      <Card height="100%">
         <EmptyState
           isCompact
           headingLevel={2}
           icon={<Icon icon={TelescopeFillIcon} size="lg" color="secondary" />}
-          title="Impact preview"
-          description="Impact appears here once you pick who it applies to and a monthly limit."
+          title="Budget impact"
+          description="Appears once you pick who it applies to and a monthly limit."
         />
       </Card>
     );
@@ -163,15 +163,8 @@ export function BudgetImpact({
 
   return (
     <>
-      <Card>
+      <FormSection title="Budget impact" description={caption} height="100%">
         <VStack gap={3}>
-          <VStack gap={0.5}>
-            <Heading level={2}>Budget impact</Heading>
-            <Text type="supporting" color="secondary">
-              {caption}
-            </Text>
-          </VStack>
-          <Divider />
           <Row icon={GaugeIcon} title="What it does" text={what} />
           <Divider />
           <Row
@@ -267,7 +260,7 @@ export function BudgetImpact({
             <Row icon={BellIcon} title="Alerts" tone={alerts.length > 3 ? 'warning' : undefined} text={alertLine} />
           )}
         </VStack>
-      </Card>
+      </FormSection>
 
       <Dialog isOpen={listOpen !== null} onOpenChange={open => !open && setListOpen(null)} width={640}>
         <Layout

@@ -21,7 +21,6 @@ export function AddAlertDialog({
   onSave,
   limit,
   taken,
-  audienceLine,
   standard,
   initial,
 }: {
@@ -30,7 +29,6 @@ export function AddAlertDialog({
   onSave: (a: AlertDef) => void;
   limit: number | null;
   taken: number[]; // percents other alerts already use
-  audienceLine: string;
   standard: string; // the standard message for this budget
   initial?: AlertDef;
 }) {
@@ -72,7 +70,7 @@ export function AddAlertDialog({
                 isIntegerOnly
                 isRequired
                 hasAutoFocus
-                description={`${limit && percent ? `= ${usd((limit * percent) / 100)} of ${usd(limit)}. ` : ''}${audienceLine}`}
+                description={limit && percent ? `= ${usd((limit * percent) / 100)} of ${usd(limit)}` : 'A number from 1 to 99.'}
                 status={left.percent && errors.percent ? {type: 'error', message: errors.percent} : undefined}
               />
               <Selector
@@ -92,7 +90,7 @@ export function AddAlertDialog({
                   onBlur={() => setLeft(l => ({...l, message: true}))}
                   rows={5}
                   isRequired
-                  description="The words people get. Words in braces fill in for each person."
+                  description="Words in braces fill in per person."
                   status={left.message && errors.message ? {type: 'error', message: errors.message} : undefined}
                 />
                 <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">

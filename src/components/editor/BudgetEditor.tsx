@@ -2,10 +2,10 @@
 
 import {useMemo, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
+import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Grid} from '@astryxdesign/core/Grid';
+import {Grid, GridSpan} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -13,7 +13,6 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Divider} from '@astryxdesign/core/Divider';
 import {Item} from '@astryxdesign/core/Item';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
@@ -176,13 +175,6 @@ export function BudgetEditor({
       </HStack>
     ) : null;
 
-  const audienceLine =
-    alertAudience(draft) === 'the person'
-      ? `Sent to ${person ? firstName(draft.target!.id) : 'each person'} when they reach it. Once a month per alert.`
-      : alertAudience(draft) === 'every member'
-        ? 'Sent to every member when the group reaches it.'
-        : 'Sent to Alex in Slack. Members keep working, so they get no alert.';
-
   const sortedAlerts = [...draft.alerts].sort((a, z) => a.percent - z.percent);
   const shownAlert = sortedAlerts.find(a => a.percent === previewAt) ?? sortedAlerts[0];
   const standard = standardMessage(draft);
@@ -260,7 +252,10 @@ export function BudgetEditor({
         }
         content={
           <LayoutContent padding={6}>
-            <VStack gap={5} maxWidth={880}>
+            <VStack gap={5} maxWidth={1240}>
+            <Grid columns={3} gap={5}>
+            <GridSpan columns={2}>
+            <VStack gap={5}>
               {brief && (
                 <Banner
                   status="info"
@@ -280,14 +275,14 @@ export function BudgetEditor({
                       set({name: v, nameEdited: true});
                       setTouched(t => ({...t, name: true}));
                     }}
-                    description={draft.nameEdited ? 'Shown in lists and on user pages.' : 'Filled in from Applies to and Type. You can edit it.'}
+                    description={draft.nameEdited ? 'Shown in lists and on user pages.' : 'Filled in for you. You can edit it.'}
                     isRequired
                     status={touched.name && errors.name ? {type: 'error', message: errors.name} : undefined}
                   />
                   <VStack gap={1}>
                     <Selector
                       label="Applies to"
-                      description={isDefault ? 'The org default always applies to everyone.' : mode === 'edit' ? "Who a budget applies to can't change. Create a new budget instead." : 'Pick a group or a person.'}
+                      description={isDefault ? 'Always applies to everyone.' : mode === 'edit' ? "Can't change after creation." : 'Pick a group or a person.'}
                       placeholder="Pick a group or a person"
                       options={targetOptions}
                       hasSearch
@@ -353,7 +348,7 @@ export function BudgetEditor({
                     description={
                       draft.limit
                         ? `${changed('limit') && original ? `Was ${usd(original.limitUsd)} · ` : ''}≈ ${tokens(draft.limit)} tokens`
-                        : 'A whole dollar amount. Tokens are shown as an estimate.'
+                        : 'A whole dollar amount.'
                     }
                     status={touched.limit && errors.limit ? {type: 'error', message: errors.limit} : undefined}
                   />
@@ -388,7 +383,7 @@ export function BudgetEditor({
                 {!person && draft.type === 'Per user' && !isDefault && (
                   <CheckboxInput
                     label="Make this a hard cap"
-                    description="No group budget can raise this. Only an override can."
+                    description="Only an override can raise it."
                     value={draft.hardCap}
                     onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
                   />
@@ -429,10 +424,9 @@ export function BudgetEditor({
                       : 'Without one, nobody is told when the limit is passed.'}
                   </Text>
                 ) : (
-                  <VStack gap={1}>
-                    {sortedAlerts.map((a, i) => (
-                      <VStack key={a.percent} gap={1}>
-                        {i > 0 && <Divider />}
+                  <VStack gap={2}>
+                    {sortedAlerts.map(a => (
+                      <Card key={a.percent} variant="muted" padding={2}>
                         <Item
                           startContent={<Icon icon={BellIcon} color="secondary" />}
                           label={`Alert at ${a.percent}%`}
@@ -458,13 +452,13 @@ export function BudgetEditor({
                             </HStack>
                           }
                         />
-                      </VStack>
+                      </Card>
                     ))}
                   </VStack>
                 )}
                 {fromBrief(brief?.reasons.alerts)}
                 {shownAlert && draft.limit && draft.target && (
-                  <Card variant="muted" padding={3}>
+                  <Card padding={3}>
                     <VStack gap={3}>
                       <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
                         <Text type="supporting" color="secondary">
@@ -503,22 +497,8 @@ export function BudgetEditor({
                   </Card>
                 )}
               </FormSection>
-
-              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
-
-              {mode === 'edit' && (
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
-                  </Text>
-                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
-                </HStack>
-              )}
             </VStack>
-          </LayoutContent>
-        }
-        end={
-          <LayoutPanel label="Budget impact" role="region" width={340} padding={6}>
+            </GridSpan>
               <BudgetImpact
                 draft={draft}
                 row={row}
@@ -533,7 +513,19 @@ export function BudgetEditor({
                 onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
                 onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
               />
-          </LayoutPanel>
+            </Grid>
+              {blockedReason && <Text color="secondary">{blockedReason}</Text>}
+
+              {mode === 'edit' && (
+                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+                  <Text type="supporting" color="secondary">
+                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
+                  </Text>
+                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
+                </HStack>
+              )}
+            </VStack>
+          </LayoutContent>
         }
       />
       <AddAlertDialog
@@ -543,7 +535,6 @@ export function BudgetEditor({
         onSave={saveAlert}
         limit={draft.limit}
         taken={draft.alerts.map(a => a.percent).filter(p => p !== alertDialog.editing?.percent)}
-        audienceLine={audienceLine}
         standard={standard}
         initial={alertDialog.editing}
       />

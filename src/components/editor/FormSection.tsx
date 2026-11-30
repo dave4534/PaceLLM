@@ -15,16 +15,18 @@ export function FormSection({
   description,
   icon,
   action,
+  height,
   children,
 }: {
   title: string;
   description: string;
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
   action?: ReactNode; // sits at the far right of the title
+  height?: number | string;
   children: ReactNode;
 }) {
   return (
-    <Card>
+    <Card height={height}>
       <VStack gap={4}>
         <HStack hAlign="between" vAlign="start" gap={3}>
           <VStack gap={0.5}>

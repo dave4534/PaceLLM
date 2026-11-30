@@ -18,12 +18,12 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 - **Avatars.** Every avatar is `EntityAvatar` (`src/components/EntityAvatar.tsx`): people get a photo from `public/avatars`, groups, the org, agents and models get a light circle (tone 90, ring tone 80) with a glyph. One row size, `ROW_AVATAR`.
 - **Usage colours.** Every bar and chart: green within budget, mustard near the limit, bright red over (`src/lib/status-colors.ts` and the ProgressBar in the theme).
 - **Forms.** Every form is split into `FormSection`s (`src/components/editor/FormSection.tsx`): a white card with a title, one line on what it is for, then its fields. The main button is disabled until every required field is valid, with a line under the form saying what is missing. A field shows its error only after the admin has typed in it or left it.
-- **Budget impact.** Sits to the right of the budget form. Empty until there is a target and a limit. Each item: icon beside a label and supporting text of 10 words at most, with any action as a secondary button on a third row.
+- **Budget impact.** Sits to the right of the budget form, in the same card style as the form sections, as tall as the form, with the same gaps. Empty until there is a target and a limit. Each item: icon beside a label and supporting text of 10 words at most, with any action as a secondary button on a third row.
 - **Tables.** Every column is left-aligned. A row's menu sits top right.
 - **Surfaces.** The page is the lightest gray (neutral 95); cards, the menu and Pace Assistant are white. Scrollbars show only the thumb, only while scrolling (`globals.css`, `src/lib/scrollbars.ts`).
 - **Overview layout.** Rows of 1, 2 or 3 equal columns across the middle pane. Every stat is the shared `StatTile` (label, value, change, supporting); every Top list is the shared `RankList` (`src/components/overview/parts.tsx`). Charts are data visualisations, not plain bar lists.
 - **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.
-- **Words.** Every label and message follows `language guidelines.md`. Layout and menu names follow the wireframes.
+- **Words.** Every label and message follows `docs/language-guidelines.md`, which lives in this repo and is edited here (the copy in the Cato folder is old). Help text under a field label is 35 characters at most (decision 31). Layout and menu names follow the wireframes.
 - **Menu.** Only Overview and Budgets open. Models, Providers, Logs, People & groups, API keys and Settings show a hover state and do nothing.
 - **AI is real.** Pace Assistant (`src/assistant/`, `/api/chat`) and brief-to-budget (`/api/draft`) call Claude through the server with the official Anthropic SDK. The key is in `.env.local`, which is never committed. Behaviour follows the AI Chat Kit's `SPEC.md`, rebuilt with Astryx Chat components. Every tool runs in the browser, because the data and the screen live there.
 - **Everything the admin can click, the assistant can do.** When a control is added, check the assistant can reach it: through a tool in `src/assistant/tools.ts` (definition, a case in `store.tsx`, a step label, a mention in `prompt.ts`) or by its visible label with `pressControl`.
@@ -32,10 +32,11 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 
 - **The brief, research, wireframes and every design decision** sit outside this repo, in `/Users/dave/Documents/daves-workspace/Work/Design Job Search/Interview Processes/Cato/`. This is company material: keep it out of git. Read:
   - `Wireframes/`: the basis for every screen.
-  - `PRD context.md`: the screens. `Policy logic.md`: budget rules and conflicts. `Data model.md`: the mock data decisions. `language guidelines.md`: every word in the UI.
+  - `PRD context.md`: the screens. `Policy logic.md`: budget rules and conflicts. `Data model.md`: the mock data decisions.
 - **Mock data:** `data/`. Read `data/README.md` first. Regenerate with `python3 data/generate.py`; never edit the JSON by hand.
 
 ## Working rules
 
 - Fetch current docs with context7 (and `npx astryx component <Name>`) before using a library API.
-- After each change, commit and push to GitHub (`dave4534/PaceLLM`, public). Nothing from the Cato folder goes in.
+- After each change, commit and push to GitHub (`dave4534/PaceLLM`, public). Nothing from the Cato folder goes in, except the language guidelines, which Dave moved here.
+- **Design review every pass.** Before calling a change done, look at it in the browser and check it against its neighbours: same container style, heights, spacing, alignment, wording and contrast. Fix what is off, and tell Dave what was found.
