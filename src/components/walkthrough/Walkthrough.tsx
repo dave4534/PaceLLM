@@ -115,7 +115,9 @@ function Blocks({blocks, onImage}: {blocks: WalkthroughBlock[]; onImage: (src: s
         if ('photo' in b) return <Avatar key={i} src={b.photo} alt={b.alt} size={96} tooltip={false} />;
         return (
           <HStack key={i} gap={2} vAlign="start">
-            <Icon icon={b.icon} size="sm" color="secondary" />
+            <span className="pace-wt-bullet-icon">
+              <Icon icon={b.icon} size="sm" color="secondary" />
+            </span>
             <Text display="block">
               <RichText text={b.text} onImage={onImage} />
             </Text>

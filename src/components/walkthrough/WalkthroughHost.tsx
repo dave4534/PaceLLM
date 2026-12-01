@@ -16,13 +16,14 @@ const noSubscription = () => () => {};
 const sample = budgets.find(b => b.status === 'Near limit') ?? budgets[0];
 
 // Waits for the page to render, then brings a control into view and focuses it.
-function focusLater(find: () => Element | null | undefined) {
+function focusLater(find: () => Element | null | undefined, then?: (el: HTMLElement) => void) {
   let tries = 0;
   const tick = () => {
     const el = find();
     if (el instanceof HTMLElement) {
       el.scrollIntoView({behavior: 'smooth', block: 'center'});
       el.focus({preventScroll: true});
+      then?.(el);
     } else if (tries++ < 20) window.setTimeout(tick, 150);
   };
   window.setTimeout(tick, 150);
@@ -90,7 +91,8 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
         return;
       case 'phone-agent':
         onBudgets('review');
-        focusLater(() => buttonNamed('Set up call agent'));
+        // Opens the Call agent dialog itself, through its own button on Needs review.
+        focusLater(() => buttonNamed('Set up call agent'), el => el.click());
         return;
     }
   };
