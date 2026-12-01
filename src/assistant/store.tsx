@@ -26,6 +26,7 @@ import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, projectedUsd, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
+import {briefToDraft, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
 
@@ -319,24 +320,18 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         return {ok: true, filters: input};
       }
       case 'draftBudget': {
-        const who = text('appliesTo');
-        const g = [...groups.values()].find(x => norm(x.name) === norm(who)) ?? [...groups.values()].find(x => norm(who).includes(norm(x.name)));
-        const p = g ? undefined : findPerson(who);
-        if (!g && !p?.id) return {ok: false, error: `No group or person called "${who}".`, groups: [...groups.values()].map(x => x.name), people: p?.close};
-        const target = g ? ({kind: 'group', id: g.id} as const) : ({kind: 'person', id: p!.id!} as const);
-        const type: Draft['type'] = target.kind === 'person' ? 'Per user' : ((input.type as Draft['type']) ?? 'Per user');
-        const existing = target.kind === 'group' ? s.budgets.find(b => b.source !== 'override' && b.type === type && b.groupIds.includes(target.id)) : undefined;
-        if (existing) return {ok: false, error: `${g!.name} already has a ${type} budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
-        const d: Partial<Draft> = {
-          target,
-          type,
-          limit: Math.round(Number(input.limitUsd)),
-          action: (input.action as Draft['action']) ?? 'Block',
-          hardCap: Boolean(input.hardCap) && type === 'Per user' && target.kind === 'group',
-          alerts: ((input.alertPercents as number[] | undefined) ?? [80]).filter(n => n > 0 && n < 100).map(percent => ({percent: Math.round(percent), via: 'Slack DM' as const})),
-        };
+        // Same path as the brief box on New budget: the request is read by /api/draft and mapped by briefToDraft.
+        const request = text('request');
+        const result = await readBrief(request);
+        const d = briefToDraft(result.draft);
+        const target = d.target;
+        if (!target) return {ok: false, error: 'The request names no group or person.', groups: [...groups.values()].map(x => x.name)};
+        if (!d.limit) return {ok: false, error: 'The request has no monthly amount. Ask Alex how much.'};
+        const g = target.kind === 'group' ? groups.get(target.id) : undefined;
+        const existing = g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
+        if (existing) return {ok: false, error: `${g!.name} already has a ${d.type} budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
         u.closePanels();
-        u.handDraft(d);
+        u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
         await wait(900);
         const row = toRow({...emptyDraft(), ...d, name: ''} as Draft, s.budgets);
@@ -350,6 +345,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             blockedRightAway: i.alreadyOver.length,
             liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
           },
+          filledIn: {appliesTo: g?.name ?? personName(target.id), type: d.type, limitUsd: d.limit, action: d.action, alerts: d.alerts?.map(x => x.percent), hardCap: d.hardCap},
           saveButton: target.kind === 'person' ? 'Set override' : 'Create budget',
         };
       }

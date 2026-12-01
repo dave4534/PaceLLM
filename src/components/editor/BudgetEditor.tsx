@@ -31,7 +31,7 @@ import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft, type Version} from '@/lib/draft';
-import type {BriefDraft} from '@/lib/brief';
+import type {BriefInfo} from '@/lib/brief';
 import {BellIcon, CheckIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
@@ -41,7 +41,7 @@ import {DeleteBudgetDialog} from '../budgets/DeleteBudgetDialog';
 
 const SIGN_OFF_ABOVE = 1000;
 
-export type BriefInfo = {text: string; source: 'assistant' | 'rules'; reasons: BriefDraft['reasons']};
+export type {BriefInfo} from '@/lib/brief';
 
 // People an admin is likely to pick first: everyone who already has an override, plus the named demo people.
 function suggestedPeople(list: BudgetRow[], extra?: string): string[] {
@@ -332,7 +332,13 @@ export function BudgetEditor({
                 <Banner
                   status="info"
                   icon={<Icon icon={SparkleIcon} />}
-                  title={brief.source === 'assistant' ? 'Drafted from your brief by Pace Assistant' : 'Drafted from your brief by simple rules'}
+                  title={
+                    brief.source === 'rules'
+                      ? `Drafted from your ${brief.via === 'chat' ? 'request' : 'brief'} by simple rules`
+                      : brief.via === 'chat'
+                        ? 'Drafted by Pace Assistant from your request in chat'
+                        : 'Drafted from your brief by Pace Assistant'
+                  }
                   description={`"${brief.text}"${brief.source === 'rules' ? ' Pace Assistant could not be reached, so check every field.' : ' Check every field. Nothing is saved yet.'}`}
                   endContent={onEditBrief ? <Button size="sm" label="Edit brief" onClick={onEditBrief} /> : undefined}
                 />
