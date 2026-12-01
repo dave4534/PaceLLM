@@ -137,8 +137,8 @@ export const weekdayPaceUsd = Math.round(novWeekday * (1 + growthPercent / 100))
 export const weekendPaceUsd = Math.round(novWeekend * (1 + growthPercent / 100));
 export const paceUsd = weekdayPaceUsd;
 type SeriesRow = {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number};
-// The dashed forecast picks up exactly where the solid line stops (Dave, 2026-11-30). Budgets are monthly, so the
-// cumulative forecast starts again at $0 on Dec 1 and climbs against the same monthly limit (Dave, 2026-12-01).
+// One continuous line (Dave, 2026-11-30, again 2026-12-01): the dashed forecast picks up exactly where the solid
+// line stops and keeps adding up through December. Budgets reset on Dec 1, so the limit line steps up there instead.
 export const forecastSeries: SeriesRow[] = (() => {
   const rows: SeriesRow[] = daily.map(d => ({day: d.day, label: d.label, cumulative: d.cumulative, daily: d.daily}));
   const last = rows[rows.length - 1];
@@ -147,7 +147,7 @@ export const forecastSeries: SeriesRow[] = (() => {
   let total = last.cumulative ?? 0;
   for (let x = last.day + 1; x <= DAYS; x++) {
     const usdToday = isWeekend(x) ? weekendPaceUsd : weekdayPaceUsd;
-    total = x === DEC_1 ? usdToday : total + usdToday;
+    total += usdToday;
     rows.push({day: x, label: dayLabel(x), forecastCumulative: Math.round(total), forecastDaily: usdToday});
   }
   return rows;
@@ -249,21 +249,23 @@ export const statChange = {
   exceeded: (nowUsd: number) => changeVs(nowUsd, more.october_exceeded_usd),
 };
 
-// Where November passed the monthly limit, and where December's forecast passes it. Budgets reset on Dec 1,
-// so the chart draws November and December as two lines against the same limit: blue up to the limit, red past it.
+// Where the line passes the monthly limit. The line keeps adding up from Nov 1, so the limit is a step:
+// $40K through Nov 30, then November's total plus another $40K from Dec 1, when budgets reset.
+// The forecast is blue up to the day it passes December's limit and red after it (Dave, 2026-12-01).
 export function limitOverlay(limitUsd: number) {
+  const novEnd = forecastSeries.find(r => r.day === DEC_1 - 1)?.forecastCumulative ?? daily[daily.length - 1].cumulative;
+  const decLimit = novEnd + limitUsd;
   const rows = forecastSeries.map(r => ({
     ...r,
-    novForecast: r.day >= NOW_DAY && r.day < DEC_1 ? r.forecastCumulative : undefined,
-    decUnder: undefined as number | undefined,
-    decOver: undefined as number | undefined,
+    limit: r.day < DEC_1 ? limitUsd : decLimit,
+    forecastUnder: r.forecastCumulative,
+    forecastOver: undefined as number | undefined,
   }));
-  const dec = rows.filter(r => r.day >= DEC_1);
-  const at = dec.findIndex(r => (r.forecastCumulative ?? 0) > limitUsd);
-  dec.forEach((r, i) => {
-    if (at < 0 || i <= at) r.decUnder = r.forecastCumulative;
-    if (at >= 0 && i >= at - 1) r.decOver = r.forecastCumulative;
-  });
+  const at = rows.findIndex(r => r.day >= DEC_1 && (r.forecastCumulative ?? 0) > decLimit);
+  if (at > 0) {
+    for (let i = at - 1; i < rows.length; i++) rows[i].forecastOver = rows[i].forecastCumulative;
+    for (let i = at; i < rows.length; i++) rows[i].forecastUnder = undefined;
+  }
   const novPassed = daily.find(d => d.cumulative > limitUsd);
-  return {rows, crossing: at >= 0 ? dec[at] : null, novPassed: novPassed ?? null};
+  return {rows, crossing: at > 0 ? rows[at] : null, novPassed: novPassed ?? null, novEnd, decLimit};
 }
