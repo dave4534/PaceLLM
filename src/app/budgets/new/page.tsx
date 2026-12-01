@@ -83,8 +83,14 @@ function NewBudget() {
       },
     );
 
+  // New budget opens with Pace Assistant folded, in AI brief and Manual alike (Dave, 2026-12-01). The admin
+  // can still open it with the sparkle. Only a draft the assistant itself handed over keeps it open,
+  // since the admin is mid-conversation. Rendered first in both views, so switching views keeps it folded.
+  const fold = brief?.via !== 'chat' && <FoldAssistant />;
   if (view === 'brief' || !draft) {
     return (
+      <>
+      {fold}
       <BriefStep
         initialText={brief?.via === 'suggestion' ? '' : (brief?.text ?? '')}
         onDraft={useResult}
@@ -96,14 +102,14 @@ function NewBudget() {
           setView('form');
         }}
       />
+      </>
     );
   }
-  // After a brief or a suggestion, the form stays with that AI: Pace Assistant stays folded and the
-  // AI brief / Manual switch gives way to Edit brief in the note (Dave, 2026-12-01).
+  // After a brief or a suggestion, the AI brief / Manual switch gives way to Edit brief in the note (Dave, 2026-12-01).
   const fromBrief = brief && brief.via !== 'chat';
   return (
     <>
-      {fromBrief && <FoldAssistant />}
+      {fold}
       <BudgetEditor
         key={version}
         mode="new"
