@@ -179,12 +179,12 @@ export const tools: ToolDef[] = [
   },
   {
     name: 'showPersonCard',
-    description: "Show a person's effective budget as a card in the chat. Only when the admin asks to see it.",
+    description: "Show a person's effective budget as a card in the chat: their limit, what they consumed, status and why. Use it whenever the answer is about one person, without being asked.",
     input_schema: obj({person: str("The person's name")}, ['person']),
   },
   {
     name: 'showBudgetCard',
-    description: 'Show a budget as a card in the chat. Only when the admin asks to see it.',
+    description: 'Show a budget as a card in the chat: limit, consumed, status. Use it whenever the answer is about one budget, without being asked.',
     input_schema: obj({budget: str('The budget name')}, ['budget']),
   },
 ];
