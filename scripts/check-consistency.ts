@@ -44,6 +44,17 @@ for (const file of files(join(root, 'src'))) {
       fail('Bar colour', `${rel}: its own 80%/100% colour rule ("${m[0].trim()}"). Use usageVariant() or colorForPercent()`);
     }
   }
+  // Rule 3: every chip is Astryx's Token, sized and coloured only by the theme (Dave, 2026-12-01),
+  // so a change to the chip in themes/pace/pace.theme.ts reaches every one. An icon goes through ChipIcon,
+  // and a Badge only ever holds a count.
+  for (const m of text.matchAll(/<Token\b[\s\S]*?\/>/g)) {
+    if (/\b(xstyle|style|className)=/.test(m[0])) fail('Chip', `${rel}: a Token styles itself. Change the chip in the theme instead`);
+    if (/\bicon=\{(?!CHIP)/.test(m[0].replace(/<ChipIcon\b[^>]*>?/g, 'CHIP'))) fail('Chip', `${rel}: a Token's icon skips ChipIcon`);
+  }
+  for (const m of text.matchAll(/<Badge\b[^>]*label=(["'][^"']*["']|\{[^}]*\})/g)) {
+    if (/^["']/.test(m[1]) && !/^["']\d+["']$/.test(m[1])) fail('Chip', `${rel}: a Badge holds words (${m[1]}). Use a Token for a chip`);
+  }
+  if (/from '@astryxdesign\/core\/(Tag|Chip|Pill|Lozenge)'/.test(text)) fail('Chip', `${rel}: a chip that is not Astryx's Token`);
 }
 
 // ---------- Part 2: the data ----------
