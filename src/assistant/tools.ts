@@ -133,10 +133,10 @@ export const tools: ToolDef[] = [
     input_schema: obj({person: str('Who asked'), decision: {type: 'string', enum: ['approve', 'decline']}}, ['person', 'decision']),
   },
   {
-    name: 'callAboutRequest',
+    name: 'callForDecisions',
     description:
-      "Have the budget agent phone Alex about a waiting request, so Alex can approve or decline it by voice. This places a real phone call, so use it only when Alex asks for a call. When the call ends, the app posts a note with the decision and Undo.",
-    input_schema: obj({person: str('Who asked')}, ['person']),
+      "Have the budget agent phone Alex and go through every request waiting for a decision in one call; Alex approves or declines each by voice. This places a real phone call, so use it only when Alex asks for a call and gives the number. When the call ends, the app posts a note with Undo for each decision.",
+    input_schema: obj({phone: str('The Israeli phone number to call, as Alex said it')}, ['phone']),
   },
   {name: 'undoLast', description: 'Undo the most recent change made through this chat.', input_schema: obj({})},
 
@@ -206,7 +206,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   draftBudget: ['Drafting the budget', 'Drafted the budget'],
   draftEdit: ['Drafting the change', 'Drafted the change'],
   decideRequest: ['Deciding the request', 'Decided the request'],
-  callAboutRequest: ['Starting the call', 'Started the call'],
+  callForDecisions: ['Starting the call', 'Started the call'],
   undoLast: ['Undoing', 'Undone'],
   lookAtScreen: ['Looking at the screen', 'Looked at the screen'],
   pressControl: ['Pressing', 'Pressed'],

@@ -1,36 +1,39 @@
 import Anthropic from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import {z} from 'zod';
-import {callPrompt, decisionByRules, requestById, type CallDecision, type CallStatus} from '@/lib/phone-call';
+import {callPrompt, requestById, toE164, type CallDecisions, type CallStatus} from '@/lib/phone-call';
+import type {Request as BudgetRequest} from '@/lib/data';
 
-// The budget agent's phone call. ElevenLabs runs the voice conversation over a Twilio number; Pace
-// only starts the call and reads how it went. Keys and the number to ring live in Vercel's
-// environment variables, never in the repo:
+// The budget agent's phone call: one call that goes through every request waiting for Alex.
+// ElevenLabs runs the voice conversation over a phone number; Pace only starts the call and reads
+// how it went. Keys live in Vercel's environment variables, never in the repo:
 //   ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID, ELEVENLABS_PHONE_NUMBER_ID  the call service
-//   CALL_TO                                                              the number to ring, like +972501234567
-//   CALL_KEY                                                             a password; calls only start when the page sends it
+//   CALL_KEY  a password; calls only start from a browser opened once with ?call=<it>,
+//             so a number typed on the public site can't place a real call
+// The number to ring is typed in the Call agent dialog and is never stored on the server.
 const XI = process.env.ELEVENLABS_API_BASE ?? 'https://api.elevenlabs.io/v1/convai';
 const env = () => ({
   apiKey: process.env.ELEVENLABS_API_KEY,
   agentId: process.env.ELEVENLABS_AGENT_ID,
   numberId: process.env.ELEVENLABS_PHONE_NUMBER_ID,
-  to: process.env.CALL_TO,
   key: process.env.CALL_KEY,
 });
 
 // One call a minute at most, so a double press can't ring twice.
 let lastCall = 0;
 
-/** Start a call about one waiting request. */
+/** Start a call about the waiting requests. */
 export async function POST(req: Request) {
-  const {requestId, key} = (await req.json()) as {requestId?: string; key?: string};
+  const {requestIds, key, phone} = (await req.json()) as {requestIds?: string[]; key?: string; phone?: string};
   const e = env();
-  if (!e.apiKey || !e.agentId || !e.numberId || !e.to || !e.key) {
-    return Response.json({error: 'Phone calls are not set up yet.'}, {status: 503});
+  if (!e.apiKey || !e.agentId || !e.numberId || !e.key) {
+    return Response.json({error: 'Phone calls are not connected yet.'}, {status: 503});
   }
   if (key !== e.key) return Response.json({error: 'Phone calls are off on this link.'}, {status: 403});
-  const r = requestById(requestId ?? '');
-  if (!r) return Response.json({error: 'That request is no longer waiting.'}, {status: 404});
+  const to = toE164(phone ?? '');
+  if (!to) return Response.json({error: 'Enter an Israeli phone number.'}, {status: 400});
+  const list = (requestIds ?? []).map(requestById).filter((r): r is BudgetRequest => Boolean(r)).slice(0, 12);
+  if (!list.length) return Response.json({error: 'Nothing needs your decision.'}, {status: 404});
   if (Date.now() - lastCall < 60_000) return Response.json({error: 'A call started less than a minute ago.'}, {status: 429});
   lastCall = Date.now();
 
@@ -40,14 +43,12 @@ export async function POST(req: Request) {
     body: JSON.stringify({
       agent_id: e.agentId,
       agent_phone_number_id: e.numberId,
-      to_number: e.to,
-      conversation_initiation_client_data: {
-        // The greeting is set on the agent itself (ElevenLabs allows overriding the prompt, not it).
-        conversation_config_override: {agent: {prompt: {prompt: callPrompt(r)}}},
-      },
+      to_number: to,
+      // The greeting is set on the agent itself (ElevenLabs allows overriding the prompt, not it).
+      conversation_initiation_client_data: {conversation_config_override: {agent: {prompt: {prompt: callPrompt(list)}}}},
     }),
   });
-  const body = (await res.json().catch(() => ({}))) as {success?: boolean; conversation_id?: string; message?: string; detail?: unknown};
+  const body = (await res.json().catch(() => ({}))) as {success?: boolean; conversation_id?: string};
   if (!res.ok || !body.success || !body.conversation_id) {
     console.error('call start', res.status, JSON.stringify(body).slice(0, 400));
     lastCall = 0;
@@ -56,29 +57,33 @@ export async function POST(req: Request) {
   return Response.json({conversationId: body.conversation_id});
 }
 
-type Conversation = {status?: string; transcript?: {role: string; message?: string | null}[]};
+type Line = {role: string; message?: string | null};
+type Conversation = {status?: string; transcript?: Line[]};
 
-const Verdict = z.object({decision: z.enum(['approve', 'decline', 'none'])});
+const Verdicts = z.object({decisions: z.array(z.object({id: z.string(), decision: z.enum(['approve', 'decline', 'none'])}))});
 
-async function decide(lines: {role: string; message?: string | null}[]): Promise<CallDecision> {
-  const userTurns = lines.filter(l => l.role === 'user' && l.message).map(l => l.message as string);
-  if (!userTurns.length) return 'none';
-  if (!process.env.ANTHROPIC_API_KEY) return decisionByRules(userTurns);
+/** What the admin decided for each request, read from the transcript. */
+async function decide(lines: Line[], ids: string[]): Promise<CallDecisions> {
+  const none = Object.fromEntries(ids.map(id => [id, 'none'])) as CallDecisions;
+  const list = ids.map(requestById).filter((r): r is BudgetRequest => Boolean(r));
+  if (!lines.some(l => l.role === 'user' && l.message) || !process.env.ANTHROPIC_API_KEY || !list.length) return none;
   try {
     const client = new Anthropic();
     const transcript = lines.filter(l => l.message).map(l => `${l.role === 'agent' ? 'Agent' : 'Admin'}: ${l.message}`).join('\n');
     const response = await client.messages.parse({
       model: 'claude-opus-5-5',
-      max_tokens: 1000,
-      system:
-        'You read the transcript of a phone call where a budget agent asks an admin to approve or decline one request. Return "approve" or "decline" only when the admin clearly gave that final answer (the last clear answer wins). Otherwise return "none".',
+      max_tokens: 2000,
+      system: `You read the transcript of a phone call where a budget agent goes through waiting requests with an admin, one at a time, asking to approve or decline each. The requests, in the order the agent was told to take them:
+${callPrompt(list).split('\n').filter(l => /^\d+\. \[/.test(l)).join('\n')}
+For each request id, return "approve" or "decline" only when the admin clearly gave that final answer for it (including "do what you suggest for the rest", which means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise return "none".`,
       messages: [{role: 'user', content: transcript}],
-      output_config: {effort: 'low', format: zodOutputFormat(Verdict)},
+      output_config: {effort: 'low', format: zodOutputFormat(Verdicts)},
     });
-    return response.parsed_output?.decision ?? decisionByRules(userTurns);
+    for (const d of response.parsed_output?.decisions ?? []) if (d.id in none) none[d.id] = d.decision;
+    return none;
   } catch (error) {
     console.error('call decide', error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
-    return decisionByRules(userTurns);
+    return none;
   }
 }
 
@@ -86,13 +91,10 @@ async function decide(lines: {role: string; message?: string | null}[]): Promise
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const e = env();
-  // The setup dialog asks whether calls are connected and which number rings, shown masked.
-  if (params.has('info')) {
-    const ready = Boolean(e.apiKey && e.agentId && e.numberId && e.to && e.key);
-    const to = (e.to ?? '').replace(/\s/g, '');
-    return Response.json({ready, number: to.length > 4 ? `${to.slice(0, 4)} ••• ${to.slice(-4)}` : null});
-  }
+  // The dialog asks whether calls are connected.
+  if (params.has('info')) return Response.json({ready: Boolean(e.apiKey && e.agentId && e.numberId && e.key)});
   const id = params.get('id') ?? '';
+  const ids = (params.get('requests') ?? '').split(',').filter(Boolean);
   if (!e.apiKey || !/^[\w-]+$/.test(id)) return Response.json({error: 'Unknown call.'}, {status: 400});
   const res = await fetch(`${XI}/conversations/${id}`, {headers: {'xi-api-key': e.apiKey}, cache: 'no-store'});
   if (!res.ok) return Response.json({status: 'ringing' satisfies CallStatus});
@@ -102,5 +104,5 @@ export async function GET(req: Request) {
     c.status === 'failed' ? 'failed' : c.status === 'done' || c.status === 'processing' ? 'done' : lines.length ? 'talking' : 'ringing';
   if (status !== 'done') return Response.json({status});
   const answered = lines.some(l => l.role === 'user' && l.message);
-  return Response.json({status, answered, decision: await decide(lines)});
+  return Response.json({status, answered, decisions: await decide(lines, ids)});
 }

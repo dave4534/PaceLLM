@@ -32,36 +32,46 @@ export function approvedText(r: Request): string {
 
 export const requestById = (id: string) => openRequests.find(r => r.id === id);
 
+/** One decision per request id, as read from the call. */
+export type CallDecisions = Record<string, CallDecision>;
+
 /** The agent's greeting. It is typed into the agent in ElevenLabs; keep the two the same. */
 export const FIRST_MESSAGE =
-  "Hi, this is the Pace budget agent. Something needs your decision, and it can't wait. Do you have thirty seconds?";
+  'Hi, this is the Pace budget agent. A few budget decisions are waiting for you, and I can go through them with you now. It takes about two minutes. Is now a good time?';
 
-/** The agent's instructions for one call, built from one request. */
-export function callPrompt(r: Request): string {
-  const s = recommend(r);
-  return `You are the Pace budget agent, an AI that watches a company's monthly AI budgets for the admin. You are on a phone call with the admin. You called because a request needs the admin's decision now.
+/**
+ * The agent's instructions for one call that triages every waiting request (Dave, 2026-12-01):
+ * one call instead of opening each card, to save Alex time.
+ */
+export function callPrompt(list: Request[]): string {
+  const items = list
+    .map(
+      (r, i) => `${i + 1}. [${r.id}] ${askFor(r)}
+   Their reason, in their words: "${r.reason}"
+   Why you could not decide alone: ${escalationReason(r)}
+   Your suggestion: ${recommend(r).text}`,
+    )
+    .join('\n');
+  return `You are the Pace budget agent, an AI that watches a company's monthly AI budgets for the admin. You are on a phone call with the admin to go through every request waiting for their decision, so they don't have to open each one.
 
-The facts (use only these; never invent numbers, names or dates):
-- The request: ${askFor(r)}
-- Their reason, in their words: "${r.reason}"
-- Why you could not decide alone: ${escalationReason(r)}
-- Your suggestion: ${s.text}
+The ${list.length} waiting requests, most urgent first (use only these facts; never invent numbers, names or dates; never say the ids in brackets):
+${items}
 
 How to talk:
-- Speak English in short, plain sentences, like a calm colleague. Never read lists or symbols aloud.
-- After they agree to talk, give the request and its reason in two sentences, then your suggestion in one, then ask: "Should I approve it, or decline it?"
-- If they ask a question, answer briefly from the facts. If the facts don't cover it, say you don't know and it will be in Needs review.
-- When they clearly approve or decline, repeat the decision in one sentence so they can correct you, for example "Got it, I'll approve it." Then say it will show in Pace right away, say goodbye, and end the call.
-- If they say not now, or stay unsure after one follow-up, say it stays in Needs review, say goodbye, and end the call.
-- Keep the whole call under two minutes.`;
+- Speak English in short, plain sentences, like a calm colleague. Never read lists, symbols or ids aloud.
+- After they agree to talk, say how many decisions there are. Then take them one at a time, in order: the request and its reason in one or two sentences, your suggestion in one, then ask "Approve or decline?"
+- They can also say "skip", or "do what you suggest for the rest". Then apply your suggestion to each remaining one and name them briefly.
+- After each answer, confirm it in a few words, like "Approved." and move on.
+- If they ask a question, answer briefly from the facts. If the facts don't cover it, say it stays in Needs review and move on.
+- At the end, sum up in one sentence how many were approved, declined and skipped. Say it shows in Pace right away, say goodbye, and end the call.
+- If they say not now, say everything stays in Needs review, say goodbye, and end the call.
+- Keep the whole call under four minutes.`;
 }
 
-/** A plain reading of the caller's words, used when the AI can't be reached. */
-export function decisionByRules(userTurns: string[]): CallDecision {
-  const said = userTurns.join(' ').toLowerCase();
-  const no = /\b(decline|reject|deny|don'?t approve|do not approve|say no)\b/.test(said);
-  const yes = /\b(approve|approved|go ahead|yes,? do it|accept)\b/.test(said);
-  if (yes && !no) return 'approve';
-  if (no && !yes) return 'decline';
-  return 'none';
+/** An Israeli mobile or landline typed any common way (050-123-4567, +972 50 123 4567), as +972... or null. */
+export function toE164(typed: string): string | null {
+  const digits = typed.replace(/[\s\-().]/g, '');
+  const n = digits.startsWith('+972') ? digits.slice(4) : digits.startsWith('972') ? digits.slice(3) : digits.startsWith('0') ? digits.slice(1) : null;
+  if (n === null || !/^[2-9]\d{7,8}$/.test(n)) return null;
+  return `+972${n}`;
 }
