@@ -14,7 +14,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {countByStatus, groups, personName, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
@@ -23,8 +23,7 @@ import {barVariant, KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
 import {CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
-import {SidePanel} from '@/components/SidePanel';
-import {PersonDetail} from '@/components/budgets/PersonDetail';
+import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The date ranges on offer. Only "This month" has real mock data behind it.
@@ -60,12 +59,8 @@ export default function OverviewPage() {
     ui.setFilters({...noFilters, status});
     router.push('/budgets');
   };
-  const openBudget = (b: BudgetRow) => {
-    ui.setTab('active');
-    ui.openBudget(b.id);
-    router.push('/budgets');
-  };
-  // A person's details open as the same side panel as on the Budgets page, right here over the Overview.
+  // A budget's or a person's details open as the same side panel as on the Budgets page, right here over the Overview.
+  const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
   const openPerson = ui.openPerson;
 
   const limit = everyone?.limitUsd ?? 40000;
@@ -269,11 +264,7 @@ export default function OverviewPage() {
         </LayoutContent>
       }
     />
-      {ui.personOpen && ui.personId && (
-        <SidePanel label={`${personName(ui.personId)}'s budgets`} onClose={ui.closePanels}>
-          <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} variant="panel" />
-        </SidePanel>
-      )}
+      <DetailPanels />
     </VStack>
   );
 }

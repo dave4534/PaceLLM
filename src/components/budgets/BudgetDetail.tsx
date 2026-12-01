@@ -39,12 +39,14 @@ export function BudgetDetail({
   onClose,
   onOpenPerson,
   onDelete,
+  variant = 'page',
 }: {
   budget: BudgetRow | null;
   isOpen: boolean;
   onClose: () => void;
   onOpenPerson: (personId: string) => void;
   onDelete: (b: BudgetRow) => void;
+  variant?: 'page' | 'panel';
 }) {
   const toast = useToast();
   const router = useRouter();
@@ -67,7 +69,7 @@ export function BudgetDetail({
   return (
       <Layout
         header={
-          <DetailHeader title={b.name} subtitle={subtitle} startContent={<KindMark budget={b} size="lg" />} onClose={onClose} />
+          <DetailHeader title={b.name} subtitle={subtitle} startContent={<KindMark budget={b} size="lg" />} onClose={onClose} variant={variant} />
         }
         content={
           <LayoutContent padding={6}>
