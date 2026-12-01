@@ -190,7 +190,7 @@ export function Walkthrough<P extends string>({
       setSeen(true);
     }, appearAfterMs);
     return () => window.clearTimeout(timer);
-  }, [appearAfterMs]);
+  }, [appearAfterMs, initial.seen]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
