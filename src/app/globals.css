@@ -267,7 +267,7 @@
 }
 
 /* Logo intro (Dave, 2026-12-01): src/components/intro/LogoIntro.tsx. Covers the app on every landing
-   and refresh, plays Dave's logo animation once (it settles at 3 s), then fades out in 0.4 s and
+   and refresh, plays Dave's logo animation once (it settles at 2.3 s), then fades out in 0.4 s and
    lets clicks through. Plain CSS so it runs from the first paint, before React loads. */
 .pace-intro {
   position: fixed;
@@ -277,7 +277,7 @@
      dark gray on a Mac in dark mode until the Pace theme (light mode) loads, so it is not used here. */
   color-scheme: light;
   background: white;
-  animation: pace-intro-out 400ms ease-out 3200ms both;
+  animation: pace-intro-out 400ms ease-out 2500ms both;
 }
 .pace-intro-logo {
   width: min(480px, 72vw);

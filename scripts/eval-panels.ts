@@ -275,6 +275,41 @@ async function main() {
 
     for (const b of budgets.filter(x => !only || only.includes(x.id))) await run('budget', b.id, () => budgetProblems(page, b));
     for (const id of personIds) await run('person', id, () => personProblems(page, id));
+    // Nested panels (Dave, 2026-12-01): View inside a panel opens the next one at once, in the same panel (no slide),
+    // with a Back button; Back and the browser's Back return to the panel before, never to another page.
+    const first = budgets.find(b => b.kind === 'Org-wide' && (!only || only.includes(b.id)));
+    if (first) {
+      await run('budget', first.id, async () => {
+        const found: string[] = [];
+        const panel = page.locator('.pace-side-panel');
+        const startUrl = page.url();
+        if (await panel.getByRole('button', {name: 'Back', exact: true}).count()) found.push('a first panel shows Back');
+        await panel.evaluate(el => el.setAttribute('data-eval-same', '1'));
+        await panel.getByRole('button', {name: 'View', exact: true}).first().click();
+        await page.waitForTimeout(300);
+        if (!(await page.locator('.pace-side-panel[data-eval-same]').count())) found.push('the next panel slid in as a new panel instead of switching at once');
+        const back = panel.getByRole('button', {name: 'Back', exact: true});
+        if (!(await back.count())) found.push('a nested person panel has no Back button');
+        else {
+          const order = await panel.evaluate(el => [...el.querySelectorAll('header button, .astryx-layout-header button')].map(b => b.textContent?.trim() || b.getAttribute('aria-label')));
+          if (order.indexOf('Back') !== order.indexOf('View profile') - 1) found.push(`Back is not just left of View profile: ${order.join(', ')}`);
+        }
+        // One more level: a budget from the person's panel, Back sits left of the close button.
+        await panel.getByRole('button', {name: 'View', exact: true}).first().click();
+        await page.waitForTimeout(300);
+        const order = await panel.evaluate(el => [...el.querySelectorAll('.astryx-layout-header button')].map(b => b.textContent?.trim() || b.getAttribute('aria-label')));
+        if (order.slice(-2).join(',') !== 'Back,Close') found.push(`a nested budget panel should end with Back, Close: ${order.join(', ')}`);
+        await panel.getByRole('button', {name: 'Back', exact: true}).click();
+        await page.waitForTimeout(300);
+        if (!(await panel.getByRole('button', {name: 'View profile', exact: true}).count())) found.push('Back did not return to the person panel');
+        await page.goBack();
+        await page.waitForTimeout(500);
+        const title = (await panel.locator('h1').count()) ? await panel.locator('h1').textContent() : '';
+        if (title !== first.name) found.push(`the browser's Back went to "${title || 'nothing'}", not to ${first.name}`);
+        if (page.url() !== startUrl) found.push(`the browser's Back left the page for ${page.url()}`);
+        return found;
+      });
+    }
     // A button that opens a page shows a spinner to its right while that page loads (Dave, 2026-12-01).
     // The next page is held back for 3 s so the loading state can be seen.
     const slow = budgets.find(b => !only || only.includes(b.id));

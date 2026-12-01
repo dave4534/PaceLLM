@@ -14,24 +14,18 @@ export function DetailPanels() {
   const {byId} = useBudgets();
   const budget = ui.budgetId ? (byId.get(ui.budgetId) ?? null) : null;
 
+  // One SidePanel for both kinds (Dave, 2026-12-01): moving from panel to panel swaps the content at once.
+  // Only the first panel slides in.
+  const person = ui.personOpen ? ui.personId : null;
+  const label = budget && ui.budgetOpen ? `${budget.name} details` : person ? `${personName(person)}'s budgets` : null;
+  if (!label) return null;
   return (
-    <>
-      {ui.budgetOpen && budget && (
-        <SidePanel label={`${budget.name} details`} onClose={ui.closePanels}>
-          <BudgetDetail
-            budget={budget}
-            isOpen
-            onClose={ui.closePanels}
-            onOpenPerson={ui.openPerson}
-            variant="panel"
-          />
-        </SidePanel>
+    <SidePanel label={label} onClose={ui.dismissPanels}>
+      {ui.budgetOpen && budget ? (
+        <BudgetDetail key={budget.id} budget={budget} isOpen onClose={ui.dismissPanels} onOpenPerson={ui.openPerson} variant="panel" />
+      ) : (
+        person && <PersonDetail key={person} personId={person} isOpen onClose={ui.dismissPanels} variant="panel" />
       )}
-      {ui.personOpen && ui.personId && (
-        <SidePanel label={`${personName(ui.personId)}'s budgets`} onClose={ui.closePanels}>
-          <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} variant="panel" />
-        </SidePanel>
-      )}
-    </>
+    </SidePanel>
   );
 }
