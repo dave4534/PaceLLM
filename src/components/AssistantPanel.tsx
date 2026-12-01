@@ -6,6 +6,7 @@ import {useEffect, useState, useSyncExternalStore} from 'react';
 import {
   ChatComposer,
   ChatDictationButton,
+  ChatSendButton,
   ChatLayout,
   ChatMessage,
   ChatMessageBubble,
@@ -36,7 +37,7 @@ import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark} from './budgets/parts';
-import {AssistantIcon, CheckIcon, CloseIcon, CopyIcon, RetryIcon, WaveIcon} from './icons';
+import {AssistantIcon, CheckIcon, CloseIcon, CopyIcon, RetryIcon, VoiceIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {ForecastCard} from './ForecastCard';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
@@ -275,23 +276,24 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
                   onStop={stop}
                   isStopShown={isWorking}
                   placeholder={dictation.isListening ? 'Listening' : 'Ask about budgets or people'}
-                  sendActions={
-                    <HStack gap={1} vAlign="center">
-                      <ChatDictationButton dictation={dictation} size="sm" />
-                      {canVoice && !value.trim() && !isWorking && (
-                        <IconButton
-                          variant="ghost"
-                          size="sm"
-                          label="Start voice chat"
-                          tooltip="Start voice chat"
-                          icon={<Icon icon={WaveIcon} />}
-                          onClick={() => {
-                            dictation.stop();
-                            setVoiceOpen(true);
-                          }}
-                        />
-                      )}
-                    </HStack>
+                  // Like Claude's message box: the microphone types what you say; the round button on the
+                  // right starts voice chat while the box is empty and becomes Send once there is text.
+                  sendActions={<ChatDictationButton dictation={dictation} size="sm" />}
+                  sendButton={
+                    canVoice && !value.trim() && !isWorking ? (
+                      <IconButton
+                        variant="ghost"
+                        label="Start voice chat"
+                        tooltip="Start voice chat"
+                        icon={<Icon icon={VoiceIcon} />}
+                        onClick={() => {
+                          dictation.stop();
+                          setVoiceOpen(true);
+                        }}
+                      />
+                    ) : (
+                      <ChatSendButton />
+                    )
                   }
                 />
                 <Text type="supporting" color="secondary" justify="center" display="block">

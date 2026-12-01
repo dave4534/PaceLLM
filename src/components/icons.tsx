@@ -38,6 +38,7 @@ import {
   Phone,
   MicrophoneSlash,
   UserSound,
+  Waveform,
   Stop,
   X,
   Flag,
@@ -129,6 +130,8 @@ export const MicIcon = regular(Microphone);
 export const PhoneIcon = regular(Phone);
 export const MicOffIcon = regular(MicrophoneSlash);
 export const WaveIcon = regular(UserSound);
+// Voice chat, as in Claude's message box: a waveform (Dave, 2026-12-01).
+export const VoiceIcon = regular(Waveform);
 export const StopIcon = regular(Stop);
 export const CloseIcon = regular(X);
 export const FlagIcon = regular(Flag);

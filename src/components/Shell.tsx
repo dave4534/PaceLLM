@@ -18,7 +18,7 @@ import {AssistantPanel} from './AssistantPanel';
 import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {useUi} from '@/lib/ui';
-import {useResizable} from '@astryxdesign/core/Resizable';
+import {ResizeHandle, useResizable} from '@astryxdesign/core/Resizable';
 import {nav, AssistantIcon} from './icons';
 import {AssistantDock, useAssistantDock} from '@/lib/assistant-dock';
 import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
@@ -86,15 +86,18 @@ function ShellFrame({children}: {children: ReactNode}) {
         // The complementary role also tells the assistant's screen tools to leave its own panel alone.
         end={
           dock.isOpen ? (
-            <LayoutPanel
-              label="Pace Assistant"
-              role="complementary"
-              resizable={assistantSize}
-              hasDivider
-              padding={0}
-              isScrollable={false}>
-              <AssistantPanel onClose={dock.close} />
-            </LayoutPanel>
+            <>
+              {/* Drag the line to the left of the panel to resize it (Dave, 2026-12-01). The handle draws the divider. */}
+              <ResizeHandle resizable={assistantSize} isReversed hasDivider isAlwaysVisible={false} label="Resize Pace Assistant" />
+              <LayoutPanel
+                label="Pace Assistant"
+                role="complementary"
+                resizable={assistantSize}
+                padding={0}
+                isScrollable={false}>
+                <AssistantPanel onClose={dock.close} />
+              </LayoutPanel>
+            </>
           ) : (
             <LayoutPanel label="Pace Assistant" role="complementary" width={56} hasDivider padding={2} isScrollable={false}>
               <IconButton
