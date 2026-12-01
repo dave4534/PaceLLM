@@ -122,7 +122,12 @@ export function HeaderSearch() {
       </VStack>
       <CommandPalette
         isOpen={isOpen}
-        onOpenChange={setOpen}
+        onOpenChange={open => {
+          setOpen(open);
+          // Closing puts focus back on the field, which would ring it. Dave wants no ring after Escape or an
+          // outside click (2026-12-01), so let go of focus once the palette has handed it back.
+          if (!open) setTimeout(() => (document.activeElement as HTMLElement | null)?.blur(), 0);
+        }}
         searchSource={source}
         label="Search budgets, people, groups"
         value=""
