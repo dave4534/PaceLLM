@@ -81,6 +81,10 @@ async function layoutProblems(page: Page): Promise<string[]> {
     if (nav && (!dim || dim.width < nav.width - 1 || dim.height < nav.height - 1)) problems.push('the left menu is not dimmed');
     // The panel sits on the lightest gray and every section is a bordered card with the same heading (Dave, 2026-12-01).
     if (getComputedStyle(panel).backgroundColor !== 'rgb(241, 241, 241)') problems.push(`panel background is ${getComputedStyle(panel).backgroundColor}, not the lightest gray`);
+    for (const part of ['header', 'footer']) {
+      const el = panel.querySelector(`.astryx-layout-${part}`);
+      if (el && getComputedStyle(el).backgroundColor !== 'rgb(255, 255, 255)') problems.push(`panel ${part} is not white`);
+    }
     for (const h of panel.querySelectorAll('h2')) {
       const card = h.closest('.astryx-card');
       if (!card || getComputedStyle(card).borderTopStyle !== 'solid') problems.push(`section "${h.textContent?.trim()}" is not in a bordered card`);

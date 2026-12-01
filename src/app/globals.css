@@ -74,6 +74,11 @@
   background: var(--color-background-body);
   animation: pace-slide-in 220ms ease;
 }
+/* Its header and footer stay white (Dave, 2026-12-01). */
+.pace-side-panel .astryx-layout-header,
+.pace-side-panel .astryx-layout-footer {
+  background: var(--color-background-surface);
+}
 @keyframes pace-fade-in {
   from { opacity: 0; }
 }
