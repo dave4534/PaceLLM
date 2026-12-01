@@ -647,7 +647,47 @@
     font-size: 14px;
     line-height: 17px;
     height: auto;
-    padding: 3px 5px 2px 5px;
+    padding: 5px 7px 4px 7px;
+  }
+
+  .astryx-token[data-color="red"] {
+    background-color: #ffd8d4;
+  }
+
+  .astryx-token[data-color="orange"] {
+    background-color: #ffdac2;
+  }
+
+  .astryx-token[data-color="yellow"] {
+    background-color: #ffe193;
+  }
+
+  .astryx-token[data-color="green"] {
+    background-color: #cbeeca;
+  }
+
+  .astryx-token[data-color="teal"] {
+    background-color: #c1eee4;
+  }
+
+  .astryx-token[data-color="cyan"] {
+    background-color: #afefff;
+  }
+
+  .astryx-token[data-color="blue"] {
+    background-color: #d0e5ff;
+  }
+
+  .astryx-token[data-color="purple"] {
+    background-color: #f7d5ff;
+  }
+
+  .astryx-token[data-color="pink"] {
+    background-color: #ffd5e4;
+  }
+
+  .astryx-token[data-color="gray"] {
+    background-color: #e2e2e2;
   }
 
   .astryx-metadata-list-item {

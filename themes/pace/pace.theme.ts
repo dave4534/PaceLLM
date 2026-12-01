@@ -19,6 +19,15 @@ const barWithin = neutralPalettes.green.light[55];
 const barNear = neutralPalettes.yellow.light[70];
 const barOver = neutralPalettes.red.light[60];
 
+// Coloured chips (Dave, 2026-12-01): a lighter background so the text and icon stand out more.
+// Astryx's default is step 85 of each colour; chips use step 90, one step lighter. The text stays
+// step 25, which gives 8.5:1 or better on every colour (WCAG AAA). Step 95 was too close to the gray page.
+export const CHIP_BACKGROUND_STEP = 90;
+const chipColors = ['red', 'orange', 'yellow', 'green', 'teal', 'cyan', 'blue', 'purple', 'pink', 'gray'] as const;
+const chipBackgrounds = Object.fromEntries(
+  chipColors.map(c => [`color:${c}`, {backgroundColor: neutralPalettes[c === 'gray' ? 'neutral' : c].light[CHIP_BACKGROUND_STEP]}]),
+);
+
 export const paceTheme = defineTheme({
   extends: paceSettings,
   name: 'pace',
@@ -36,11 +45,12 @@ export const paceTheme = defineTheme({
       selected: {fontWeight: '600'},
     },
     // The change on a stat, e.g. "+12%" (Dave, 2026-11-30): red for worse, green for better.
-    // Chips (Dave, 2026-12-01): 14 px text, and the same 6 px of visible space on all four sides.
+    // Chips (Dave, 2026-12-01): 14 px text, and the same 8 px of visible space on all four sides
+    // (6 px at first, then 2 px more all round, Dave, 2026-12-01).
     // Figtree at 14 px: a 17 px line holds 3 px above the capitals and 4 px under the baseline,
-    // and each letter carries 1 px of its own space at the sides. So the padding is 6 minus those.
-    // Height 6 + 10 (capitals) + 6 = 22 px. Applies to every chip.
-    token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '3px 5px 2px 5px'}},
+    // and each letter carries 1 px of its own space at the sides. So the padding is 8 minus those.
+    // Height 8 + 10 (capitals) + 8 = 26 px. Applies to every chip, with the lighter coloured backgrounds above.
+    token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '5px 7px 4px 7px'}, ...chipBackgrounds},
     // Key-value rows (Dave, 2026-12-01), as on Needs review: the key bold 14 px in the main text colour,
     // the value 14 px regular under it.
     'metadata-list-item': {base: {'--color-text-secondary': 'var(--color-text-primary)', '--font-weight-medium': 'var(--font-weight-bold)'}},

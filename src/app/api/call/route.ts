@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import {z} from 'zod';
-import {callPrompt, decisionByRules, FIRST_MESSAGE, requestById, type CallDecision, type CallStatus} from '@/lib/phone-call';
+import {callPrompt, decisionByRules, requestById, type CallDecision, type CallStatus} from '@/lib/phone-call';
 
 // The budget agent's phone call. ElevenLabs runs the voice conversation over a Twilio number; Pace
 // only starts the call and reads how it went. Keys and the number to ring live in Vercel's
@@ -42,7 +42,8 @@ export async function POST(req: Request) {
       agent_phone_number_id: e.numberId,
       to_number: e.to,
       conversation_initiation_client_data: {
-        conversation_config_override: {agent: {first_message: FIRST_MESSAGE, prompt: {prompt: callPrompt(r)}}},
+        // The greeting is set on the agent itself (ElevenLabs allows overriding the prompt, not it).
+        conversation_config_override: {agent: {prompt: {prompt: callPrompt(r)}}},
       },
     }),
   });
