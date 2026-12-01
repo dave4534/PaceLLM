@@ -5,7 +5,6 @@ import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
   SideNav,
-  SideNavHeading,
   SideNavItem,
   SideNavSection,
 } from '@astryxdesign/core/SideNav';
@@ -14,6 +13,8 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
+import {Link} from '@astryxdesign/core/Link';
+import {PaceLogo} from './PaceLogo';
 import {AssistantPanel} from './AssistantPanel';
 import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
@@ -53,7 +54,14 @@ function ShellFrame({children}: {children: ReactNode}) {
       variant="wash"
       sideNav={
         <SideNav
-          header={<SideNavHeading heading="PaceLLM" headingHref="/" />}
+          header={
+            // The full logo (Dave, 2026-12-01), 28 px tall, linking to the Overview like the heading did.
+            <HStack paddingInline={2} vAlign="center">
+              <Link href="/" label="PaceLLM, go to Overview" color="primary">
+                <PaceLogo height={28} width={143} />
+              </Link>
+            </HStack>
+          }
           footer={
             <VStack gap={2}>
               <SideNavItem label="Settings" icon={<Icon icon={nav.settings.icon} />} selectedIcon={<Icon icon={nav.settings.selected} />} onClick={noop} />
