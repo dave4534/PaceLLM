@@ -62,7 +62,7 @@ export const tools: ToolDef[] = [
   {
     name: 'getOverview',
     description:
-      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, the December forecast, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, top groups and top agents, consumption past limits (exceeded), and unused allowance.',
+      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, the December forecast, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, top groups and top agents, consumption past limits (exceeded), unused spend (idle budgets under 10% consumed) and total unused allowance.',
     input_schema: obj({}),
   },
 
@@ -156,6 +156,19 @@ export const tools: ToolDef[] = [
     input_schema: obj({label: str('The exact label of the visible control')}, ['label']),
   },
   {
+    name: 'showForecast',
+    description:
+      'Draw a December forecast chart in the chat. The app fills in every number, so pass only which view and which names. Views: "people" = where each person lands in December against their own limit, one bar each (pass names, or top: N for the top N by consumption this month, 10 at most, 6 when no number was asked); "budgets" = where shared budgets land against their limits (pass names, or none for every shared budget that will pass or come near its limit); "budget" = one shared budget\'s December as a line against its limit, with the day it runs out (one name); "company" = the whole company\'s December against the Everyone · Shared limit; "limit" = what to set one budget to for December: the limit now, the forecast and a suggested limit (one name). Returns the numbers so you can write the one-sentence answer.',
+    input_schema: obj(
+      {
+        view: {type: 'string', enum: ['people', 'budgets', 'budget', 'company', 'limit']},
+        names: {type: 'array', items: {type: 'string'}, description: 'People or budget names, as the admin said them'},
+        top: {type: 'number', description: 'For "people" with no names: how many top consumers, up to 10'},
+      },
+      ['view'],
+    ),
+  },
+  {
     name: 'showPersonCard',
     description: "Show a person's effective budget as a card in the chat. Only when the admin asks to see it.",
     input_schema: obj({person: str("The person's name")}, ['person']),
@@ -188,6 +201,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   pressControl: ['Pressing', 'Pressed'],
   typeInField: ['Typing', 'Typed'],
   suggestAction: ['Suggesting an action', 'Suggested an action'],
+  showForecast: ['Drawing the forecast', 'Drew the forecast'],
   showPersonCard: ['Preparing the card', 'Showed the card'],
   showBudgetCard: ['Preparing the card', 'Showed the card'],
 };

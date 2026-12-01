@@ -9,6 +9,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
+import {Link} from '@astryxdesign/core/Link';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
@@ -59,31 +60,44 @@ export function StatTile({label, value, detail, change, children}: {label: strin
 // far side, and 8 px of extra room before the card's content.
 export function CardTitle({title, detail, action}: {title: string; detail?: string; action?: ReactNode}) {
   return (
-    <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap" paddingBlockEnd={2}>
-      <VStack gap={1}>
-        <Heading level={2}>{title}</Heading>
-        {detail && (
-          <Text type="supporting" color="secondary">
-            {detail}
-          </Text>
-        )}
-      </VStack>
+    // The action stays at the top right, even when a long title wraps onto a second line.
+    <HStack hAlign="between" vAlign="start" gap={3} paddingBlockEnd={2}>
+      <StackItem size="fill">
+        <VStack gap={1}>
+          <Heading level={2}>{title}</Heading>
+          {detail && (
+            <Text type="supporting" color="secondary">
+              {detail}
+            </Text>
+          )}
+        </VStack>
+      </StackItem>
       {action}
     </HStack>
   );
 }
 
-// "View all" on a list card. Not part of this prototype: it shows a hover state and does nothing.
+// "View all" on a list card: a text link with no box around it, so it lines up with the card's right edge (Dave, 2026-12-01).
+// Not part of this prototype: it does nothing.
 export function ViewAll({of}: {of: string}) {
-  return <Button variant="ghost" size="sm" label="View all" tooltip={`View all ${of}`} onClick={() => {}} />;
+  return (
+    // 4 px from the top centres it on the first line of the title.
+    <HStack paddingBlockStart={1}>
+      <Text textWrap="nowrap">
+        <Link isStandalone color="primary" weight="medium" tooltip={`View all ${of}`} onClick={() => {}}>
+          View all
+        </Link>
+      </Text>
+    </HStack>
+  );
 }
 
 // A ranked list: the name, who or what it belongs to, and this month's amount.
-export function RankList({title, items}: {title: string; items: Ranked[]}) {
+export function RankList({title, of, items}: {title: string; of: string; items: Ranked[]}) {
   return (
     <Card height="100%">
       <VStack gap={3}>
-        <CardTitle title={title} action={<ViewAll of={title.replace('Top ', '')} />} />
+        <CardTitle title={title} action={<ViewAll of={of} />} />
         <VStack gap={3}>
           {items.map((it, i) => (
             <HStack key={it.id} gap={2} vAlign="center">

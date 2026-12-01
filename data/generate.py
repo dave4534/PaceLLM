@@ -1196,6 +1196,13 @@ def build_summaries(world, people, res, past, budgets):
             oct_person[r["owner"]["person"]] = oct_person.get(r["owner"]["person"], 0) + r["cost_usd"]
     oct_unused = sum(max(0.0, r["effective_limit_usd"] - oct_person.get(r["person"], 0)) for r in active_people)
     oct_over = sum(max(0.0, oct_person.get(r["person"], 0) - r["effective_limit_usd"]) for r in active_people)
+    # Idle budgets (Dave, 2026-12-01): what's left of the budgets people barely touched, under 10% consumed.
+    # This is the Overview's "Unused spend": money an admin could move elsewhere.
+    def idle(consumed_of):
+        rows = [r for r in active_people if r["effective_limit_usd"] and consumed_of(r) < 0.1 * r["effective_limit_usd"]]
+        return rows, sum(r["effective_limit_usd"] - consumed_of(r) for r in rows)
+    idle_rows, idle_usd = idle(lambda r: r["consumed_usd"])
+    _, oct_idle_usd = idle(lambda r: oct_person.get(r["person"], 0))
     oct_group = {g["group"]: g["consumed_usd_by_month"].get("2026-10", 0) for g in s_groups}
     for b in budgets:
         if b["type"] == "shared" and not b["deleted_at"] and b["created_at"] < "2026-11-01":
@@ -1204,6 +1211,7 @@ def build_summaries(world, people, res, past, budgets):
         "october_blocked_requests": sum(r["blocked_requests"] for r in past if r["month"] == "2026-10"),
         "october_unused_individual_allowance_usd": money(oct_unused),
         "october_exceeded_usd": money(oct_over),
+        "october_idle_unused_usd": money(oct_idle_usd),
         "month": "2026-11", "as_of": iso(TODAY),
         "consumed_this_month_usd": money(total),
         "consumed_vs_last_month_percent": round(100 * (total - oct_total) / oct_total) if oct_total else None,
@@ -1217,6 +1225,7 @@ def build_summaries(world, people, res, past, budgets):
         "people_who_hit_a_limit": len(hit_limit), "people_active": len(active_people),
         "hit_a_limit_percent": round(100 * len(hit_limit) / len(active_people), 1),
         "unused_individual_allowance_usd": money(unused), "over_individual_limits_usd": money(exceeded),
+        "idle_unused_usd": money(idle_usd), "idle_people": len(idle_rows),
         "budgets_by_status": {s: sum(1 for b in s_budgets if b.get("status") == s) for s in ("Blocked", "Exceeded", "Near limit", "Within budget", "Applies to no one")},
         "people_blocked_by_day": res["blocked_people_by_day"],
         "consumed_by_day_usd": [{"date": iso(d), "usd": money(sum(r["cost_usd"] for r in recs if r["date"] == iso(d)))} for d in DAYS],
