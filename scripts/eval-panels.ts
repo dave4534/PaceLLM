@@ -16,6 +16,7 @@ import {alertSentTo, budgets, people, personName, personSummaries, type BudgetRo
 import {viewPerson} from '../src/lib/engine';
 import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
+import {limitSuggestion} from '../src/lib/recommend';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
 const out = join(__dirname, '..', 'eval-report');
@@ -134,6 +135,14 @@ async function budgetProblems(page: Page, b: BudgetRow): Promise<string[]> {
   const text = await panelText(page);
   if (!text.includes(b.status)) problems.push(`status "${b.status}" is not shown`);
   if (!text.includes(`${b.consumedPercent}% consumed`)) problems.push(`doesn't show ${b.consumedPercent}% consumed`);
+  // The agent's suggestion banner (Dave, 2026-12-01): shown exactly when the data calls for it, with its two actions.
+  const tip = limitSuggestion(b, budgets);
+  if (tip) {
+    if (!text.includes(tip.text)) problems.push(`suggestion banner missing: "${tip.text}"`);
+    if (!text.includes(tip.action)) problems.push(`suggestion banner has no "${tip.action}" button`);
+    const edits = await page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).count();
+    if (edits < 2) problems.push('suggestion banner has no Edit budget button');
+  } else if (/December's forecast is/.test(text)) problems.push('shows a suggestion banner the data does not call for');
   if (/Alert at \d+%/.test(text)) problems.push('shows the "Alert at …%" line (removed, Dave 2026-12-01)');
   if (b.kind === 'Org-wide') {
     for (const tab of ['Users', 'Groups', 'Agents', 'Models']) {
