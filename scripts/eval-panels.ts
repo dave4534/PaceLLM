@@ -28,7 +28,8 @@ type Result = {id: string; kind: 'budget' | 'person'; title: string; problems: s
 const results: Result[] = [];
 
 // Which panels: every budget, every named person in the story, and a few people of each status.
-const named = [...personSummaries.keys()].filter(id => /^p_[a-z]+$/.test(id));
+// Plus people Dave reported on (Bianca Dahl has her own override).
+const named = [...[...personSummaries.keys()].filter(id => /^p_[a-z]+$/.test(id)), 'p_0627'];
 const sample = (['Blocked', 'Exceeded', 'Near limit', 'Within budget', 'Deactivated'] as const).flatMap(st =>
   [...personSummaries.values()].filter(p => p.status === st && !named.includes(p.person)).slice(0, 3).map(p => p.person),
 );
@@ -78,6 +79,12 @@ async function layoutProblems(page: Page): Promise<string[]> {
     const nav = document.querySelector('.astryx-side-nav')?.getBoundingClientRect();
     const dim = document.querySelector('.astryx-side-nav .pace-nav-scrim')?.getBoundingClientRect();
     if (nav && (!dim || dim.width < nav.width - 1 || dim.height < nav.height - 1)) problems.push('the left menu is not dimmed');
+    // The panel sits on the lightest gray and every section is a bordered card with the same heading (Dave, 2026-12-01).
+    if (getComputedStyle(panel).backgroundColor !== 'rgb(241, 241, 241)') problems.push(`panel background is ${getComputedStyle(panel).backgroundColor}, not the lightest gray`);
+    for (const h of panel.querySelectorAll('h2')) {
+      const card = h.closest('.astryx-card');
+      if (!card || getComputedStyle(card).borderTopStyle !== 'solid') problems.push(`section "${h.textContent?.trim()}" is not in a bordered card`);
+    }
     if (!panel.querySelector('h1')?.textContent?.trim()) problems.push('no title');
     if (!panel.querySelector('button[aria-label="Close"]')) problems.push('no close button');
     if (!panel.querySelector('svg.recharts-surface') && !/has left the company/.test(panel.textContent ?? '')) problems.push('no consumption chart');
@@ -126,6 +133,14 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
   if (!levels.length || levels.join(',') !== want) problems.push(`priority column shows ${levels.join(', ') || 'nothing'}, expected ${want || '1'}`);
   if (/No override|No hard cap|No group limit|No org default/.test(text)) problems.push('shows an empty priority row');
   problems.push(...(await chartProblems(page, personConsumption(id, budgets))));
+  const headings = await page.evaluate(() => [...document.querySelectorAll('.pace-side-panel h2')].map(h => h.textContent?.trim() ?? ''));
+  for (const want of ['Consumption', 'Effective budget', 'Per-user limit']) if (!headings.includes(want)) problems.push(`no "${want}" section heading`);
+  // No View on the person's own limit: it only opens the same limit again (Dave, 2026-12-01).
+  const ownView = await page.evaluate(() => {
+    const table = document.querySelector('.pace-side-panel table');
+    return [...(table?.querySelectorAll('tbody tr') ?? [])].some(tr => /Override/.test(tr.textContent ?? '') && /\bView\b/.test(tr.textContent ?? ''));
+  });
+  if (ownView) problems.push('their own per-user limit row has a View button');
   // Chips sit on their own row under the name, and no chip repeats its section's name.
   const chipProblems = await page.evaluate(() => {
     const found: string[] = [];

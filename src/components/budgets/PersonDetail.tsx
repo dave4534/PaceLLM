@@ -161,9 +161,11 @@ export function PersonDetail({
       key: 'view',
       header: '',
       width: pixel(96),
+      // No View on the person's own limit: it only opens a panel about this same limit (Dave, 2026-12-01).
       renderCell: r => {
         const b = r.budget;
-        return b && <Button size="sm" label="View" tooltip={`View ${b.name}`} onClick={() => ui.openBudget(b.id)} />;
+        const ownLimit = b.source === 'override' && b.personIds.length === 1 && b.personIds[0] === personId;
+        return ownLimit ? null : <Button size="sm" label="View" tooltip={`View ${b.name}`} onClick={() => ui.openBudget(b.id)} />;
       },
     },
   ];
@@ -215,9 +217,8 @@ export function PersonDetail({
               <PanelConsumption name={name} series={personConsumption(personId, budgets)} />
               <Card>
                 <VStack gap={3}>
-                  <Text type="label" color="secondary">
-                    Effective budget
-                  </Text>
+                  {/* Same heading as Consumption, Per-user limit and Shared budgets (Dave, 2026-12-01). */}
+                  <Heading level={2}>Effective budget</Heading>
                   {/* Same inline banner as Overall consumption on Overview, in the status colour. */}
                   {banner && (
                     <Card variant={banner.variant} padding={3}>
@@ -243,6 +244,7 @@ export function PersonDetail({
                 </VStack>
               </Card>
 
+              <Card>
               <VStack gap={3}>
                 <VStack gap={1}>
                   <HStack gap={1} vAlign="center">
@@ -273,8 +275,10 @@ export function PersonDetail({
                 </HStack>
                 <Table data={own} columns={ownColumns} idKey="id" />
               </VStack>
+              </Card>
 
               {shared.length > 0 && (
+                <Card>
                 <VStack gap={3}>
                   <VStack gap={1}>
                     <HStack gap={1} vAlign="center">
@@ -292,6 +296,7 @@ export function PersonDetail({
                   </VStack>
                   <Table data={shared} columns={sharedColumns} idKey="id" />
                 </VStack>
+                </Card>
               )}
             </VStack>
           </LayoutContent>
