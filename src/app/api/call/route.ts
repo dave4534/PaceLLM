@@ -105,8 +105,16 @@ export async function GET(req: Request) {
   if (!res.ok) return Response.json({status: 'ringing' satisfies CallStatus});
   const c = (await res.json()) as Conversation;
   const lines = c.transcript ?? [];
+  // ElevenLabs goes initiated, in-progress, processing, done. The transcript is only complete at
+  // "done", so "processing" (just after hang-up) still counts as talking; reading it then found no answer.
   const status: CallStatus =
-    c.status === 'failed' ? 'failed' : c.status === 'done' || c.status === 'processing' ? 'done' : lines.length ? 'talking' : 'ringing';
+    c.status === 'failed'
+      ? 'failed'
+      : c.status === 'done'
+        ? 'done'
+        : c.status === 'in-progress' || c.status === 'processing' || lines.length
+          ? 'talking'
+          : 'ringing';
   if (status !== 'done') return Response.json({status});
   const answered = lines.some(l => l.role === 'user' && l.message);
   return Response.json({status, answered, decisions: await decide(lines, ids)});
