@@ -7,7 +7,8 @@ import {percent, usd} from './format';
 
 export const RECOMMENDATION_MAX_WORDS = 10;
 
-export type Recommendation = {decision: 'approve' | 'decline'; text: string};
+// pick: the agent's choice in two or three words, for the Agent suggests column on Needs review.
+export type Recommendation = {decision: 'approve' | 'decline'; text: string; pick: string};
 
 const row = (id: string | undefined, list: BudgetRow[]) => (id ? list.find(b => b.id === id) : undefined);
 
@@ -22,18 +23,18 @@ export function recommend(r: Request, list: BudgetRow[] = budgets): Recommendati
       const f = budgetDecember(b).forecastUsd;
       const raised = b.limitUsd + r.amount_usd;
       return f > raised
-        ? {decision: 'approve', text: `Approve. December's forecast is ${usd(f)}, above ${usd(raised)} too.`}
-        : {decision: 'approve', text: `Approve. ${usd(raised)} covers December's forecast of ${usd(f)}.`};
+        ? {decision: 'approve', pick: 'Approve', text: `Approve. December's forecast is ${usd(f)}, above ${usd(raised)} too.`}
+        : {decision: 'approve', pick: 'Approve', text: `Approve. ${usd(raised)} covers December's forecast of ${usd(f)}.`};
     }
   }
   // A new budget for a team whose agent nothing can stop.
   if (r.type === 'new_budget') {
-    return {decision: 'approve', text: 'Approve with Block, so the triage agent can be stopped.'};
+    return {decision: 'approve', pick: 'Approve with Block', text: 'Approve with Block, so the triage agent can be stopped.'};
   }
   // More for a shared pool that already ran out.
   if (r.type === 'more_for_group') {
     const b = row(raw.budget ?? undefined, list);
-    if (b?.status === 'Blocked') return {decision: 'approve', text: `Approve. ${b.people} people are blocked until Dec 1.`};
+    if (b?.status === 'Blocked') return {decision: 'approve', pick: 'Approve', text: `Approve. ${b.people} people are blocked until Dec 1.`};
   }
   // A transfer or a personal request: how much of their own limit has the person consumed?
   const who = giftTo ?? r.requester;
@@ -43,16 +44,37 @@ export function recommend(r: Request, list: BudgetRow[] = budgets): Recommendati
     // Asking for more while barely using what they have.
     if (used < 50) {
       const of = s.why === 'hard_cap' ? 'their cap' : 'their limit';
-      return {decision: 'decline', text: `Decline. ${firstName(who)} has consumed only ${used}% of ${of}.`};
+      return {decision: 'decline', pick: 'Decline', text: `Decline. ${firstName(who)} has consumed only ${used}% of ${of}.`};
     }
     // More on their own budget won't help while a shared budget still blocks them.
     const sharedBlock = (s.blocking_budgets ?? []).map(id => budgetById.get(id)).find(b => b?.type === 'Shared');
     if (sharedBlock) {
-      return {decision: 'approve', text: `Raise ${sharedBlock.name} too, or ${firstName(who)} stays blocked.`};
+      return {decision: 'approve', pick: 'Raise both budgets', text: `Raise ${sharedBlock.name} too, or ${firstName(who)} stays blocked.`};
     }
-    return {decision: 'approve', text: `Approve. ${firstName(who)}'s manager agreed, and it ends Dec 1.`};
+    return {decision: 'approve', pick: 'Approve', text: `Approve. ${firstName(who)}'s manager agreed, and it ends Dec 1.`};
   }
-  return {decision: 'approve', text: 'Approve. It fits how this budget was used.'};
+  return {decision: 'approve', pick: 'Approve', text: 'Approve. It fits how this budget was used.'};
+}
+
+// What waiting on a request costs, as a short chip on Needs review (Dave, 2026-12-01). It reads the same
+// statuses the Active list and the side panels show, so a "blocked" here is blocked there too.
+export type Impact = {level: 'info' | 'warning' | 'critical'; label: string};
+
+export function impactOf(r: Request, list: BudgetRow[] = budgets): Impact {
+  const raw = r as Request & {budget?: string | null; to?: string | null};
+  if (r.type === 'new_budget') return {level: 'warning', label: 'Agent has no limit'};
+  const b = row(raw.budget ?? undefined, list);
+  if (b) {
+    if (b.status === 'Blocked') return {level: 'critical', label: `${b.people} people blocked`};
+    if (b.status === 'Exceeded') return {level: 'critical', label: 'Over its limit'};
+    if (b.status === 'Near limit') return {level: 'warning', label: 'Near its limit'};
+    return {level: 'info', label: 'No one blocked'};
+  }
+  const s = personSummaries.get(r.type === 'transfer' && raw.to ? raw.to : r.requester);
+  if (s?.status === 'Blocked') return {level: 'critical', label: '1 person blocked'};
+  if (s?.status === 'Exceeded') return {level: 'critical', label: 'Over their limit'};
+  if (s?.status === 'Near limit') return {level: 'warning', label: 'Near their limit'};
+  return {level: 'info', label: 'No one blocked'};
 }
 
 // ---- Side panel suggestion (Dave, 2026-12-01) ----

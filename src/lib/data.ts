@@ -283,6 +283,18 @@ export function escalationReason(r: Request): string {
   return 'It is outside what the agent may approve alone.';
 }
 
+// escalationReason in a few words, as a chip on the Needs review row (Dave, 2026-12-01).
+export function escalationTag(r: Request): string {
+  const cap = personSummaries.get(r.type === 'transfer' && r.to ? r.to : r.requester);
+  if (r.type === 'raise_budget') return 'Lasting change';
+  if (r.type === 'new_budget') return 'Only admins add budgets';
+  if (r.status === 'waiting_for_owner') return "Owner hasn't answered";
+  if (cap?.why === 'hard_cap') return 'Under a hard cap';
+  const limit = personSummaries.get(r.requester)?.effective_limit_usd ?? 0;
+  if (limit && r.amount_usd > limit * 0.25) return 'Over agent limit';
+  return 'Outside agent policy';
+}
+
 // Who an agent action is about, for the Resolved by agent tab (Dave, 2026-12-01): the person who
 // asked when there was a request, otherwise the person, agent or group it concerns.
 const sourceNames = new Map(

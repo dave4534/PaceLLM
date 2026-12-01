@@ -16,7 +16,7 @@ import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine'
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, limitAdvice, personConsumption, personDecember} from '../src/lib/forecast';
 import {percent, usd} from '../src/lib/format';
-import {limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
+import {impactOf, limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
 import {budgetSuggestions} from '../src/lib/suggestions';
 
@@ -166,6 +166,24 @@ for (const r of openRequests) {
   if (b && !rec.text.includes(usd(budgetDecember(b).forecastUsd))) {
     fail('Agent suggestion', `${r.id}: does not quote ${b.name}'s December forecast of ${usd(budgetDecember(b).forecastUsd)}`);
   }
+}
+
+// Needs review chips (Dave, 2026-12-01): the impact chip says blocked only when the budget or person
+// really is blocked elsewhere, with the same head count, and the agent's pick matches its suggestion.
+for (const r of openRequests) {
+  const i = impactOf(r, budgets);
+  const raw = r as typeof r & {budget?: string | null; to?: string | null};
+  const b = budgets.find(x => x.id === raw.budget);
+  const s = personSummaries.get(r.type === 'transfer' && raw.to ? raw.to : r.requester);
+  const blocked = b ? b.status === 'Blocked' : s?.status === 'Blocked';
+  if (i.label.includes('blocked') && !i.label.startsWith('No one') !== blocked) {
+    fail('Needs review', `${r.id}: impact says "${i.label}", the ${b ? 'budget' : 'person'} is ${b?.status ?? s?.status}`);
+  }
+  if (b?.status === 'Blocked' && i.label !== `${b.people} people blocked`) {
+    fail('Needs review', `${r.id}: impact says "${i.label}", ${b.name} blocks ${b.people} people`);
+  }
+  const rec = recommend(r, budgets);
+  if ((rec.decision === 'decline') !== (rec.pick === 'Decline')) fail('Needs review', `${r.id}: pick "${rec.pick}" disagrees with "${rec.text}"`);
 }
 
 // Cheat sheet glossary (Dave, 2026-12-01): each term is one or two words, its line 10 words at most.

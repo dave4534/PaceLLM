@@ -2,20 +2,33 @@
 
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
+import {Token} from '@astryxdesign/core/Token';
+import {Table, pixel, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {recommend} from '@/lib/recommend';
+import {impactOf, recommend, type Impact} from '@/lib/recommend';
 import {useBudgets} from '@/lib/store';
-import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
+import {escalationTag, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleSoloFillIcon, ViewIcon} from '../icons';
+import {
+  AmountIcon,
+  DeclineIcon,
+  FlagIcon,
+  InfoIcon,
+  MoreIcon,
+  PhoneIcon,
+  SlackIcon,
+  SnoozeIcon,
+  SparkleIcon,
+  ViewIcon,
+  WarningIcon,
+} from '../icons';
+import {ChipIcon} from '../chip';
 import {useState} from 'react';
 import {CallAgentDialog} from './CallAgentDialog';
 import {approvedText} from '@/lib/phone-call';
@@ -47,6 +60,15 @@ function question(r: Request): string {
   return `Approve ${usd(r.amount_usd)} more for ${firstName(r.requester)} this month?`;
 }
 
+// Impact chips use the same three levels as Suggested actions: a colour, an icon and words, never colour alone.
+const impactLook: Record<Impact['level'], {color: 'gray' | 'orange' | 'red'; icon: typeof InfoIcon}> = {
+  info: {color: 'gray', icon: InfoIcon},
+  warning: {color: 'orange', icon: WarningIcon},
+  critical: {color: 'red', icon: FlagIcon},
+};
+
+// Needs review is a table (Dave picked option D, 2026-12-01): one row per request, no expanded state.
+// The long Reason, Needs you because and Agent suggests text became short chips.
 export function NeedsReviewTab({
   items,
   onDecide,
@@ -60,11 +82,6 @@ export function NeedsReviewTab({
   const {budgets} = useBudgets();
   const [callOpen, setCallOpen] = useState(false);
   const [callKey, setCallKey] = useState(0);
-  // "Agent suggests" starts where the action buttons start (Dave, 2026-12-01), so it takes their width.
-  const [actionsWidth, setActionsWidth] = useState<number | undefined>(undefined);
-  const measure = (el: HTMLElement | null) => {
-    if (el && el.offsetWidth !== actionsWidth) setActionsWidth(el.offsetWidth);
-  };
 
   if (items.length === 0) {
     return (
@@ -75,9 +92,120 @@ export function NeedsReviewTab({
     );
   }
 
+  const columns: TableColumn<Request>[] = [
+    {
+      // Who asked and what kind of request, above the question (Dave, 2026-12-01).
+      key: 'request',
+      header: 'Request',
+      width: proportional(1, {minWidth: 200}),
+      renderCell: r => {
+        const name = personName(r.requester);
+        return (
+          <VStack gap={1}>
+            {/* One line that wraps as text, so a narrow column never leaves a bullet hanging. */}
+            <HStack gap={2} vAlign="center">
+              <EntityAvatar id={r.requester} name={name} />
+              <Text color="secondary">
+                <Text weight="semibold" color="primary">
+                  {r.type === 'transfer' && r.to ? `${name} to ${personName(r.to)}` : name}
+                </Text>
+                {` • ${kindLabel[r.type]} • ${timeAgo(r.created_at)}`}
+              </Text>
+            </HStack>
+            <Text weight="semibold">{question(r)}</Text>
+          </VStack>
+        );
+      },
+    },
+    {
+      // What waiting costs, then why the agent could not decide alone: two short chips.
+      key: 'why',
+      header: 'Why it needs you',
+      width: pixel(220),
+      renderCell: r => {
+        const i = impactOf(r, budgets);
+        const look = impactLook[i.level];
+        return (
+          <VStack gap={2} hAlign="start">
+            <Token size="sm" color={look.color} icon={<ChipIcon icon={look.icon} />} label={i.label} />
+            <Token size="sm" label={escalationTag(r)} />
+          </VStack>
+        );
+      },
+    },
+    {
+      // The agent's pick sits right above the buttons that act on it, so the row fits beside Pace Assistant.
+      key: 'id',
+      header: 'Agent suggests',
+      width: pixel(210),
+      renderCell: r => {
+        const who = firstName(r.requester);
+        return (
+          <VStack gap={2} hAlign="start">
+            <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label={recommend(r, budgets).pick} />
+            <HStack gap={2} vAlign="center">
+              <Button
+                label={`Follow up with ${who} on Slack`}
+                isIconOnly
+                icon={<Icon icon={SlackIcon} />}
+                onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
+              />
+              <Button
+                variant="approve"
+                label="Approve"
+                onClick={() => {
+                  onDecide(r.id);
+                  toast({body: approvedText(r)});
+                }}
+              />
+              <MoreMenu
+                label={`More actions for ${who}'s request`}
+                icon={<Icon icon={MoreIcon} />}
+                variant="secondary"
+                alignment="end"
+                items={[
+                  {
+                    label: 'Approve a different amount',
+                    icon: <Icon icon={AmountIcon} />,
+                    onClick: () =>
+                      toast({
+                        body: 'This step comes with the edit budget screens.',
+                      }),
+                  },
+                  {
+                    label: `View ${who}'s budgets`,
+                    icon: <Icon icon={ViewIcon} />,
+                    onClick: () => onOpenPerson(r.requester),
+                  },
+                  {
+                    label: 'Snooze 1 day',
+                    icon: <Icon icon={SnoozeIcon} />,
+                    onClick: () => {
+                      onDecide(r.id);
+                      toast({body: `Snoozed until tomorrow.`});
+                    },
+                  },
+                  {type: 'divider'},
+                  {
+                    label: 'Decline',
+                    icon: <Icon icon={DeclineIcon} />,
+                    variant: 'destructive',
+                    onClick: () => {
+                      onDecide(r.id);
+                      toast({body: `Declined. ${who} was told in Slack.`});
+                    },
+                  },
+                ]}
+              />
+            </HStack>
+          </VStack>
+        );
+      },
+    },
+  ];
+
   return (
-    // 24 px from the heading to the first request and between requests (Dave, 2026-12-01).
-    <VStack gap={6}>
+    <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" gap={3}>
         <Heading level={2}>Needs your decision ({items.length})</Heading>
         <Button
@@ -90,96 +218,7 @@ export function NeedsReviewTab({
         />
       </HStack>
       <CallAgentDialog key={callKey} items={items} isOpen={callOpen} onClose={() => setCallOpen(false)} />
-      {items.map(r => {
-        const name = personName(r.requester);
-        const who = firstName(r.requester);
-        return (
-          <Card key={r.id}>
-            <VStack gap={2}>
-              {/* Top line: who, what kind, when on the left; the actions on the right, centred on this line (Dave, 2026-12-01). */}
-              <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
-                {/* Who, what kind, when: three items split by a large bullet. */}
-                <HStack gap={2} vAlign="center" wrap="wrap">
-                  <EntityAvatar id={r.requester} name={name} />
-                  <Text weight="semibold">
-                    {r.type === 'transfer' && r.to ? `${name} to ${personName(r.to)}` : name}
-                  </Text>
-                  <Text color="secondary" aria-hidden>
-                    •
-                  </Text>
-                  <Text color="secondary">{kindLabel[r.type]}</Text>
-                  <Text color="secondary" aria-hidden>
-                    •
-                  </Text>
-                  <Text color="secondary">{timeAgo(r.created_at)}</Text>
-                </HStack>
-                <HStack ref={measure} gap={2} vAlign="center">
-                  <Button
-                    label="Follow up on Slack"
-                    icon={<Icon icon={SlackIcon} />}
-                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
-                  />
-                  <Button
-                    variant="approve"
-                    label="Approve"
-                    onClick={() => {
-                      onDecide(r.id);
-                      toast({body: approvedText(r)});
-                    }}
-                  />
-                  <MoreMenu
-                    label={`More actions for ${who}'s request`}
-                    icon={<Icon icon={MoreIcon} />}
-                    variant="secondary"
-                    alignment="end"
-                    items={[
-                      {label: 'Approve a different amount', icon: <Icon icon={AmountIcon} />, onClick: () => toast({body: 'This step comes with the edit budget screens.'})},
-                      {label: `View ${who}'s budgets`, icon: <Icon icon={ViewIcon} />, onClick: () => onOpenPerson(r.requester)},
-                      {label: 'Snooze 1 day', icon: <Icon icon={SnoozeIcon} />, onClick: () => { onDecide(r.id); toast({body: `Snoozed until tomorrow.`}); }},
-                      {type: 'divider'},
-                      {label: 'Decline', icon: <Icon icon={DeclineIcon} />, variant: 'destructive', onClick: () => { onDecide(r.id); toast({body: `Declined. ${who} was told in Slack.`}); }},
-                    ]}
-                  />
-                </HStack>
-              </HStack>
-              {/* 12 px from the question to the key-value items; each item at most 100 px wide (Dave, 2026-12-01). */}
-              <VStack gap={3}>
-                <Heading level={3}>{question(r)}</Heading>
-                <HStack hAlign="between" vAlign="start" gap={6}>
-                  <HStack gap={6} vAlign="start">
-                    <MetadataList label={{position: 'top'}}>
-                      <MetadataListItem label="Reason">
-                        <VStack maxWidth={200}>
-                          <Text>&ldquo;{r.reason}&rdquo;</Text>
-                        </VStack>
-                      </MetadataListItem>
-                    </MetadataList>
-                    <MetadataList label={{position: 'top'}}>
-                      <MetadataListItem label="Needs you because">
-                        <VStack maxWidth={200}>
-                          <Text>{escalationReason(r)}</Text>
-                        </VStack>
-                      </MetadataListItem>
-                    </MetadataList>
-                  </HStack>
-                  {/* Agent suggests (Dave, 2026-12-01): a light blue box with 12 px of padding, spanning from the left of
-                      "Follow up on Slack" to the right of the menu button. One solid sparkle on the left; the advice lines
-                      up with its title, not with the icon. */}
-                  <Card variant="blue" padding={3} width={actionsWidth}>
-                    <HStack gap={2} vAlign="start">
-                      <Icon icon={SparkleSoloFillIcon} color="blue" />
-                      <VStack gap={1}>
-                        <Text weight="semibold">Agent suggests</Text>
-                        <Text>{recommend(r, budgets).text}</Text>
-                      </VStack>
-                    </HStack>
-                  </Card>
-                </HStack>
-              </VStack>
-            </VStack>
-          </Card>
-        );
-      })}
+      <Table data={items} columns={columns} idKey="id" hasHover verticalAlign="middle" />
     </VStack>
   );
 }
