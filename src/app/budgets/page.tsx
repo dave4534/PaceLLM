@@ -37,12 +37,12 @@ export default function BudgetsPage() {
   };
 
   const scroller = useRef<HTMLDivElement>(null);
-  // Trying a second look for Suggested actions (Dave, 2026-12-01): white cards with no container around them.
-  // Open /budgets?suggestions=white to see it; the current look stays the default until Dave picks one.
+  // Suggested actions: white cards with no container around them (Dave picked it, 2026-12-01).
+  // The earlier look, gray cards in one white card, still shows at /budgets?suggestions=card.
   const suggestionLook = useSyncExternalStore(
     () => () => {},
-    () => (new URLSearchParams(window.location.search).get('suggestions') === 'white' ? 'white' : 'card'),
-    () => 'card' as const,
+    () => (new URLSearchParams(window.location.search).get('suggestions') === 'card' ? 'card' : 'white'),
+    () => 'white' as const,
   );
 
   const review = openRequests.filter(r => !decided.includes(r.id));

@@ -147,8 +147,10 @@ export function SuggestedActions({onOpen, look = 'card'}: {onOpen: (b: BudgetRow
       {/* Title, with one line under it on where the suggestions come from (Dave, 2026-12-01). */}
       <VStack gap={1}>
         <HStack gap={2} vAlign="center">
-          {white ? <Icon icon={SparkleSoloFillIcon} style={{color: 'var(--color-data-blue-3)'}} /> : <Icon icon={SparkleIcon} color="accent" />}
-          <Heading level={white ? 3 : 2}>Suggested actions</Heading>
+          {white ? <Icon icon={SparkleSoloFillIcon} size="sm" style={{color: 'var(--color-data-blue-3)'}} /> : <Icon icon={SparkleIcon} color="accent" />}
+          <Heading level={white ? 3 : 2} weight={white ? 'semibold' : undefined}>
+            Suggested actions
+          </Heading>
         </HStack>
         <Text color="secondary">Prioritized suggestions based on recent usage.</Text>
       </VStack>
