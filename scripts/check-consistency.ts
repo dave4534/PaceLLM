@@ -14,9 +14,9 @@ import {join, relative} from 'node:path';
 import {budgets, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
-import {budgetConsumption, budgetDecember, personConsumption, personDecember} from '../src/lib/forecast';
+import {budgetConsumption, budgetDecember, limitAdvice, personConsumption, personDecember} from '../src/lib/forecast';
 import {percent, usd} from '../src/lib/format';
-import {recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
+import {limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
 import {budgetSuggestions} from '../src/lib/suggestions';
 
@@ -191,6 +191,17 @@ for (const r of openRequests) {
       || (x.target.kind === 'agent' && b.agentIds?.includes(x.target.id)));
     if (taken) fail('Suggestions', `${x.name} already has a budget, so it should not be suggested`);
   }
+}
+
+// Side panel suggestion (Dave, 2026-12-01): it quotes the same December forecast as Pace Assistant,
+// suggests the same limit as the assistant's "limit" view, and its button is three words at most.
+for (const b of budgets) {
+  const tip = limitSuggestion(b, budgets);
+  if (!tip) continue;
+  const f = budgetDecember(b).forecastUsd;
+  if (!tip.text.includes(usd(f))) fail('Panel suggestion', `${b.name}: "${tip.text}" does not quote the December forecast ${usd(f)}`);
+  if (tip.suggestedUsd !== limitAdvice(b, budgets).suggestedUsd) fail('Panel suggestion', `${b.name}: suggests ${usd(tip.suggestedUsd)}, the assistant suggests ${usd(limitAdvice(b, budgets).suggestedUsd)}`);
+  if (tip.action.split(' ').length > 3) fail('Panel suggestion', `${b.name}: button "${tip.action}" is over three words`);
 }
 
 // ---------- Report ----------

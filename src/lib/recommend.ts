@@ -1,8 +1,8 @@
 // What the budget agent suggests for each request it could not decide alone (Dave, 2026-12-01).
 // Shown on Needs review beside the reason and why Alex has to decide. Every number comes from the
 // same data and forecast the rest of the product shows, and scripts/check-consistency.ts checks it.
-import {budgetById, budgets, firstName, personSummaries, type BudgetRow, type Request} from './data';
-import {budgetDecember} from './forecast';
+import {budgetById, budgets, firstName, personSummaries, shortDate, type BudgetRow, type Request} from './data';
+import {budgetDecember, limitAdvice} from './forecast';
 import {percent, usd} from './format';
 
 export const RECOMMENDATION_MAX_WORDS = 10;
@@ -53,4 +53,39 @@ export function recommend(r: Request, list: BudgetRow[] = budgets): Recommendati
     return {decision: 'approve', text: `Approve. ${firstName(who)}'s manager agreed, and it ends Dec 1.`};
   }
   return {decision: 'approve', text: 'Approve. It fits how this budget was used.'};
+}
+
+// ---- Side panel suggestion (Dave, 2026-12-01) ----
+// A shared budget that is blocked, past its limit or near it, and whose December forecast needs more,
+// gets an inline alert at the top of its side panel: what is wrong, the limit to set, and two actions.
+// The limit is the same one Pace Assistant's "what to set it to" forecast suggests (limitAdvice).
+export const SIGN_OFF_ABOVE = 1000; // raising by more than this a month needs finance sign-off
+
+export type LimitSuggestion = {
+  level: 'critical' | 'warning';
+  text: string;
+  suggestedUsd: number;
+  needsSignOff: boolean;
+  action: string; // the button: "Raise to $6,000", or "Request $25,000" when finance must sign off
+};
+
+export function limitSuggestion(b: BudgetRow, list: BudgetRow[] = budgets): LimitSuggestion | null {
+  if (b.type !== 'Shared' || !['Blocked', 'Exceeded', 'Near limit'].includes(b.status)) return null;
+  const advice = limitAdvice(b, list);
+  if (advice.suggestedUsd <= b.limitUsd) return null;
+  const f = usd(advice.forecastUsd);
+  const text =
+    b.status === 'Blocked'
+      ? `Ran out${b.ranOutOn ? ` ${shortDate(b.ranOutOn)}` : ''}. December's forecast is ${f}.`
+      : b.status === 'Exceeded'
+        ? `At ${b.consumedPercent}% on Monitor. December's forecast is ${f}.`
+        : `At ${b.consumedPercent}%. December's forecast is ${f}.`;
+  const needsSignOff = advice.suggestedUsd - b.limitUsd > SIGN_OFF_ABOVE;
+  return {
+    level: b.status === 'Near limit' ? 'warning' : 'critical',
+    text,
+    suggestedUsd: advice.suggestedUsd,
+    needsSignOff,
+    action: `${needsSignOff ? 'Request' : 'Raise to'} ${usd(advice.suggestedUsd)}`,
+  };
 }
