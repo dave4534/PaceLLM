@@ -649,7 +649,7 @@
   },
   {
     "budget": "b_ov_jonas_300",
-    "name": "Jonas Berg · Override",
+    "name": "Jonas Berg",
     "type": "per_user",
     "applies_to_people": 0,
     "consumed_usd": 0.0,
@@ -697,7 +697,7 @@
   },
   {
     "budget": "b_ov_jonas_400",
-    "name": "Jonas Berg · Override (evals)",
+    "name": "Jonas Berg",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 319.0,
@@ -745,7 +745,7 @@
   },
   {
     "budget": "b_ov_priya",
-    "name": "Priya Nair · Override",
+    "name": "Priya Nair",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 92.9,
@@ -793,7 +793,7 @@
   },
   {
     "budget": "b_ov_ben",
-    "name": "Ben Carter · Override",
+    "name": "Ben Carter",
     "type": "per_user",
     "applies_to_people": 0,
     "consumed_usd": 0.0,
@@ -841,7 +841,7 @@
   },
   {
     "budget": "b_ov_noah",
-    "name": "Noah Fischer · Override",
+    "name": "Noah Fischer",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 36.5,
@@ -889,7 +889,7 @@
   },
   {
     "budget": "b_ov_jill",
-    "name": "Jill Turner · Override",
+    "name": "Jill Turner",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 154.5,
@@ -937,7 +937,7 @@
   },
   {
     "budget": "b_ov_req_01",
-    "name": "Ben Weber · Override",
+    "name": "Ben Weber",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 305.77,
@@ -985,7 +985,7 @@
   },
   {
     "budget": "b_ov_req_02",
-    "name": "Aisha Farah · Override",
+    "name": "Aisha Farah",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 254.87,
@@ -1033,7 +1033,7 @@
   },
   {
     "budget": "b_ov_req_03",
-    "name": "Rosa Zhang · Override",
+    "name": "Rosa Zhang",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 274.42,
@@ -1081,7 +1081,7 @@
   },
   {
     "budget": "b_ov_req_04",
-    "name": "Chloe Larsen · Override",
+    "name": "Chloe Larsen",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 302.25,
@@ -1129,7 +1129,7 @@
   },
   {
     "budget": "b_ov_req_05",
-    "name": "Kara Suzuki · Override",
+    "name": "Kara Suzuki",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 301.28,
@@ -1177,7 +1177,7 @@
   },
   {
     "budget": "b_ov_req_06",
-    "name": "Mara Hansen · Override",
+    "name": "Mara Hansen",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 301.36,
@@ -1225,7 +1225,7 @@
   },
   {
     "budget": "b_ov_req_07",
-    "name": "Dalia Wang · Override",
+    "name": "Dalia Wang",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 302.57,
@@ -1273,7 +1273,7 @@
   },
   {
     "budget": "b_ov_req_08",
-    "name": "Luis Bose · Override",
+    "name": "Luis Bose",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 302.54,
@@ -1321,7 +1321,7 @@
   },
   {
     "budget": "b_ov_req_09",
-    "name": "Yara Quinn · Override",
+    "name": "Yara Quinn",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 258.57,
@@ -1369,7 +1369,7 @@
   },
   {
     "budget": "b_ov_req_10",
-    "name": "Chloe Kumar · Override",
+    "name": "Chloe Kumar",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 307.36,
@@ -1417,7 +1417,7 @@
   },
   {
     "budget": "b_ov_req_11",
-    "name": "Sean Becker · Override",
+    "name": "Sean Becker",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 259.25,
@@ -1465,7 +1465,7 @@
   },
   {
     "budget": "b_ov_req_12",
-    "name": "Gabe Lam · Override",
+    "name": "Gabe Lam",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 265.02,
@@ -1513,7 +1513,7 @@
   },
   {
     "budget": "b_ov_req_13",
-    "name": "Leo Sato · Override",
+    "name": "Leo Sato",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 303.9,
@@ -1561,7 +1561,7 @@
   },
   {
     "budget": "b_ov_req_14",
-    "name": "Bianca Dahl · Override",
+    "name": "Bianca Dahl",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 309.0,
@@ -1609,7 +1609,7 @@
   },
   {
     "budget": "b_ov_req_15",
-    "name": "Lina Farah · Override",
+    "name": "Lina Farah",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 306.68,
@@ -1657,7 +1657,7 @@
   },
   {
     "budget": "b_ov_req_16",
-    "name": "Nate Okafor · Override",
+    "name": "Nate Okafor",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 302.65,
@@ -1705,7 +1705,7 @@
   },
   {
     "budget": "b_ov_req_17",
-    "name": "Aaron Bose · Override",
+    "name": "Aaron Bose",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 300.85,
@@ -1753,7 +1753,7 @@
   },
   {
     "budget": "b_ov_req_18",
-    "name": "Kai Rossi · Override",
+    "name": "Kai Rossi",
     "type": "per_user",
     "applies_to_people": 1,
     "consumed_usd": 275.89,

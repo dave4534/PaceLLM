@@ -88,7 +88,7 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 - **AI pilot:** $100 per person, but the group has no members.
 - **Revenue ops:** a new group created Nov 27 from 8 Sales and marketing people, with no budget yet. New budget suggests one.
 - **Product, Customer support:** no budget of their own, so the org default applies. Customer support owns the Ticket triage agent, which no Block budget can stop. Product owns the Meeting notes agent, a steady $11 a weekday.
-- **Overrides:** 18 short exceptions the budget agent approved (+20%, ending Dec 1), plus the named people's overrides above.
+- **Overrides:** a budget for one person is named after the person alone, with no "Override" in the name (Dave, 2026-12-01). 18 short exceptions the budget agent approved (+20%, ending Dec 1), plus the named people's overrides above.
 
 ## New this week
 

@@ -308,15 +308,15 @@ BASE_BUDGETS = [
     budget("b_hackathon_pu", "Hackathon · Per user", "per_user", "group", {"groups": ["g_hackathon"]}, 120, "block", PERSON_ALERT,
            "2026-10-05", deleted="2026-11-18", note="Deleted with its group on Nov 18."),
     # Overrides (budgets set on people by name)
-    budget("b_ov_jonas_300", "Jonas Berg · Override", "per_user", "override", {"people": ["p_jonas"]}, 300, "block", PERSON_ALERT, "2026-10-15"),
-    budget("b_ov_jonas_400", "Jonas Berg · Override (evals)", "per_user", "override", {"people": ["p_jonas"]}, 400, "block", PERSON_ALERT, "2026-11-03"),
-    budget("b_ov_priya", "Priya Nair · Override", "per_user", "override", {"people": ["p_priya"]}, 120, "block", PERSON_ALERT, "2026-11-24",
+    budget("b_ov_jonas_300", "Jonas Berg", "per_user", "override", {"people": ["p_jonas"]}, 300, "block", PERSON_ALERT, "2026-10-15"),
+    budget("b_ov_jonas_400", "Jonas Berg", "per_user", "override", {"people": ["p_jonas"]}, 400, "block", PERSON_ALERT, "2026-11-03"),
+    budget("b_ov_priya", "Priya Nair", "per_user", "override", {"people": ["p_priya"]}, 120, "block", PERSON_ALERT, "2026-11-24",
            expires="2026-12-05", from_request="r_priya", note="Lifts Priya above the Contractors hard cap until Dec 5."),
-    budget("b_ov_ben", "Ben Carter · Override", "per_user", "override", {"people": ["p_ben"]}, 150, "block", PERSON_ALERT, "2026-09-01",
+    budget("b_ov_ben", "Ben Carter", "per_user", "override", {"people": ["p_ben"]}, 150, "block", PERSON_ALERT, "2026-09-01",
            note="Ben left the company on Nov 20, so this applies to no one."),
-    budget("b_ov_noah", "Noah Fischer · Override", "per_user", "override", {"people": ["p_noah"]}, 60, "block", PERSON_ALERT, "2026-11-10",
+    budget("b_ov_noah", "Noah Fischer", "per_user", "override", {"people": ["p_noah"]}, 60, "block", PERSON_ALERT, "2026-11-10",
            note="Holds Noah below Engineering's $150 after a cost spike in October."),
-    budget("b_ov_jill", "Jill Turner · Override", "per_user", "override", {"people": ["p_jill"]}, 150, "block", PERSON_ALERT, "2026-10-02",
+    budget("b_ov_jill", "Jill Turner", "per_user", "override", {"people": ["p_jill"]}, 150, "block", PERSON_ALERT, "2026-10-02",
            note="Jill runs a campaign agent, so she has her own Block limit."),
 ]
 
@@ -805,7 +805,7 @@ def agent_overrides(world, people, plans, vacationers):
                 approve = DAYS[min(i + 1, len(DAYS) - 1)]
                 amount = int(math.ceil(eff["limit_usd"] * 1.2 / 5.0) * 5)
                 count += 1
-                extra.append(budget("b_ov_req_%02d" % count, p["name"] + " · Override", "per_user", "override", {"people": [pid]},
+                extra.append(budget("b_ov_req_%02d" % count, p["name"] + "", "per_user", "override", {"people": [pid]},
                                     amount, "block", PERSON_ALERT, iso(approve), expires="2026-12-01",
                                     from_request="r_auto_%02d" % count, created_by="budget_agent",
                                     note="Approved by the budget agent: +20%% with the manager's OK, ends Dec 1."))
