@@ -114,12 +114,6 @@ export function ActiveTab({
       ),
     },
     {
-    key: 'type',
-    header: 'Type',
-    width: proportional(0.75, {minWidth: 72}),
-    renderCell: b => <Text textWrap="nowrap">{b.type}</Text>,
-  },
-    {
       key: 'consumedPercent',
       header: 'Consumed',
       width: proportional(2, {minWidth: 220}), // fits a 30-character caption on one line; weight 2 so its floor doesn't make the table wider than before
@@ -141,12 +135,6 @@ export function ActiveTab({
           {b.type === 'Per user' && b.people > 1 ? ' each' : ''}
         </Text>
       ),
-    },
-    {
-      key: 'action',
-      header: 'Action',
-      width: proportional(0.7, {minWidth: 64}),
-      renderCell: b => <Text textWrap="nowrap">{b.action}</Text>,
     },
     {
       key: 'id',

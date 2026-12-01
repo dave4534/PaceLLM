@@ -1,6 +1,6 @@
 'use client';
 
-import {type ReactNode} from 'react';
+import {type MouseEvent, type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
@@ -30,6 +30,14 @@ import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
 // the rest show a hover state and do nothing (Dave's call).
 const noop = () => {};
 
+// The logo reloads the whole site on the Overview (Dave, 2026-12-02), like a browser refresh, so every page
+// starts fresh and the logo intro plays. Cmd or Ctrl click still opens it in a new tab.
+function reloadHome(e: MouseEvent) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  e.preventDefault();
+  window.location.assign('/');
+}
+
 export function Shell({children}: {children: ReactNode}) {
   return (
     <AssistantDock>
@@ -57,7 +65,7 @@ function ShellFrame({children}: {children: ReactNode}) {
           header={
             // The full logo (Dave, 2026-12-01), 22 px tall (80% of the first 28); its top lines up with the top of the page header buttons (24 px down), linking to the Overview.
             <HStack paddingInline={2} paddingBlockStart={4} vAlign="center">
-              <Link href="/" label="PaceLLM, go to Overview" color="primary">
+              <Link href="/" label="PaceLLM, reload on Overview" color="primary" onClick={reloadHome}>
                 <PaceLogo height={22} width={113} />
               </Link>
             </HStack>
