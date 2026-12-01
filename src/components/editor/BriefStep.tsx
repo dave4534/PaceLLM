@@ -9,7 +9,8 @@ import {Grid} from '@astryxdesign/core/Grid';
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
-import {ChatComposer, ChatDictationButton, useChatDictation} from '@astryxdesign/core/Chat';
+import {ChatComposer, ChatDictationButton, ChatSendButton, useChatDictation} from '@astryxdesign/core/Chat';
+import {Spinner} from '@astryxdesign/core/Spinner';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {readBrief, type BriefResult} from '@/lib/brief';
@@ -52,6 +53,8 @@ export function BriefStep({
     const brief = value.trim();
     if (!brief || busy) return;
     dictation.stop();
+    // The composer empties itself on send; keep the brief on screen while it is drafted.
+    setTimeout(() => setText(brief), 0);
     setBusy(true);
     const result = await readBrief(brief);
     setBusy(false);
@@ -104,6 +107,8 @@ export function BriefStep({
                         : 'Who is it for, how much a month, and what happens at the limit?'
                   }
                   sendActions={<ChatDictationButton dictation={dictation} size="sm" />}
+                  // While Pace Assistant drafts, the send arrow turns into a spinner so it's clear work is under way.
+                  sendButton={busy ? <ChatSendButton isDisabled sendIcon={<Spinner size="sm" aria-label="Drafting the budget" />} /> : undefined}
                 />
               </VStack>
             </VStack>
