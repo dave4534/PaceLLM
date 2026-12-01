@@ -28,13 +28,16 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 function Row({icon, title, tone, text, actions}: {icon: IconType; title: string; tone?: 'warning'; text: string; actions?: ReactNode}) {
   return (
     <VStack gap={2}>
-      <HStack gap={3} vAlign="center">
-        <Icon icon={icon} color={tone === 'warning' ? 'warning' : 'secondary'} />
-        <VStack gap={0.5}>
+      {/* The icon centres on the bold title; the text below lines up with the title (Dave, 2026-12-01). */}
+      <VStack gap={0.5}>
+        <HStack gap={3} vAlign="center">
+          <Icon icon={icon} color={tone === 'warning' ? 'warning' : 'secondary'} />
           <Text weight="semibold">{title}</Text>
+        </HStack>
+        <VStack paddingInlineStart={8}>
           <Text color="secondary">{text}</Text>
         </VStack>
-      </HStack>
+      </VStack>
       {actions && (
         <HStack gap={2} wrap="wrap" paddingInlineStart={8}>
           {actions}
