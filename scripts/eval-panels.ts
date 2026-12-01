@@ -228,7 +228,7 @@ async function budgetProblems(page: Page, b: BudgetRow): Promise<string[]> {
 async function main() {
   const browser = await chromium.launch();
   for (const width of widths) {
-    const page = await browser.newPage({viewport: {width, height: 900}});
+    const page = await browser.newPage({viewport: {width, height: 900}, reducedMotion: 'reduce'});
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => m.type() === 'error' && errors.push(m.text()));

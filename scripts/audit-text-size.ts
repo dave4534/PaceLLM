@@ -34,7 +34,7 @@ async function smallText(page: Page, where: string): Promise<string[]> {
 
 async function main() {
   const browser = await chromium.launch();
-  const page = await browser.newPage({viewport: {width: 1512, height: 982}});
+  const page = await browser.newPage({viewport: {width: 1512, height: 982}, reducedMotion: 'reduce'});
   const problems: string[] = [];
   const visit = async (path: string) => {
     await page.goto(base + path, {waitUntil: 'networkidle'});

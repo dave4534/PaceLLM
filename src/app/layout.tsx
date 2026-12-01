@@ -3,6 +3,7 @@ import {Suspense} from 'react';
 import './globals.css';
 import {Providers} from './providers';
 import {Shell} from '@/components/Shell';
+import {LogoIntro} from '@/components/intro/LogoIntro';
 
 export const metadata: Metadata = {
   title: 'PaceLLM',
@@ -13,6 +14,7 @@ export default function RootLayout({children}: LayoutProps<'/'>) {
   return (
     <html lang="en">
       <body>
+        <LogoIntro />
         <Providers>
           <Suspense>
             <Shell>{children}</Shell>

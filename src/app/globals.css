@@ -265,3 +265,25 @@
 @media (prefers-reduced-motion: reduce) {
   .pace-spin-in { animation: none; }
 }
+
+/* Logo intro (Dave, 2026-12-01): src/components/intro/LogoIntro.tsx. Covers the app on every landing
+   and refresh, plays Dave's logo animation once (it settles at 3.9 s), then fades out in 0.4 s and
+   lets clicks through. Plain CSS so it runs from the first paint, before React loads. */
+.pace-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: var(--color-background-surface, #fff);
+  animation: pace-intro-out 400ms ease-out 3900ms both;
+}
+.pace-intro-logo {
+  width: min(480px, 72vw);
+  aspect-ratio: 1092.55 / 404.72;
+}
+@keyframes pace-intro-out {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pace-intro { display: none; }
+}
