@@ -15,7 +15,7 @@ import {
   ChatToolCalls,
   useChatDictation,
 } from '@astryxdesign/core/Chat';
-import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
+import {Layout, LayoutHeader, LayoutContent, StackItem} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Card} from '@astryxdesign/core/Card';
@@ -29,7 +29,6 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {Markdown} from '@astryxdesign/core/Markdown';
-import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {personName} from '@/lib/data';
 import {viewPerson} from '@/lib/engine';
 import {explain} from '@/lib/explain';
@@ -258,24 +257,30 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
           <ChatLayout
             density="compact"
             emptyState={
-              <EmptyState
-                isCompact
-                icon={<AssistantFlower />}
-                title="How can I help?"
-                actions={
-                  <VStack gap={2} width="100%">
-                    {starters.map(s => (
-                      <ClickableCard key={s.label} label={s.label} onClick={() => submit(s.label)} padding={3} width="100%">
-                        <HStack gap={3} vAlign="center">
-                          <Icon icon={s.icon} color="secondary" />
-                          {/* A ClickableCard is a button, which centres a wrapped line; Text skips its own start style as the default. */}
-                          <Text xstyle={justifyStyles.start}>{s.label}</Text>
-                        </HStack>
-                      </ClickableCard>
-                    ))}
+              // Composed start screen (Dave, 2026-12-02): the flower and greeting centred in the space,
+              // the starter questions at the bottom, just above the message box.
+              <VStack width="100%" height="100%" gap={4} paddingInline={2}>
+                <StackItem size="fill">
+                  <VStack height="100%" hAlign="center" vAlign="center" gap={6}>
+                    <AssistantFlower width={202} />
+                    <Heading level={3} weight="semibold">Hi Alex, how can I help?</Heading>
                   </VStack>
-                }
-              />
+                </StackItem>
+                <VStack gap={2} width="100%">
+                  {starters.map(s => (
+                    <ClickableCard key={s.label} label={s.label} onClick={() => submit(s.label)} padding={3} width="100%">
+                      <HStack gap={3} vAlign="start">
+                        {/* One line tall, so the icon sits centred on the label's first line. */}
+                        <HStack height="1lh" vAlign="center">
+                          <Icon icon={s.icon} color="secondary" />
+                        </HStack>
+                        {/* A ClickableCard is a button, which centres a wrapped line; Text skips its own start style as the default. */}
+                        <Text xstyle={justifyStyles.start}>{s.label}</Text>
+                      </HStack>
+                    </ClickableCard>
+                  ))}
+                </VStack>
+              </VStack>
             }
             composer={
               voiceOpen ? (
