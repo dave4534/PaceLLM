@@ -9,7 +9,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {Stepper, Step} from '@astryxdesign/core/Stepper';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
-import {draftByRules, type BriefResult} from '@/lib/brief';
+import {readBrief, type BriefResult} from '@/lib/brief';
 import {Heading} from '@astryxdesign/core/Heading';
 import {SparkleIcon} from '../icons';
 import {FormSection} from './FormSection';
@@ -31,18 +31,7 @@ export function BriefStep({
     const brief = text.trim();
     if (!brief) return;
     setBusy(true);
-    let result: BriefResult;
-    try {
-      const res = await fetch('/api/draft', {
-        method: 'POST',
-        headers: {'content-type': 'application/json'},
-        body: JSON.stringify({brief}),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      result = (await res.json()) as BriefResult;
-    } catch {
-      result = {draft: draftByRules(brief), source: 'rules'};
-    }
+    const result = await readBrief(brief);
     setBusy(false);
     onDraft(brief, result);
   };

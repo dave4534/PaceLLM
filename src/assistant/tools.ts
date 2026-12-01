@@ -62,7 +62,7 @@ export const tools: ToolDef[] = [
   {
     name: 'getOverview',
     description:
-      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, the December forecast, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, top groups and top agents, consumption past limits (exceeded), and unused allowance.',
+      'The month so far for the whole company: consumed and the change vs last month, the projection to Dec 1, the December forecast, blocked requests, how many people hit a limit, budget counts by status, consumption by provider and model, the top users, top groups and top agents, consumption past limits (exceeded), unused spend (idle budgets under 10% consumed) and total unused allowance.',
     input_schema: obj({}),
   },
 
@@ -97,17 +97,14 @@ export const tools: ToolDef[] = [
   {
     name: 'draftBudget',
     description:
-      'Open the New budget form filled in with a draft. Nothing is saved: the admin checks the Budget impact and presses "Create budget" or "Set override" (or asks you to press it).',
+      'Open the New budget form filled in from a request, the same way the Brief box on New budget does. Nothing is saved: the admin checks the Budget impact and presses "Create budget" or "Set override" (or asks you to press it).',
     input_schema: obj(
       {
-        appliesTo: str('A group name, or a person\'s name for an override'),
-        type: {type: 'string', enum: ['Per user', 'Shared']},
-        limitUsd: {type: 'number'},
-        action: {type: 'string', enum: ['Monitor', 'Block']},
-        alertPercents: {type: 'array', items: {type: 'number'}},
-        hardCap: {type: 'boolean'},
+        request: str(
+          "What Alex wants, as one self-contained sentence in Alex's own words where possible, with any details from earlier in the chat: who it is for (a group, or a person for an override), the monthly amount in dollars, per user or shared, Monitor or Block at the limit, alert percents, hard cap. Example: \"Marketing gets $2,000 a month each, warn at 80%, block at the limit.\"",
+        ),
       },
-      ['appliesTo', 'limitUsd'],
+      ['request'],
     ),
   },
   {

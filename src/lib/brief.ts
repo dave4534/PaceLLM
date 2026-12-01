@@ -1,6 +1,7 @@
 // A draft budget read from one sentence. The server asks Claude; if Claude can't be reached,
 // the same shape is filled by the simple rules below so the screen still works.
 import {groups, people} from './data';
+import type {Draft} from './draft';
 
 export type BriefDraft = {
   targetKind: 'group' | 'person' | 'unknown';
@@ -51,5 +52,35 @@ export function draftByRules(brief: string): BriefDraft {
       action: noBlock ? 'Your brief says not to block' : 'Block is the default at the limit',
       alerts: alerts.length ? 'From your brief' : 'Default alert at 80%',
     },
+  };
+}
+
+// Where a draft came from: the brief box on New budget, or a request typed in Pace Assistant.
+// Both go through readBrief and briefToDraft, so the same words fill the form the same way.
+export type BriefInfo = {text: string; source: 'assistant' | 'rules'; via: 'brief' | 'chat'; reasons: BriefDraft['reasons']};
+
+export async function readBrief(brief: string): Promise<BriefResult> {
+  try {
+    const res = await fetch('/api/draft', {
+      method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({brief}),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return (await res.json()) as BriefResult;
+  } catch {
+    return {draft: draftByRules(brief), source: 'rules'};
+  }
+}
+
+export function briefToDraft(d: BriefDraft): Partial<Draft> {
+  const target = findTarget(d);
+  return {
+    target,
+    type: target?.kind === 'person' ? 'Per user' : d.type === 'shared' ? 'Shared' : 'Per user',
+    limit: d.limitUsd && d.limitUsd > 0 ? Math.round(d.limitUsd) : null,
+    hardCap: d.hardCap && d.type === 'per_user' && target?.kind === 'group',
+    action: d.action === 'monitor' ? 'Monitor' : 'Block',
+    alerts: [...new Set(d.alertPercents.map(Math.round).filter(n => n > 0 && n < 100))].map(percent => ({percent, via: 'Slack DM' as const})),
   };
 }
