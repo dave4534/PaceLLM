@@ -32,6 +32,10 @@ function focusLater(find: () => Element | null | undefined, then?: (el: HTMLElem
 const buttonNamed = (name: string) =>
   [...document.querySelectorAll('button')].find(b => b.textContent?.trim() === name || b.getAttribute('aria-label') === name);
 
+// The Settings row in the side menu: the face starts 32 px above it.
+const settingsRow = () =>
+  [...document.querySelectorAll('.astryx-side-nav button, .astryx-side-nav a')].find(el => el.textContent?.trim() === 'Settings');
+
 export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
   const router = useRouter();
   const ui = useUi();
@@ -104,7 +108,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
       onShowPlace={showPlace}
       avatarSrc="/walkthrough/dave.svg"
       appearAfterMs={45_000}
-      startRightOf=".astryx-side-nav"
+      startAbove={settingsRow}
     />
   );
 }
