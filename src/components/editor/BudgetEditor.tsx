@@ -474,9 +474,9 @@ export function BudgetEditor({
                       <Token size="sm" color="blue" label="Changed" />
                     </HStack>
                   )}
-                  {/* Half width, in the same columns as Name and Applies to above (Dave, 2026-12-01). */}
+                  {/* Spans the Name and Applies to columns, so its right edge lines up with Applies to (Dave, 2026-12-01). */}
                   <Grid columns={{minWidth: 240}} gap={4}>
-                    <GridSpan columns={1}>
+                    <GridSpan columns={2}>
                       <VStack gap={2}>
                           <NumberInput
                             label="Monthly limit"
