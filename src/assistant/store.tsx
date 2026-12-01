@@ -372,7 +372,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
       }
       case 'closePanel': {
         if (!u.budgetOpen && !u.personOpen) return {ok: false, error: 'No details are open.'};
-        u.closePanels();
+        u.dismissPanels();
         await wait(300);
         return {ok: true};
       }

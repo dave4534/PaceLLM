@@ -5,6 +5,7 @@
 import type {ComponentType, SVGProps} from 'react';
 import type {Icon as PhosphorIcon} from '@phosphor-icons/react';
 import {
+  ArrowLeft,
   ArrowRight,
   ChartPieSlice,
   Wallet,
@@ -124,6 +125,7 @@ export const RepeatIcon = regular(ArrowsClockwise);
 export const TrendDownIcon = regular(TrendDown);
 export const WarningIcon = regular(Warning);
 export const ChevronIcon = regular(CaretRight);
+export const BackIcon = regular(ArrowLeft);
 export const ArrowRightIcon = regular(ArrowRight);
 export const ChevronDownIcon = regular(CaretDown);
 export const GaugeIcon = regular(Gauge);

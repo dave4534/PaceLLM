@@ -2,7 +2,8 @@
 
 // What is open on the Budgets page. Kept above the pages so Pace Assistant can work the same
 // controls the admin can: tabs, filters, side panels, and drafts handed to the form.
-import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
+import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {usePathname} from 'next/navigation';
 import type {BudgetStatus} from './data';
 import type {Draft} from './draft';
 import type {BriefInfo} from './brief';
@@ -24,6 +25,11 @@ type Ui = {
   openBudget: (id: string) => void;
   openPerson: (id: string) => void;
   closePanels: () => void;
+  // Nested panels (Dave, 2026-12-01): View inside a panel opens the next one over it. Back returns to the
+  // one before, and so does the browser's Back. Dismiss (X, Escape, the dimmed page) closes them all.
+  canGoBack: boolean;
+  goBack: () => void;
+  dismissPanels: () => void;
   decided: string[];
   decide: (id: string) => void;
   undecide: (id: string) => void;
@@ -55,20 +61,90 @@ export function UiStore({children}: {children: ReactNode}) {
   const [cheatSheet, setCheatSheet] = useState<CheatTab | null>(null);
 
   const setFilters = useCallback((patch: Partial<Filters>) => setAll(f => ({...f, ...patch})), []);
-  const openBudget = useCallback((id: string) => {
-    setPersonOpen(false);
-    setBudgetId(id);
-    setBudgetOpen(true);
+  // The open panel, the trail of panels under it, and how many browser history entries the trail added.
+  type Panel = {kind: 'budget' | 'person'; id: string};
+  const [trail, setTrail] = useState<Panel[]>([]);
+  const current = useRef<Panel | null>(null);
+  const trailRef = useRef<Panel[]>([]);
+  const pushed = useRef(0);
+  const ignorePop = useRef(false);
+
+  const show = useCallback((p: Panel | null) => {
+    current.current = p;
+    setBudgetOpen(p?.kind === 'budget');
+    setPersonOpen(p?.kind === 'person');
+    if (p?.kind === 'budget') setBudgetId(p.id);
+    if (p?.kind === 'person') setPersonId(p.id);
   }, []);
-  const openPerson = useCallback((id: string) => {
-    setBudgetOpen(false);
-    setPersonId(id);
-    setPersonOpen(true);
+  const setTrailBoth = useCallback((t: Panel[]) => {
+    trailRef.current = t;
+    setTrail(t);
   }, []);
+  const open = useCallback(
+    (p: Panel) => {
+      const was = current.current;
+      if (was && was.kind === p.kind && was.id === p.id) return;
+      // Opening from inside a panel nests it; opening from the page starts a new trail.
+      setTrailBoth(was ? [...trailRef.current, was] : []);
+      if (!was) pushed.current = 0;
+      show(p);
+      // One browser history entry per panel, so the browser's Back steps back through them, not to another page.
+      window.history.pushState(null, '');
+      pushed.current += 1;
+    },
+    [show, setTrailBoth],
+  );
+  const openBudget = useCallback((id: string) => open({kind: 'budget', id}), [open]);
+  const openPerson = useCallback((id: string) => open({kind: 'person', id}), [open]);
+  // Closes without touching browser history: for leaving the page, or when the assistant moves on.
   const closePanels = useCallback(() => {
-    setBudgetOpen(false);
-    setPersonOpen(false);
-  }, []);
+    show(null);
+    setTrailBoth([]);
+    pushed.current = 0;
+  }, [show, setTrailBoth]);
+  // The panel before this one, or nothing when this was the first.
+  const stepBack = useCallback(() => {
+    const t = trailRef.current;
+    if (!t.length) {
+      show(null);
+      pushed.current = 0;
+      return;
+    }
+    setTrailBoth(t.slice(0, -1));
+    show(t[t.length - 1]);
+    pushed.current = Math.max(0, pushed.current - 1);
+  }, [show, setTrailBoth]);
+  // The Back button goes through the browser, so it and the browser's Back always agree.
+  const goBack = useCallback(() => {
+    if (pushed.current > 0) window.history.back();
+    else stepBack();
+  }, [stepBack]);
+  // X, Escape and the dimmed page: close every panel and take their history entries with them.
+  const dismissPanels = useCallback(() => {
+    const n = pushed.current;
+    closePanels();
+    if (n > 0) {
+      ignorePop.current = true;
+      window.history.go(-n);
+    }
+  }, [closePanels]);
+  useEffect(() => {
+    const onPop = () => {
+      if (ignorePop.current) {
+        ignorePop.current = false;
+        return;
+      }
+      if (current.current) stepBack();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [stepBack]);
+  // A new page starts with no trail: the entries the panels added are behind it now.
+  const path = usePathname();
+  useEffect(() => {
+    pushed.current = 0;
+    setTrailBoth([]);
+  }, [path, setTrailBoth]);
   // For the side panel evaluation (scripts/eval-panels.ts): it opens every panel through the same calls a click makes.
   useEffect(() => {
     (window as unknown as {__paceUi?: object}).__paceUi = {openBudget, openPerson, closePanels};
@@ -77,8 +153,8 @@ export function UiStore({children}: {children: ReactNode}) {
   const undecide = useCallback((id: string) => setDecided(d => d.filter(x => x !== id)), []);
 
   const value = useMemo(
-    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
-    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
+    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
+    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
