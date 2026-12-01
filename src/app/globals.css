@@ -273,7 +273,10 @@
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  background: var(--color-background-surface, #fff);
+  /* Plain white from the very first paint, like the white behind the logo. The surface token shows
+     dark gray on a Mac in dark mode until the Pace theme (light mode) loads, so it is not used here. */
+  color-scheme: light;
+  background: white;
   animation: pace-intro-out 400ms ease-out 3200ms both;
 }
 .pace-intro-logo {
