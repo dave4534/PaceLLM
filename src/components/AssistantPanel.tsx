@@ -36,7 +36,7 @@ import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark} from './budgets/parts';
-import {CheckIcon, CloseIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
+import {AssistantIcon, CheckIcon, CloseIcon, CopyIcon, RetryIcon, WaveIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {ForecastCard} from './ForecastCard';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
@@ -224,7 +224,7 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
         <LayoutHeader padding={4} hasDivider>
           <HStack hAlign="between" vAlign="center" gap={2}>
             <HStack gap={2} vAlign="center">
-              <Icon icon={SparkleIcon} color="accent" />
+              <Icon icon={AssistantIcon} color="accent" />
               <Heading level={2}>Pace Assistant</Heading>
             </HStack>
             <IconButton
@@ -251,7 +251,7 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
             emptyState={
               <EmptyState
                 isCompact
-                icon={<Icon icon={SparkleIcon} size="lg" color="accent" />}
+                icon={<Icon icon={AssistantIcon} size="lg" color="accent" />}
                 title="How can I help?"
                 description="Ask about a person or a budget, or tell me what to change. I work the screen for you, and nothing is saved until you say so."
                 actions={

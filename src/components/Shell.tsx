@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, type ReactNode} from 'react';
+import {type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {
@@ -19,7 +19,8 @@ import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {useUi} from '@/lib/ui';
 import {useResizable} from '@astryxdesign/core/Resizable';
-import {nav, SparkleIcon} from './icons';
+import {nav, AssistantIcon} from './icons';
+import {AssistantDock, useAssistantDock} from '@/lib/assistant-dock';
 import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
@@ -29,10 +30,18 @@ import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
 const noop = () => {};
 
 export function Shell({children}: {children: ReactNode}) {
+  return (
+    <AssistantDock>
+      <ShellFrame>{children}</ShellFrame>
+    </AssistantDock>
+  );
+}
+
+function ShellFrame({children}: {children: ReactNode}) {
   const path = usePathname();
   const onBudgets = path.startsWith('/budgets');
   const ui = useUi();
-  const [assistantOpen, setAssistantOpen] = useState(true);
+  const dock = useAssistantDock();
   useScrollbarsWhileScrolling();
   const assistantSize = useResizable({defaultSize: 340, minSize: 300, maxSize: 560, autoSaveId: 'pace-assistant'});
   // The end-user view is another tool's screen: no admin menu and no assistant.
@@ -76,7 +85,7 @@ export function Shell({children}: {children: ReactNode}) {
         content={children}
         // The complementary role also tells the assistant's screen tools to leave its own panel alone.
         end={
-          assistantOpen ? (
+          dock.isOpen ? (
             <LayoutPanel
               label="Pace Assistant"
               role="complementary"
@@ -84,7 +93,7 @@ export function Shell({children}: {children: ReactNode}) {
               hasDivider
               padding={0}
               isScrollable={false}>
-              <AssistantPanel onClose={() => setAssistantOpen(false)} />
+              <AssistantPanel onClose={dock.close} />
             </LayoutPanel>
           ) : (
             <LayoutPanel label="Pace Assistant" role="complementary" width={56} hasDivider padding={2} isScrollable={false}>
@@ -92,15 +101,15 @@ export function Shell({children}: {children: ReactNode}) {
                 variant="ghost"
                 label="Open Pace Assistant"
                 tooltip="Open Pace Assistant"
-                icon={<Icon icon={SparkleIcon} color="accent" />}
-                onClick={() => setAssistantOpen(true)}
+                icon={<Icon icon={AssistantIcon} color="accent" />}
+                onClick={dock.open}
               />
             </LayoutPanel>
           )
         }
       />
     </AppShell>
-    <WalkthroughHost openAssistant={() => setAssistantOpen(true)} />
+    <WalkthroughHost openAssistant={dock.open} />
     </AssistantProvider>
   );
 }

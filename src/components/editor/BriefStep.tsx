@@ -17,6 +17,7 @@ import {readBrief, type BriefResult} from '@/lib/brief';
 import {budgetSuggestions, type BudgetSuggestion} from '@/lib/suggestions';
 import {useBudgets} from '@/lib/store';
 import {BudgetSuggestionCard} from './BudgetSuggestionCard';
+import {useFoldAssistant} from '@/lib/assistant-dock';
 
 export type NewBudgetMode = 'brief' | 'manual';
 
@@ -42,6 +43,8 @@ export function BriefStep({
   onManual: () => void;
   onSuggestion: (s: BudgetSuggestion) => void;
 }) {
+  // The brief has its own AI, so Pace Assistant folds away while it is on screen (Dave, 2026-12-01).
+  useFoldAssistant();
   const router = useRouter();
   const {budgets} = useBudgets();
   const [text, setText] = useState(initialText);
