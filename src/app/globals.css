@@ -290,3 +290,14 @@
 @media (prefers-reduced-motion: reduce) {
   .pace-intro { display: none; }
 }
+
+/* Buttons on an Astryx Banner take the banner's colour, as in Astryx's own banner examples (Dave, 2026-12-01):
+   a darker tint of the banner, with the banner's text colour for the label and any icon (the Slack mark too).
+   The theme's solid gray secondary is for buttons on white and gray surfaces. Spot test: the side panel banner. */
+.astryx-banner .astryx-button[data-variant="secondary"] {
+  background-color: var(--color-overlay-pressed);
+}
+.astryx-banner[data-status="error"] .astryx-button[data-variant="secondary"] { color: var(--color-on-error-muted); }
+.astryx-banner[data-status="warning"] .astryx-button[data-variant="secondary"] { color: var(--color-on-warning-muted); }
+.astryx-banner[data-status="info"] .astryx-button[data-variant="secondary"] { color: var(--color-on-info-muted); }
+.astryx-banner[data-status="success"] .astryx-button[data-variant="secondary"] { color: var(--color-on-success-muted); }

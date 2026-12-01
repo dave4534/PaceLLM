@@ -209,6 +209,24 @@ async function budgetProblems(page: Page, b: BudgetRow): Promise<string[]> {
       const req = page.locator('.pace-side-panel').getByRole('button', {name: tip.action, exact: true});
       if (!(await req.locator('svg').count())) problems.push(`"${tip.action}" has no Slack icon`);
     }
+    // Astryx's Banner, with buttons in the banner's own colour: a tint of it, the label and icon in its text colour (Dave, 2026-12-01).
+    const tint = await page.evaluate(() => {
+      const banner = document.querySelector('.pace-side-panel .astryx-banner');
+      if (!banner) return ['the suggestion is not an Astryx Banner'];
+      const found: string[] = [];
+      const probe = document.createElement('i');
+      probe.style.color = `var(--color-on-${banner.getAttribute('data-status')}-muted)`;
+      banner.appendChild(probe);
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      for (const b of banner.querySelectorAll<HTMLElement>('button')) {
+        const st = getComputedStyle(b);
+        if (st.color !== ink) found.push(`banner button "${b.textContent?.trim()}" text is ${st.color}, not the banner's ${ink}`);
+        if (!st.backgroundColor.startsWith('rgba(')) found.push(`banner button "${b.textContent?.trim()}" is a solid ${st.backgroundColor}, not a tint of the banner`);
+      }
+      return found;
+    });
+    problems.push(...tint);
   } else if (/December's forecast is/.test(text)) problems.push('shows a suggestion banner the data does not call for');
   if (/Alert at \d+%/.test(text)) problems.push('shows the "Alert at …%" line (removed, Dave 2026-12-01)');
   problems.push(...(await chartProblems(page, budgetConsumption(b))));
