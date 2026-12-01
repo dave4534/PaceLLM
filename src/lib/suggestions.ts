@@ -6,7 +6,7 @@ import groupsJson from '../../data/groups.json';
 import membershipsJson from '../../data/memberships.json';
 import orgJson from '../../data/org.json';
 import kpisJson from '../../data/summary_kpis.json';
-import {groups, membersOf, people, personName, personSummaries, shortDate, type BudgetRow} from './data';
+import {groups, membersOf, people, personName, personSummaries, type BudgetRow} from './data';
 import {usd} from './format';
 
 const TODAY = '2026-11-30'; // the mock data's today (data/README.md)
@@ -22,7 +22,7 @@ export type BudgetSuggestion = {
   type: 'Per user' | 'Shared';
   action: 'Monitor' | 'Block';
   alertPercent: number;
-  why: string; // the inline note: why this is suggested, from the data
+  why: string; // the inline note: "Suggested because ...", 65 characters at most (Dave, 2026-12-01)
 };
 
 type RawGroup = {id: string; name: string; built_in?: boolean; created_at?: string; deleted_at?: string | null};
@@ -40,15 +40,6 @@ const median = (xs: number[]) => {
 };
 const consumedOf = (pid: string) => personSummaries.get(pid)?.consumed_usd ?? 0;
 
-const modelNames: Record<string, string> = {
-  'claude-sonnet-5-5': 'Claude Sonnet',
-  'claude-haiku-5-5': 'Claude Haiku',
-  'gpt-5': 'GPT-5',
-  'gpt-5-mini': 'GPT-5 mini',
-  'gemini-2-5-pro': 'Gemini Pro',
-  'gemini-2-5-flash': 'Gemini Flash',
-};
-
 function newGroups(rows: BudgetRow[]): BudgetSuggestion[] {
   return (groupsJson as RawGroup[])
     .filter(g => !g.built_in && !g.deleted_at && recent(g.created_at) && membersOf(g.id).length > 0)
@@ -65,7 +56,7 @@ function newGroups(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Created ${shortDate(g.created_at!)} with no budget. Its members consume about ${usd(typical)} a month.`,
+        why: `Suggested because it's new. Members consume about ${usd(typical)} a month.`,
       };
     });
 }
@@ -88,7 +79,7 @@ function newHires(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Joined ${shortDate(m.joined)}. Peers consume about ${usd(typical)} a month. A block keeps a new hire's usage in check.`,
+        why: `Suggested because they're new. Peers consume about ${usd(typical)} a month.`,
       };
     });
 }
@@ -114,7 +105,7 @@ function newAgents(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Created ${shortDate(s.created_at!)} with no budget. ${alike.length ? `Other ${modelNames[model] ?? model} agents` : 'Agents here'} consume about ${usd(typical)} a month.`,
+        why: `Suggested because it's new. Peers consume about ${usd(typical)} a month.`,
       };
     });
 }

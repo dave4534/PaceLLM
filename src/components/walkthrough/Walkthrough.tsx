@@ -42,7 +42,7 @@ export type WalkthroughProps<P extends string> = {
   // Opens a place in the app. Chips are hidden without it.
   onShowPlace?: (id: P) => void;
   avatarSrc: string;
-  // How long after landing the face appears, opening the guide the first time. 0 shows it straight away.
+  // How long after landing the face appears and opens the guide. 0 shows it straight away.
   appearAfterMs?: number;
   // Finds the element the face starts above (Settings in the side menu): left-aligned with it, 32 px above it.
   startAbove?: () => Element | null | undefined;
@@ -184,12 +184,10 @@ export function Walkthrough<P extends string>({
   useEffect(() => {
     if (appearAfterMs <= 0) return;
     const timer = window.setTimeout(() => {
+      // Every visit, the guide opens on its own when the face appears.
       setVisible(true);
-      // The first time, the guide opens on its own. After that, only the face comes back.
-      if (!initial.seen) {
-        setOpen(true);
-        setSeen(true);
-      }
+      setOpen(true);
+      setSeen(true);
     }, appearAfterMs);
     return () => window.clearTimeout(timer);
   }, [appearAfterMs, initial.seen]);

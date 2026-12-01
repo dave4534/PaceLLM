@@ -82,7 +82,7 @@ export function ConsumptionChart({
           <Tooltip content={<ConsumptionTip rows={rows} mode={mode} series={series} />} cursor={{stroke: grid}} />
           {parts.now && <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />}
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          {cumulative && parts.reset && <ReferenceLine x={DEC_1} stroke="none" label={{value: 'Budgets reset', position: 'insideTopLeft', ...labelStyle}} />}
+          {cumulative && parts.reset && <ReferenceLine x={DEC_1} stroke="none" label={{value: 'Budgets reset', position: 'insideBottomLeft', ...labelStyle}} />}
           {/* The monthly limit, stepping up when budgets reset on Dec 1. */}
           {withLimit && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
           {withLimit && (
