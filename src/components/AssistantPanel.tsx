@@ -38,6 +38,7 @@ import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark} from './budgets/parts';
 import {CheckIcon, CloseIcon, CopyIcon, RetryIcon, SparkleIcon, WaveIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
+import {ForecastCard} from './ForecastCard';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -75,6 +76,7 @@ function CopyButton({text}: {text: string}) {
 function CardView({card}: {card: ChatCard}) {
   const {budgets, byId} = useBudgets();
   const ui = useUi();
+  if (card.kind === 'forecast') return <ForecastCard view={card.view} ids={card.ids} />;
   if (card.kind === 'person') {
     const v = viewPerson(card.id, budgets);
     const name = personName(card.id);

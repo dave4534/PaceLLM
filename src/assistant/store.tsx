@@ -18,6 +18,7 @@ import {
   type BudgetRow,
 } from '@/lib/data';
 import {impactOf, viewPerson} from '@/lib/engine';
+import {budgetDecember, limitAdvice, personDecember} from '@/lib/forecast';
 import {explain} from '@/lib/explain';
 import {usd} from '@/lib/format';
 import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
@@ -29,7 +30,8 @@ import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-
 import {stepLabels} from './tools';
 
 export type Step = {id: string; name: string; target?: string; status: 'running' | 'complete' | 'error'; error?: string};
-export type Card = {kind: 'person' | 'budget'; id: string};
+export type ForecastView = 'people' | 'budgets' | 'budget' | 'company' | 'limit';
+export type Card = {kind: 'person' | 'budget'; id: string} | {kind: 'forecast'; id: string; view: ForecastView; ids: string[]};
 export type Item =
   | {id: string; role: 'user'; text: string}
   | {
@@ -414,6 +416,80 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const label = text('label');
         const visible = controlSummary(80).some(c => norm(c).startsWith(norm(label)));
         return visible ? {ok: true, button: label} : {ok: false, error: `No visible control called "${label}".`, visible: controlSummary(40)};
+      }
+      case 'showForecast': {
+        const view = text('view') as ForecastView;
+        const list = s.budgets;
+        const names = Array.isArray(input.names) ? (input.names as unknown[]).map(String).filter(Boolean) : [];
+        const card = (ids: string[]): Card => ({kind: 'forecast', id: uid(), view, ids});
+        const dec = (n: number | null) => (n ? `Dec ${n}` : null);
+        if (view === 'people') {
+          let ids: string[];
+          if (names.length) {
+            ids = [];
+            for (const n of names) {
+              const {id, close} = findPerson(n);
+              if (!id) return noPerson(n, close);
+              ids.push(id);
+            }
+          } else ids = topUsers(list, Math.min(Math.max(Number(input.top) || 6, 1), 10)).map(t => t.id);
+          const rows = ids.slice(0, 10).map(id => personDecember(id, list));
+          return {
+            ok: true,
+            card: card(rows.map(r => r.id)),
+            december: rows.map(r => `${r.name}: ${usd(r.forecastUsd)} forecast against a ${usd(r.limitUsd)} limit (${r.percent}%)`),
+            passTheirLimit: rows.filter(r => r.percent > 100).length,
+          };
+        }
+        if (view === 'budgets') {
+          let rows;
+          if (names.length) {
+            rows = [];
+            for (const n of names) {
+              const {budget: b, close} = findBudget(n);
+              if (!b) return noBudget(n, close);
+              rows.push(budgetDecember(b));
+            }
+          } else {
+            rows = list
+              .filter(b => b.type === 'Shared' && b.people > 0)
+              .map(budgetDecember)
+              .filter(f => f.percent >= 80)
+              .sort((a, z) => z.percent - a.percent)
+              .slice(0, 10);
+          }
+          return {
+            ok: true,
+            card: card(rows.map(r => r.id)),
+            december: rows.map(r => `${r.name}: ${usd(r.forecastUsd)} forecast against ${usd(r.limitUsd)} (${r.percent}%)${r.runsOutDay ? `, passes it on Dec ${r.runsOutDay}` : ''}`),
+          };
+        }
+        if (view === 'company') {
+          const everyone = list.find(b => b.id === 'b_everyone_shared');
+          if (!everyone) return {ok: false, error: 'Everyone · Shared is not in the list.'};
+          const f = budgetDecember(everyone);
+          return {ok: true, card: card([everyone.id]), december: `${usd(f.forecastUsd)} forecast against the ${usd(f.limitUsd)} Everyone · Shared limit`, passesItOn: dec(f.runsOutDay)};
+        }
+        const {budget: b, close} = findBudget(names[0] ?? '');
+        if (!b) return noBudget(names[0] ?? '', close);
+        if (view === 'budget') {
+          if (b.type !== 'Shared') return {ok: false, error: `${b.name} is per user, so it has no single line to run out. Use view "people" or "limit".`};
+          const f = budgetDecember(b);
+          return {ok: true, card: card([b.id]), december: `${usd(f.forecastUsd)} forecast against ${usd(f.limitUsd)}`, runsOutOn: dec(f.runsOutDay), atLimit: b.action};
+        }
+        if (view === 'limit') {
+          const a = limitAdvice(b, list);
+          return {
+            ok: true,
+            card: card([b.id]),
+            limitNow: `${usd(a.limitUsd)}${a.type === 'Per user' ? ' each' : ''}`,
+            forecast: a.type === 'Per user' ? `${usd(a.forecastUsd)} covers nine in ten of the ${a.people} people it applies to` : usd(a.forecastUsd),
+            suggested: `${usd(a.suggestedUsd)}${a.type === 'Per user' ? ' each' : ''}`,
+            peoplePastTheLimitNow: a.type === 'Per user' ? a.overNow : undefined,
+            peoplePastTheSuggestedLimit: a.type === 'Per user' ? a.overSuggested : undefined,
+          };
+        }
+        return {ok: false, error: `Unknown view "${view}".`};
       }
       case 'showPersonCard': {
         const {id, close} = findPerson(text('person'));

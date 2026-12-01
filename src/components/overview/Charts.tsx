@@ -176,7 +176,9 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
 }
 
 // Each budget's consumption against its limit: the bar is consumed, the dotted line at 100% is the limit (wireframe A).
-export function BudgetBulletChart({rows}: {rows: BudgetBar[]}) {
+// Also used for the December forecast cards in Pace Assistant, with narrower labels to fit the chat.
+type BulletRow = Pick<BudgetBar, 'id' | 'name' | 'consumedUsd' | 'limitUsd' | 'percent'>;
+export function BudgetBulletChart({rows, nameWidth = 210, valueWidth = 150}: {rows: BulletRow[]; nameWidth?: number; valueWidth?: number}) {
   const data = rows.map(r => ({...r, shown: Math.min(r.percent, 150)}));
   return (
     <VStack gap={2}>
@@ -186,8 +188,8 @@ export function BudgetBulletChart({rows}: {rows: BudgetBar[]}) {
       <ResponsiveContainer width="100%" height={rows.length * 34 + 16} initialDimension={{width: 360, height: rows.length * 34 + 16}}>
         <BarChart data={data} layout="vertical" margin={{top: 4, right: 4, left: 0, bottom: 4}} barSize={12} accessibilityLayer={false}>
           <XAxis type="number" hide domain={[0, 150]} />
-          <YAxis type="category" dataKey="name" yAxisId="left" tick={tick} axisLine={false} tickLine={false} width={210} />
-          <YAxis type="category" dataKey="id" yAxisId="right" orientation="right" tick={tick} axisLine={false} tickLine={false} width={150}
+          <YAxis type="category" dataKey="name" yAxisId="left" tick={tick} axisLine={false} tickLine={false} width={nameWidth} />
+          <YAxis type="category" dataKey="id" yAxisId="right" orientation="right" tick={tick} axisLine={false} tickLine={false} width={valueWidth}
             tickFormatter={(id: string) => {
               const r = rows.find(x => x.id === id);
               return r ? `${usd(r.consumedUsd)} of ${usd(r.limitUsd)}` : "";
@@ -321,6 +323,52 @@ export function BudgetForecastChart({budget}: {budget: BudgetRow}) {
         Solid: consumed to Nov {last.day}. Dashed: the {usd(budget.limitUsd)} limit.
         {hit && budget.action === 'Block' ? ` Shaded: blocked from Nov ${hit.day} to Dec 1.` : ''}
       </Text>
+    </VStack>
+  );
+}
+
+// One shared budget's December forecast against its limit: a dashed line, blue until it passes the limit,
+// with the blocked stretch shaded when the budget blocks. Used by Pace Assistant's forecast card.
+export function DecemberLineChart({name, series, limitUsd, runsOutDay, blocks}: {name: string; series: {day: number; usd: number}[]; limitUsd: number; runsOutDay: number | null; blocks: boolean}) {
+  const end = series[series.length - 1];
+  const peak = Math.max(limitUsd, end.usd) * 1.05;
+  const step = Math.pow(10, Math.floor(Math.log10(peak))) / 2;
+  const top = Math.ceil(peak / step) * step;
+  // Blue until the forecast passes the limit, red from there on, as on the Overview.
+  const data = [{day: 0, usd: 0}, ...series].map(p => ({
+    day: p.day,
+    under: !runsOutDay || p.day <= runsOutDay ? p.usd : undefined,
+    over: runsOutDay && p.day >= runsOutDay ? p.usd : undefined,
+  }));
+  return (
+    <VStack gap={2}>
+      <VisuallyHidden as="p">
+        Line chart. {name} is forecast to reach {usd(end.usd)} by Dec 31 against a limit of {usd(limitUsd)}.
+        {runsOutDay ? ` It passes the limit on Dec ${runsOutDay}.` : ' It stays under the limit.'}
+      </VisuallyHidden>
+      <ResponsiveContainer width="100%" height={180} initialDimension={{width: 360, height: 180}}>
+        <LineChart data={data} margin={{top: 8, right: 12, left: 0, bottom: 4}} accessibilityLayer={false}>
+          <CartesianGrid horizontal vertical={false} stroke={grid} />
+          <XAxis dataKey="day" type="number" domain={[0, 31]} ticks={[1, 8, 15, 22, 31]} tickFormatter={(v: number) => `Dec ${v}`} tick={tick} axisLine={false} tickLine={false} />
+          <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
+          {runsOutDay && blocks && <ReferenceArea x1={runsOutDay} x2={31} fill={alarm} fillOpacity={0.12} />}
+          <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 3" />
+          <Line type="linear" dataKey="under" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
+          {runsOutDay && <Line type="linear" dataKey="over" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
+        </LineChart>
+      </ResponsiveContainer>
+      <Legend
+        items={[
+          {label: 'Forecast', kind: 'dashed', color: line},
+          ...(runsOutDay ? [{label: 'Over limit', kind: 'dashed' as const, color: alarm}] : []),
+          {label: `Limit ${compactUsd(limitUsd)}`, kind: 'dotted', color: ink},
+        ]}
+      />
+      {runsOutDay && blocks && (
+        <Text type="supporting" color="secondary">
+          Shaded: blocked from Dec {runsOutDay} to Jan 1.
+        </Text>
+      )}
     </VStack>
   );
 }
