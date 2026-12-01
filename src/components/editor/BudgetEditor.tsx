@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useMemo, useState, type ReactNode} from 'react';
+import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -86,6 +86,17 @@ export function BudgetEditor({
 }) {
   const router = useRouter();
   const toast = useToast();
+  // The form and Budget impact sit side by side only when the middle pane has room for both
+  // (a form column of at least 440 px beside the 320 px panel); otherwise the panel goes under the form.
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const [isNarrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = layoutRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 760));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const {budgets, save} = useBudgets();
   const [draft, setDraft] = useState<Draft>(initial);
   // A field shows its error once the admin has typed in it or left it, never before.
@@ -271,9 +282,27 @@ export function BudgetEditor({
     setPreviewAt(a.percent);
   };
 
+  const impactPanel = (
+    <BudgetImpact
+      draft={draft}
+      row={row}
+      impact={impact}
+      before={budgets}
+      after={after}
+      original={original}
+      duplicate={duplicate}
+      needsSignOff={needsSignOff}
+      betterPreset={betterPreset}
+      onUsePreset={amount => set({limit: amount})}
+      onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
+      onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
+    />
+  );
+
   return (
     <>
       <Layout
+        ref={layoutRef}
         header={
           <LayoutHeader padding={6} paddingBlockEnd={4}>
             <VStack gap={3}>
@@ -644,6 +673,12 @@ export function BudgetEditor({
                 )}
               </FormSection>
 
+              {isNarrow && (
+                <VStack role="region" aria-label="Budget impact">
+                  {impactPanel}
+                </VStack>
+              )}
+
               {mode === 'edit' && (
                 <Text type="supporting" color="secondary">
                   Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
@@ -653,25 +688,15 @@ export function BudgetEditor({
           </LayoutContent>
         }
         // Stays in place while the form scrolls. The space to its left and under it is the same 24 px.
+        // When the middle pane is too narrow for both, Budget impact moves under the form instead.
         end={
-          <LayoutPanel label="Budget impact" role="region" width={320} padding={0}>
-            <VStack height="100%" paddingBlock={6} paddingInlineEnd={6}>
-              <BudgetImpact
-                draft={draft}
-                row={row}
-                impact={impact}
-                before={budgets}
-                after={after}
-                original={original}
-                duplicate={duplicate}
-                needsSignOff={needsSignOff}
-                betterPreset={betterPreset}
-                onUsePreset={amount => set({limit: amount})}
-                onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
-                onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
-              />
-            </VStack>
-          </LayoutPanel>
+          isNarrow ? undefined : (
+            <LayoutPanel label="Budget impact" role="region" width={320} padding={0}>
+              <VStack height="100%" paddingBlock={6} paddingInlineEnd={6}>
+                {impactPanel}
+              </VStack>
+            </LayoutPanel>
+          )
         }
       />
       <AddAlertDialog
