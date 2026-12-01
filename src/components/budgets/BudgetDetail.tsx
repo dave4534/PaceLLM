@@ -7,6 +7,7 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Card} from '@astryxdesign/core/Card';
+import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {NavButton} from '@/components/NavButton';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -77,22 +78,23 @@ export function BudgetDetail({
         content={
           <LayoutContent padding={6}>
             <VStack gap={5} maxWidth={880}>
-              {/* Same inline banner as the person panel, red when it is critical, orange as a warning. */}
+              {/* Astryx's own Banner (Dave, 2026-12-01): its buttons take the banner's colour, as in Astryx's examples,
+                  and the Slack mark is the same colour as the text. Spot test in this panel first. */}
               {tip && (
-                <Card variant={tip.level === 'critical' ? 'red' : 'orange'} padding={3}>
-                  <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                    <HStack gap={2} vAlign="center">
-                      <Icon icon={tip.level === 'critical' ? FlagIcon : WarningIcon} />
-                      <Text weight="medium">{tip.text}</Text>
-                    </HStack>
+                <Banner
+                  status={tip.level === 'critical' ? 'error' : 'warning'}
+                  icon={<Icon icon={tip.level === 'critical' ? FlagIcon : WarningIcon} />}
+                  title={tip.text}
+                  collapsible={false}
+                  endContent={
                     <HStack gap={2}>
                       <NavButton size="sm" variant="secondary" label="Edit budget" href={`/budgets/${b.id}/edit`} />
                       {requested.includes(b.id) ? (
-                        <Button size="sm" variant="approve" label="Requested" icon={<Icon icon={SlackIcon} />} isDisabled />
+                        <Button size="sm" variant="secondary" label="Requested" icon={<Icon icon={SlackIcon} />} isDisabled />
                       ) : (
                         <Button
                           size="sm"
-                          variant="approve"
+                          variant="secondary"
                           label={tip.action}
                           icon={tip.needsSignOff ? <Icon icon={SlackIcon} /> : undefined}
                           tooltip={tip.needsSignOff ? `More than ${usd(SIGN_OFF_ABOVE)} extra a month, so finance signs off` : undefined}
@@ -100,8 +102,8 @@ export function BudgetDetail({
                         />
                       )}
                     </HStack>
-                  </HStack>
-                </Card>
+                  }
+                />
               )}
               <PanelConsumption name={b.name} series={budgetConsumption(b)} />
               {/* The budget itself, in a card like the other sections. */}
