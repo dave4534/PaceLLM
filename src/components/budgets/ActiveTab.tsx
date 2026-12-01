@@ -31,7 +31,7 @@ import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
 import {useUi} from '@/lib/ui';
-import {BudgetsIcon, MoreIcon} from '../icons';
+import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DuplicateIcon, LinkIcon, DeleteIcon} from '../icons';
 import {Consumed, KindMark} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -162,13 +162,13 @@ export function ActiveTab({
           icon={<Icon icon={MoreIcon} />}
           alignment="end"
           items={[
-            {label: 'View details', onClick: () => open(b)},
-            {label: 'Edit budget', onClick: () => router.push(`/budgets/${b.id}/edit`)},
-            {label: 'Duplicate', onClick: () => router.push(`/budgets/new?from=${b.id}`)},
-            {label: 'Copy link', onClick: () => toast({body: 'Link copied.'})},
+            {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
+            {label: 'Edit budget', icon: <Icon icon={EditIcon} />, onClick: () => router.push(`/budgets/${b.id}/edit`)},
+            {label: 'Duplicate', icon: <Icon icon={DuplicateIcon} />, onClick: () => router.push(`/budgets/new?from=${b.id}`)},
+            {label: 'Copy link', icon: <Icon icon={LinkIcon} />, onClick: () => toast({body: 'Link copied.'})},
             ...(b.source === 'default'
               ? []
-              : [{type: 'divider' as const}, {label: 'Delete budget', variant: 'destructive' as const, onClick: () => onDelete(b)}]),
+              : [{type: 'divider' as const}, {label: 'Delete budget', icon: <Icon icon={DeleteIcon} />, variant: 'destructive' as const, onClick: () => onDelete(b)}]),
           ]}
         />
         </HStack>

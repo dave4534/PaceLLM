@@ -43,6 +43,14 @@ import {
   PencilSimple,
   ArrowSquareRight,
   SquaresFour,
+  Eye,
+  Trash,
+  LinkSimple,
+  ArrowUUpLeft,
+  CurrencyDollar,
+  ClockCountdown,
+  XCircle,
+  CopySimple,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -112,20 +120,12 @@ export const EditIcon = regular(PencilSimple);
 // The one solid icon outside the menu: the empty Budget impact panel (Dave, 2026-11-30).
 export const TelescopeFillIcon = fill(Binoculars);
 
-// The real Slack mark, drawn in one colour as a duotone: two pieces solid, two at 40%.
+// The Slack mark in one colour, so it takes the text colour of the button it sits in.
+// The same mark as the Submit request button in Dave's appcharge prototype (Dave, 2026-12-01).
 export function SlackIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 122.8 122.8" fill="currentColor" aria-hidden="true" {...props}>
-      <path
-        opacity="0.4"
-        d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"
-      />
-      <path d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z" />
-      <path
-        opacity="0.4"
-        d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"
-      />
-      <path d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" />
     </svg>
   );
 }
@@ -133,3 +133,13 @@ export function SlackIcon(props: SVGProps<SVGSVGElement>) {
 export const OpenIcon = fill(ArrowSquareRight);
 // Customize the Overview: a grid of tiles, so it doesn't read as Settings.
 export const CustomizeIcon = regular(SquaresFour);
+
+// Overflow menu items (Dave, 2026-12-01): every item in every row menu has a regular icon on its left.
+export const ViewIcon = regular(Eye);
+export const DeleteIcon = regular(Trash);
+export const LinkIcon = regular(LinkSimple);
+export const UndoIcon = regular(ArrowUUpLeft);
+export const AmountIcon = regular(CurrencyDollar);
+export const SnoozeIcon = regular(ClockCountdown);
+export const DeclineIcon = regular(XCircle);
+export const DuplicateIcon = regular(CopySimple);

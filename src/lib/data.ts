@@ -6,6 +6,7 @@ import summaryPeopleJson from '../../data/summary_people.json';
 import membershipsJson from '../../data/memberships.json';
 import requestsJson from '../../data/requests.json';
 import actionsJson from '../../data/agent_actions.json';
+import orgJson from '../../data/org.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -243,7 +244,7 @@ export type AgentAction = {
   id: string;
   date: string;
   type: string;
-  about: {person?: string; budget?: string; source?: string};
+  about: {person?: string; budget?: string; source?: string; group?: string};
   what_happened: string;
   what_the_agent_did: string;
   agent_did_short: string;
@@ -275,4 +276,20 @@ export function escalationReason(r: Request): string {
     return 'Needs your approval: above the 25% the agent may approve alone';
   }
   return 'Needs your approval: outside what the agent may approve alone';
+}
+
+// Who an agent action is about, for the Resolved by agent tab (Dave, 2026-12-01): the person who
+// asked when there was a request, otherwise the person, agent or group it concerns.
+const sourceNames = new Map(
+  // Agents drop the word "agent", as in the Overview's Top agents: the avatar already says it.
+  (orgJson as unknown as {sources: {id: string; name: string}[]}).sources.map(x => [x.id, x.name.replace(/ agent$/, '')]),
+);
+export function actionWho(a: AgentAction): {id: string; name: string} {
+  const asked = a.request ? requests.find(r => r.id === a.request)?.requester : undefined;
+  const person = asked ?? a.about.person;
+  if (person) return {id: person, name: personName(person)};
+  if (a.about.source) return {id: a.about.source, name: sourceNames.get(a.about.source) ?? a.about.source};
+  const group = a.about.group ?? (a.about.budget ? budgetById.get(a.about.budget)?.groupIds[0] : undefined);
+  if (group) return {id: group, name: groups.get(group)?.name ?? group};
+  return {id: 'org', name: 'Everyone'};
 }
