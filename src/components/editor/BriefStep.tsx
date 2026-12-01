@@ -120,7 +120,7 @@ export function BriefStep({
             {suggestions.length > 0 && (
               <VStack gap={4} width="100%" maxWidth={1200}>
                 <VStack gap={0.5}>
-                  <Heading level={2}>Suggested rules</Heading>
+                  <Heading level={2}>Suggested budgets</Heading>
                   <Text color="secondary">Based on recent activity</Text>
                 </VStack>
                 <Grid columns={{minWidth: 260, max: 4}} gap={6}>

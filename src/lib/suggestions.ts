@@ -1,4 +1,4 @@
-// "Suggested rules" on New budget: budgets the product suggests from recent activity.
+// "Suggested budgets" on New budget: budgets the product suggests from recent activity.
 // Three reasons, all read from data/: a group created in the last two weeks with no budget of its own,
 // a new hire (joined the org in the last two weeks), and an agent created in the last two weeks.
 // Every card on the page is drawn from one of these, so this list is the single source of truth.

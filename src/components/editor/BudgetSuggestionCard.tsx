@@ -1,6 +1,6 @@
 'use client';
 
-// One suggested budget under "Suggested rules" on New budget. Every card there is this component,
+// One suggested budget under "Suggested budgets" on New budget. Every card there is this component,
 // fed by budgetSuggestions() in src/lib/suggestions.ts, so they all look and read the same.
 // Composed from Astryx parts (listed in docs/composed-parts.md): who it is for, the amount in large type,
 // a chip for each setting, then a light gray note with a dark gray light bulb saying why it is suggested.

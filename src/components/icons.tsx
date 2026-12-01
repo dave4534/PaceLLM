@@ -110,7 +110,7 @@ export const SearchIcon = regular(MagnifyingGlass);
 export const PlusIcon = regular(Plus);
 export const SparkleIcon = regular(Sparkle);
 // One solid four-point sparkle, for the why-note on a suggested budget (Dave, 2026-12-01).
-// Why a budget is suggested, on the Suggested rules cards (Dave, 2026-12-01).
+// Why a budget is suggested, on the Suggested budgets cards (Dave, 2026-12-01).
 export const SuggestedIcon = regular(Lightbulb);
 // Pace Assistant's own mark: one four-point sparkle, regular weight (Dave, 2026-12-01).
 export const AssistantIcon = regular(StarFour);

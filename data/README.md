@@ -92,7 +92,7 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 
 ## New this week
 
-New budget's "Suggested rules" cards read these: Revenue ops (group, Nov 27), Lea Novak (joined Nov 25), and two agents with no usage yet: Release notes agent (Sam Ortiz, Nov 26) and Lead scoring agent (Revenue ops, Nov 28). Groups and sources carry a `created_at` date.
+New budget's "Suggested budgets" cards read these: Revenue ops (group, Nov 27), Lea Novak (joined Nov 25), and two agents with no usage yet: Release notes agent (Sam Ortiz, Nov 26) and Lead scoring agent (Revenue ops, Nov 28). Groups and sources carry a `created_at` date.
 
 ## Budget agent
 

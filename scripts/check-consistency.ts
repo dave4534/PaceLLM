@@ -224,7 +224,7 @@ for (const r of openRequests) {
   }
 }
 
-// Suggested rules on New budget (Dave, 2026-12-01): a mix of a group, a person and an agent, each read from
+// Suggested budgets on New budget (Dave, 2026-12-01): a mix of a group, a person and an agent, each read from
 // data/, none of them already budgeted, and the amount on the card is the amount the form opens with.
 {
   const list = budgetSuggestions(budgets);
