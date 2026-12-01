@@ -23,7 +23,8 @@ import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
-import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
+import {Popover} from '@astryxdesign/core/Popover';
+import {List, ListItem} from '@astryxdesign/core/List';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {useToast} from '@astryxdesign/core/Toast';
 import {Spinner} from '@astryxdesign/core/Spinner';
@@ -31,9 +32,9 @@ import {agentOwnerName, agents, firstName, groups, membersOf, people, type Budge
 import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
-import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft, type Version} from '@/lib/draft';
+import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft} from '@/lib/draft';
 import type {BriefInfo} from '@/lib/brief';
-import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, ChevronDownIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
 import {ModeSwitch} from './BriefStep';
@@ -129,10 +130,6 @@ export function BudgetEditor({
     router.push('/budgets');
   };
   const versions = useMemo(() => (original ? versionsOf(original) : []), [original]);
-  const loadVersion = (v: Version) => {
-    set({limit: v.limit, action: draft.hardCap ? 'Block' : v.action});
-    toast({body: `Version ${v.n} loaded: ${usd(v.limit)}, ${v.action}. Nothing changes until you save.`});
-  };
 
   const person = draft.target?.kind === 'person';
   const agent = draft.target?.kind === 'agent';
@@ -323,10 +320,11 @@ export function BudgetEditor({
                   )}
                   {/* Says what the red asterisk beside a label means. */}
                   <Text type="supporting" color="secondary">
+                    Fields marked{' '}
                     <Text type="supporting" color="negative">
                       *
                     </Text>{' '}
-                    Required
+                    are required
                   </Text>
                 </VStack>
                 {onBrief && (
@@ -345,39 +343,48 @@ export function BudgetEditor({
                   )}
                   <Button label="Cancel" onClick={leave} />
                   {original && (
-                    <DropdownMenu
-                      button={{label: 'Version history', icon: <Icon icon={HistoryIcon} />}}
+                    // Read only: the history shows who changed what and when. Rows can't be loaded back (Dave, 2026-12-01).
+                    <Popover
+                      label="Version history"
                       alignment="end"
-                      menuWidth={300}
-                      items={[
-                        {
-                          label: 'Current version',
-                          description: `${usd(original.limitUsd)} · ${original.action} · in effect now`,
-                          icon: <Icon icon={CheckIcon} color="accent" />,
-                          endContent: (
-                            <Text type="supporting" color="secondary">
-                              v{versions.length + 1}
-                            </Text>
-                          ),
-                          onClick: () => loadVersion({n: versions.length + 1, when: '', by: '', byId: '', limit: original.limitUsd, action: original.action}),
-                        },
-                        {
-                          type: 'section',
-                          title: `${versions.length} autosave versions`,
-                          items: versions.map(v => ({
-                            label: v.when,
-                            description: `${v.by} · ${usd(v.limit)} · ${v.action}`,
-                            icon: <EntityAvatar id={v.byId} name={v.by} size={24} />,
-                            endContent: (
+                      width={300}
+                      padding={1}
+                      content={
+                        <List density="compact">
+                          <ListItem
+                            label="Current version"
+                            description={`${usd(original.limitUsd)} · ${original.action} · in effect now`}
+                            startContent={<Icon icon={CheckIcon} color="accent" />}
+                            endContent={
                               <Text type="supporting" color="secondary">
-                                v{v.n}
+                                v{versions.length + 1}
                               </Text>
-                            ),
-                            onClick: () => loadVersion(v),
-                          })),
-                        },
-                      ]}
-                    />
+                            }
+                          />
+                          <ListItem
+                            label={
+                              <Text type="supporting" color="secondary">
+                                {versions.length} autosave versions
+                              </Text>
+                            }
+                          />
+                          {versions.map(v => (
+                            <ListItem
+                              key={v.n}
+                              label={v.when}
+                              description={`${v.by} · ${usd(v.limit)} · ${v.action}`}
+                              startContent={<EntityAvatar id={v.byId} name={v.by} size={24} />}
+                              endContent={
+                                <Text type="supporting" color="secondary">
+                                  v{v.n}
+                                </Text>
+                              }
+                            />
+                          ))}
+                        </List>
+                      }>
+                      <Button label="Version history" icon={<Icon icon={HistoryIcon} />} endContent={<Icon icon={ChevronDownIcon} size="sm" />} />
+                    </Popover>
                   )}
                   <Button
                     variant="primary"
