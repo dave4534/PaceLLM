@@ -8,6 +8,7 @@ import requestsJson from '../../data/requests.json';
 import actionsJson from '../../data/agent_actions.json';
 import orgJson from '../../data/org.json';
 import alertsSentJson from '../../data/alerts_sent.json';
+import summaryKpisJson from '../../data/summary_kpis.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -21,10 +22,11 @@ export type BudgetRow = {
   id: string;
   name: string;
   source: 'default' | 'group' | 'override';
-  kind: 'Org-wide' | 'Group' | 'Person';
+  kind: 'Org-wide' | 'Group' | 'Person' | 'Agent';
   appliesTo: string;
   groupIds: string[];
   personIds: string[];
+  agentIds?: string[]; // a budget on an agent's own usage
   people: number;
   type: 'Per user' | 'Shared';
   limitUsd: number;
@@ -287,6 +289,20 @@ const sourceNames = new Map(
   // Agents drop the word "agent", as in the Overview's Top agents: the avatar already says it.
   (orgJson as unknown as {sources: {id: string; name: string}[]}).sources.map(x => [x.id, x.name.replace(/ agent$/, '')]),
 );
+// Agents a budget can apply to (Dave, 2026-12-01): an agent's own budget counts only that agent's usage.
+type RawSource = {id: string; name: string; type: string; owner?: {group?: string; person?: string}};
+export const agents = new Map(
+  (orgJson as unknown as {sources: RawSource[]}).sources.filter(s => s.type === 'agent').map(s => [s.id, s]),
+);
+const bySourceUsd = (summaryKpisJson as unknown as {consumed_by_source_usd: Record<string, number>}).consumed_by_source_usd;
+export function agentConsumed(agentId: string): number {
+  return bySourceUsd[agentId] ?? 0;
+}
+export function agentOwnerName(agentId: string): string {
+  const o = agents.get(agentId)?.owner;
+  return o?.group ? (groups.get(o.group)?.name ?? '') : o?.person ? personName(o.person) : '';
+}
+
 export function actionWho(a: AgentAction): {id: string; name: string} {
   const asked = a.request ? requests.find(r => r.id === a.request)?.requester : undefined;
   const person = asked ?? a.about.person;

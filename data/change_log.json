@@ -323,5 +323,26 @@
     "what": "person_added",
     "person": "p_lea",
     "note": "Lea joined Sales and marketing. Full $30 for November."
+  },
+  {
+    "date": "2026-11-26",
+    "who": "p_sam",
+    "what": "agent_created",
+    "source": "a_release_notes",
+    "note": "Sam's new agent. No budget of its own yet; its usage would count as Sam's."
+  },
+  {
+    "date": "2026-11-27",
+    "who": "p_alex",
+    "what": "group_created",
+    "group": "g_revops",
+    "note": "8 people from Sales and marketing. No budget of its own yet."
+  },
+  {
+    "date": "2026-11-28",
+    "who": "p_alex",
+    "what": "agent_created",
+    "source": "a_lead_scoring",
+    "note": "Owned by Revenue ops. No budget of its own yet."
   }
 ]

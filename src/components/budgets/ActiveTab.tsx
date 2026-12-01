@@ -36,7 +36,7 @@ import {Consumed, KindMark} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const statusFilters: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit'];
-const kinds = ['All', 'Org-wide', 'Group', 'Person'];
+const kinds = ['All', 'Org-wide', 'Group', 'Person', 'Agent'];
 const types = ['All', 'Per user', 'Shared'];
 const actions = ['All', 'Monitor', 'Block'];
 

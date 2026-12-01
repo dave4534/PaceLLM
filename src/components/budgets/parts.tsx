@@ -15,6 +15,7 @@ export function KindMark({budget, size}: {budget: BudgetRow; size?: AvatarSize})
   if (budget.kind === 'Person' && budget.personIds[0]) {
     return <EntityAvatar id={budget.personIds[0]} name={personName(budget.personIds[0])} size={size} />;
   }
+  if (budget.agentIds?.[0]) return <EntityAvatar id={budget.agentIds[0]} kind="agent" name={budget.appliesTo} size={size} />;
   if (budget.kind === 'Org-wide') return <EntityAvatar id="org" kind="org" name="Everyone" size={size} />;
   const g = budget.groupIds[0] ?? budget.id;
   return <EntityAvatar id={g} kind="group" name={budget.appliesTo} size={size} />;

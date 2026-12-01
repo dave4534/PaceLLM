@@ -135,7 +135,8 @@
       "models": [
         "gpt-5",
         "gpt-5-mini"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "claude",
@@ -144,7 +145,8 @@
       "models": [
         "claude-sonnet-5-5",
         "claude-haiku-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "gemini",
@@ -153,7 +155,8 @@
       "models": [
         "gemini-2-5-pro",
         "gemini-2-5-flash"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "cursor",
@@ -162,7 +165,8 @@
       "models": [
         "claude-sonnet-5-5",
         "gpt-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "copilot",
@@ -171,7 +175,8 @@
       "models": [
         "gpt-5-mini",
         "claude-haiku-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "a_log_summarizer",
@@ -182,7 +187,8 @@
       },
       "models": [
         "claude-sonnet-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "a_code_review",
@@ -193,7 +199,8 @@
       },
       "models": [
         "claude-sonnet-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "a_meeting_notes",
@@ -204,7 +211,8 @@
       },
       "models": [
         "claude-haiku-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "a_ticket_triage",
@@ -215,7 +223,8 @@
       },
       "models": [
         "gpt-5-mini"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "a_campaign",
@@ -226,7 +235,32 @@
       },
       "models": [
         "gpt-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
+    },
+    {
+      "id": "a_release_notes",
+      "name": "Release notes agent",
+      "type": "agent",
+      "owner": {
+        "person": "p_sam"
+      },
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "created_at": "2026-11-26"
+    },
+    {
+      "id": "a_lead_scoring",
+      "name": "Lead scoring agent",
+      "type": "agent",
+      "owner": {
+        "group": "g_revops"
+      },
+      "models": [
+        "gpt-5"
+      ],
+      "created_at": "2026-11-28"
     },
     {
       "id": "k_notebook",
@@ -238,7 +272,8 @@
       "models": [
         "claude-sonnet-5-5",
         "gpt-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "k_ci",
@@ -249,7 +284,8 @@
       },
       "models": [
         "gpt-5-mini"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "k_newsletter",
@@ -260,7 +296,8 @@
       },
       "models": [
         "gemini-2-5-flash"
-      ]
+      ],
+      "created_at": "2026-06-01"
     },
     {
       "id": "k_eval",
@@ -271,7 +308,8 @@
       },
       "models": [
         "claude-sonnet-5-5"
-      ]
+      ],
+      "created_at": "2026-06-01"
     }
   ],
   "budget_agent": {

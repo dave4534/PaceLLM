@@ -18,6 +18,7 @@ import {budgetConsumption, budgetDecember, personConsumption, personDecember} fr
 import {percent, usd} from '../src/lib/format';
 import {recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
+import {budgetSuggestions} from '../src/lib/suggestions';
 
 const failures: string[] = [];
 const fail = (rule: string, detail: string) => failures.push(`${rule}: ${detail}`);
@@ -173,6 +174,21 @@ for (const r of openRequests) {
     const words = m[3].split(/\s+/).filter(Boolean).length;
     if (words > 10) fail('Cheat sheet', `"${m[1]}" has ${words} words of supporting text, 10 at most`);
     if (m[1].split(' ').filter(w => w !== 'or').length > 2) fail('Cheat sheet', `"${m[1]}" is longer than two words`);
+  }
+}
+
+// Need inspiration? on New budget (Dave, 2026-12-01): a mix of a group, a person and an agent, each read from
+// data/, none of them already budgeted, and the amount on the card is the amount the form opens with.
+{
+  const list = budgetSuggestions(budgets);
+  const kinds = new Set(list.map(x => x.target.kind));
+  for (const k of ['group', 'person', 'agent']) if (!kinds.has(k as 'group')) fail('Suggestions', `no ${k} card: the data has no new ${k} without a budget`);
+  for (const x of list) {
+    if (!(x.limit > 0)) fail('Suggestions', `${x.name}: suggests ${usd(x.limit)}`);
+    const taken = budgets.some(b => (x.target.kind === 'group' && b.source === 'group' && b.groupIds.includes(x.target.id))
+      || (x.target.kind === 'person' && b.source === 'override' && b.personIds.includes(x.target.id))
+      || (x.target.kind === 'agent' && b.agentIds?.includes(x.target.id)));
+    if (taken) fail('Suggestions', `${x.name} already has a budget, so it should not be suggested`);
   }
 }
 

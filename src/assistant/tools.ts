@@ -94,7 +94,7 @@ export const tools: ToolDef[] = [
     description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
     input_schema: obj({
       status: {type: 'string', enum: ['All', 'Blocked', 'Exceeded', 'Near limit']},
-      kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person']},
+      kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person', 'Agent']},
       type: {type: 'string', enum: ['All', 'Per user', 'Shared']},
       action: {type: 'string', enum: ['All', 'Monitor', 'Block']},
       search: str('Text for the search box'),
