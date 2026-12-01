@@ -3,9 +3,10 @@ import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import {z} from 'zod';
 import {draftByRules, type BriefResult} from '@/lib/brief';
 import groupsJson from '../../../../data/groups.json';
+import orgJson from '../../../../data/org.json';
 
 const Draft = z.object({
-  targetKind: z.enum(['group', 'person', 'unknown']),
+  targetKind: z.enum(['group', 'person', 'agent', 'unknown']),
   targetName: z.string(),
   type: z.enum(['per_user', 'shared']),
   limitUsd: z.number().nullable(),
@@ -22,6 +23,7 @@ const Draft = z.object({
 });
 
 const groupNames = (groupsJson as {name: string}[]).map(g => g.name).join(', ');
+const agentNames = (orgJson as unknown as {sources: {name: string; type: string}[]}).sources.filter(s => s.type === 'agent').map(s => s.name).join(', ');
 
 const SYSTEM = `You turn an admin's one-sentence brief into a draft monthly AI budget for PaceLLM, an AI gateway admin tool.
 
@@ -32,10 +34,11 @@ Facts:
 - "hardCap" is true only when the brief says no other group budget may raise this limit.
 - alertPercents are warning levels below 100, for example [80]. Use [80] when the brief names none.
 - Groups in this organization: ${groupNames}. "Everyone" means the whole organization.
+- A budget can also apply to one agent (its own usage only). Agents: ${agentNames}.
 
 Rules:
 - Use only what the brief says. Set limitUsd to null when no amount is given. Set targetKind to "unknown" and targetName to "" when no group or person is named.
-- targetName must be a group name from the list, spelled exactly, or the person's full name as written.
+- targetName must be a group or agent name from the lists, spelled exactly, or the person's full name as written (the app matches small spelling slips).
 - Each reason is one short plain sentence (at most 14 words) saying which words of the brief led to that field, or that a default was used. No jargon.`;
 
 // A small in-memory limit so a public link can't run up the bill.

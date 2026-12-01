@@ -7,7 +7,7 @@ import {useUi} from '@/lib/ui';
 import {useFreshOnReturn} from '@/lib/fresh';
 import {people} from '@/lib/data';
 import {draftFrom, emptyDraft, type Draft} from '@/lib/draft';
-import {briefToDraft, type BriefInfo, type BriefResult} from '@/lib/brief';
+import {briefToDraft, targetReason, type BriefInfo, type BriefResult} from '@/lib/brief';
 import {BriefStep} from '@/components/editor/BriefStep';
 import type {BudgetSuggestion} from '@/lib/suggestions';
 import {BudgetEditor} from '@/components/editor/BudgetEditor';
@@ -49,7 +49,7 @@ function NewBudget() {
     setView('form');
   };
   const useResult = (text: string, result: BriefResult) =>
-    open({...emptyDraft(), ...briefToDraft(result.draft)}, {text, source: result.source, via: 'brief', reasons: result.draft.reasons});
+    open({...emptyDraft(), ...briefToDraft(result.draft)}, {text, source: result.source, via: 'brief', reasons: {...result.draft.reasons, target: targetReason(result.draft)}});
   const useSuggestion = (s: BudgetSuggestion) =>
     open(
       {

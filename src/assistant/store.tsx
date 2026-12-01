@@ -22,12 +22,12 @@ import {impactOf, viewPerson} from '@/lib/engine';
 import {budgetDecember, limitAdvice, personDecember} from '@/lib/forecast';
 import {explain} from '@/lib/explain';
 import {usd} from '@/lib/format';
-import {draftFrom, emptyDraft, toRow, type Draft} from '@/lib/draft';
+import {draftFrom, emptyDraft, targetName, toRow, type Draft} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, projectedUsd, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
-import {briefToDraft, readBrief} from '@/lib/brief';
+import {briefToDraft, closestName, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
 import {approvedText, type CallDecision, type CallStatus} from '@/lib/phone-call';
@@ -404,11 +404,14 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const result = await readBrief(request);
         const d = briefToDraft(result.draft);
         const target = d.target;
-        if (!target) return {ok: false, error: 'The request names no group or person.', groups: [...groups.values()].map(x => x.name)};
+        if (!target) {
+          const near = result.draft.targetName ? closestName(result.draft.targetName) : null;
+          return {ok: false, error: result.draft.targetName ? `No group, person or agent called "${result.draft.targetName}".` : 'The request names no group, person or agent.', didYouMean: near, groups: [...groups.values()].map(x => x.name)};
+        }
         if (!d.limit) return {ok: false, error: 'The request has no monthly amount. Ask Alex how much.'};
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
-        const existing = g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
-        if (existing) return {ok: false, error: `${g!.name} already has a ${d.type} budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
+        const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
+        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
         u.closePanels();
         u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
@@ -424,7 +427,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             blockedRightAway: i.alreadyOver.length,
             liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
           },
-          filledIn: {appliesTo: g?.name ?? personName(target.id), type: d.type, limitUsd: d.limit, action: d.action, alerts: d.alerts?.map(x => x.percent), hardCap: d.hardCap},
+          filledIn: {appliesTo: targetName(target), type: d.type, limitUsd: d.limit, action: d.action, alerts: d.alerts?.map(x => x.percent), hardCap: d.hardCap},
           saveButton: target.kind === 'person' ? 'Set override' : 'Create budget',
         };
       }
