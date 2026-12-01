@@ -12,11 +12,12 @@ import type {Request as BudgetRequest} from '@/lib/data';
 //             so a number typed on the public site can't place a real call
 // The number to ring is typed in the Call agent dialog and is never stored on the server.
 const XI = process.env.ELEVENLABS_API_BASE ?? 'https://api.elevenlabs.io/v1/convai';
+// Values are trimmed, since a pasted key often carries a space or line break.
 const env = () => ({
-  apiKey: process.env.ELEVENLABS_API_KEY,
-  agentId: process.env.ELEVENLABS_AGENT_ID,
-  numberId: process.env.ELEVENLABS_PHONE_NUMBER_ID,
-  key: process.env.CALL_KEY,
+  apiKey: process.env.ELEVENLABS_API_KEY?.trim(),
+  agentId: process.env.ELEVENLABS_AGENT_ID?.trim(),
+  numberId: process.env.ELEVENLABS_PHONE_NUMBER_ID?.trim(),
+  key: process.env.CALL_KEY?.trim(),
 });
 
 // One call a minute at most, so a double press can't ring twice.
@@ -47,10 +48,14 @@ export async function POST(req: Request) {
       // The greeting is set on the agent itself (ElevenLabs allows overriding the prompt, not it).
       conversation_initiation_client_data: {conversation_config_override: {agent: {prompt: {prompt: callPrompt(list)}}}},
     }),
+  }).catch((error: unknown) => {
+    // A malformed key throws here instead of returning an error response.
+    console.error('call start', error instanceof Error ? error.message : error);
+    return null;
   });
-  const body = (await res.json().catch(() => ({}))) as {success?: boolean; conversation_id?: string};
-  if (!res.ok || !body.success || !body.conversation_id) {
-    console.error('call start', res.status, JSON.stringify(body).slice(0, 400));
+  const body = (await res?.json().catch(() => ({}))) as {success?: boolean; conversation_id?: string} | undefined;
+  if (!res?.ok || !body?.success || !body.conversation_id) {
+    console.error('call start', res?.status, JSON.stringify(body ?? {}).slice(0, 400));
     lastCall = 0;
     return Response.json({error: "The call didn't start. Check the call service settings."}, {status: 502});
   }
