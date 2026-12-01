@@ -257,6 +257,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           byProvider: byProvider.map(p => `${p.name} ${usd(p.usd)} (${p.share}%)`),
           byModel: byModel.map(m => `${m.name} ${usd(m.usd)} (${m.share}%)`),
           topUsers: topUsers(s.budgets).map(t => `${t.name} ${usd(t.consumedUsd)} of ${usd(t.limitUsd)}`),
+          unusedSpend: `${usd(kpis.idle_unused_usd)}: what's left of the budgets of the ${kpis.idle_people} people who consumed under 10% of theirs`,
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
           exceeded: usd(exceeded(s.budgets).usd),
           decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared limit`,

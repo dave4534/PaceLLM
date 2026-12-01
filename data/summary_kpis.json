@@ -2,6 +2,7 @@
   "october_blocked_requests": 960,
   "october_unused_individual_allowance_usd": 78145.74,
   "october_exceeded_usd": 4177.84,
+  "october_idle_unused_usd": 10043.53,
   "month": "2026-11",
   "as_of": "2026-11-30",
   "consumed_this_month_usd": 44430.61,
@@ -64,6 +65,8 @@
   "hit_a_limit_percent": 4.3,
   "unused_individual_allowance_usd": 78546.02,
   "over_individual_limits_usd": 64.05,
+  "idle_unused_usd": 14598.56,
+  "idle_people": 204,
   "budgets_by_status": {
     "Blocked": 17,
     "Exceeded": 3,
