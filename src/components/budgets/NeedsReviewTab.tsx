@@ -16,7 +16,9 @@ import {recommend} from '@/lib/recommend';
 import {useBudgets} from '@/lib/store';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {AmountIcon, DeclineIcon, MoreIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
+import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
+import {useAssistant} from '@/assistant/store';
+import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const kindLabel = {
@@ -56,6 +58,7 @@ export function NeedsReviewTab({
 }) {
   const toast = useToast();
   const {budgets} = useBudgets();
+  const {callAbout} = useAssistant();
 
   if (items.length === 0) {
     return (
@@ -103,18 +106,7 @@ export function NeedsReviewTab({
                     label="Approve"
                     onClick={() => {
                       onDecide(r.id);
-                      toast({
-                        body:
-                          r.type === 'transfer' && r.to
-                            ? `${usd(r.amount_usd)} moved from ${who} to ${firstName(r.to)} until Dec 1.`
-                            : r.type === 'more_for_group'
-                              ? `${groupName(r)} raised by ${usd(r.amount_usd)} until Dec 1.`
-                              : r.type === 'raise_budget'
-                                ? `${groupName(r)} · Shared raised by ${usd(r.amount_usd)} a month from Dec 1.`
-                                : r.type === 'new_budget'
-                                  ? `Added a ${usd(r.amount_usd)} monthly budget for ${groupName(r)} from Dec 1.`
-                                  : `Approved: ${usd(r.amount_usd)} more for ${who} until Dec 1.`,
-                      });
+                      toast({body: approvedText(r)});
                     }}
                   />
                   <MoreMenu
@@ -125,6 +117,15 @@ export function NeedsReviewTab({
                     items={[
                       {label: 'Approve a different amount', icon: <Icon icon={AmountIcon} />, onClick: () => toast({body: 'This step comes with the edit budget screens.'})},
                       {label: `View ${who}'s budgets`, icon: <Icon icon={ViewIcon} />, onClick: () => onOpenPerson(r.requester)},
+                      {
+                        label: 'Call me about this',
+                        icon: <Icon icon={PhoneIcon} />,
+                        onClick: () => {
+                          void callAbout(r.id).then(res =>
+                            toast({body: res.ok ? 'The budget agent is calling you now.' : (res.error ?? "The call didn't start.")}),
+                          );
+                        },
+                      },
                       {label: 'Snooze 1 day', icon: <Icon icon={SnoozeIcon} />, onClick: () => { onDecide(r.id); toast({body: `Snoozed until tomorrow.`}); }},
                       {type: 'divider'},
                       {label: 'Decline', icon: <Icon icon={DeclineIcon} />, variant: 'destructive', onClick: () => { onDecide(r.id); toast({body: `Declined. ${who} was told in Slack.`}); }},

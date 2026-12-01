@@ -34,6 +34,7 @@ import {
   Check,
   ArrowCounterClockwise,
   Microphone,
+  Phone,
   MicrophoneSlash,
   UserSound,
   Stop,
@@ -111,6 +112,7 @@ export const CopyIcon = regular(Copy);
 export const CheckIcon = regular(Check);
 export const RetryIcon = regular(ArrowCounterClockwise);
 export const MicIcon = regular(Microphone);
+export const PhoneIcon = regular(Phone);
 export const MicOffIcon = regular(MicrophoneSlash);
 export const WaveIcon = regular(UserSound);
 export const StopIcon = regular(Stop);

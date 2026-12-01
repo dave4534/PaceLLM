@@ -126,6 +126,12 @@ export const tools: ToolDef[] = [
     description: 'Approve or decline a waiting request for more budget. This changes data, and the app posts a note with Undo.',
     input_schema: obj({person: str('Who asked'), decision: {type: 'string', enum: ['approve', 'decline']}}, ['person', 'decision']),
   },
+  {
+    name: 'callAboutRequest',
+    description:
+      "Have the budget agent phone Alex about a waiting request, so Alex can approve or decline it by voice. This places a real phone call, so use it only when Alex asks for a call. When the call ends, the app posts a note with the decision and Undo.",
+    input_schema: obj({person: str('Who asked')}, ['person']),
+  },
   {name: 'undoLast', description: 'Undo the most recent change made through this chat.', input_schema: obj({})},
 
   // ---- General hands: anything visible that has no tool of its own ----
@@ -193,6 +199,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   draftBudget: ['Drafting the budget', 'Drafted the budget'],
   draftEdit: ['Drafting the change', 'Drafted the change'],
   decideRequest: ['Deciding the request', 'Decided the request'],
+  callAboutRequest: ['Starting the call', 'Started the call'],
   undoLast: ['Undoing', 'Undone'],
   lookAtScreen: ['Looking at the screen', 'Looked at the screen'],
   pressControl: ['Pressing', 'Pressed'],

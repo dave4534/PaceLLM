@@ -30,6 +30,7 @@ import {countByStatus} from '@/lib/data';
 import {briefToDraft, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
+import {approvedText, type CallDecision, type CallStatus} from '@/lib/phone-call';
 
 export type Step = {id: string; name: string; target?: string; status: 'running' | 'complete' | 'error'; error?: string};
 export type ForecastView = 'people' | 'budgets' | 'budget' | 'company' | 'limit';
@@ -62,6 +63,8 @@ type Assistant = {
   setVoiceOpen: (open: boolean) => void;
   /** The voice bar registers to hear each finished part of a reply, so it reads only what is new. */
   setReplyListener: (fn: ((text: string) => void) | null) => void;
+  /** The budget agent phones Alex about one waiting request; the answer lands here as a note. */
+  callAbout: (requestId: string) => Promise<{ok: boolean; error?: string}>;
 };
 
 const Ctx = createContext<Assistant | null>(null);
@@ -112,6 +115,67 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     }
     setItems(list => [...list, {id: uid(), role: 'note', text, undoId}]);
   }, []);
+
+  // ---- The budget agent's phone call ----
+  // Calls start only with the password Dave opens the site with once (?call=...), kept in this browser.
+  useEffect(() => {
+    try {
+      const key = new URLSearchParams(window.location.search).get('call');
+      if (key) localStorage.setItem('pace-call-key', key);
+    } catch {}
+  }, []);
+  const calling = useRef(false);
+  const callAbout = useCallback(
+    async (requestId: string): Promise<{ok: boolean; error?: string}> => {
+      const r = openRequests.find(x => x.id === requestId);
+      if (!r || live.current.ui.decided.includes(requestId)) return {ok: false, error: 'That request is no longer waiting.'};
+      if (calling.current) return {ok: false, error: 'A call is already on.'};
+      let key = '';
+      try {
+        key = localStorage.getItem('pace-call-key') ?? '';
+      } catch {}
+      const res = await fetch('/api/call', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({requestId, key})}).catch(() => null);
+      const body = ((await res?.json().catch(() => null)) ?? {}) as {conversationId?: string; error?: string};
+      if (!res?.ok || !body.conversationId) return {ok: false, error: body.error ?? "The call didn't start."};
+
+      calling.current = true;
+      const who = firstName(r.requester);
+      note(`The budget agent is calling Alex about ${who}'s request.`);
+      void (async () => {
+        let heard = false;
+        // A call is short; stop following it after 8 minutes.
+        for (let i = 0; i < 160; i++) {
+          await wait(3000);
+          const s = (await fetch(`/api/call?id=${body.conversationId}`).then(x => x.json()).catch(() => null)) as
+            | {status: CallStatus; answered?: boolean; decision?: CallDecision}
+            | null;
+          if (!s) continue;
+          if (s.status === 'talking' && !heard) {
+            heard = true;
+            note('Alex answered the call.');
+          }
+          if (s.status === 'failed') {
+            note("The call didn't go through. The request stays in Needs review.");
+            break;
+          }
+          if (s.status !== 'done') continue;
+          if (s.decision === 'approve' || s.decision === 'decline') {
+            live.current.ui.decide(r.id);
+            note(
+              s.decision === 'approve' ? `Alex approved by phone. ${approvedText(r)}` : `Alex declined by phone. ${who} was told in Slack.`,
+              () => live.current.ui.undecide(r.id),
+            );
+          } else {
+            note(s.answered ? 'The call ended without a decision. The request stays in Needs review.' : "Alex didn't answer. The request stays in Needs review.");
+          }
+          break;
+        }
+        calling.current = false;
+      })();
+      return {ok: true};
+    },
+    [note],
+  );
 
   // ---- Finding things by the name a person would say ----
   const findPerson = (name: string): {id?: string; close: string[]} => {
@@ -396,6 +460,13 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         );
         return {ok: true, decision: input.decision, confirmedInChat: true};
       }
+      case 'callAboutRequest': {
+        const {id, close} = findPerson(text('person'));
+        const r = openRequests.filter(x => !u.decided.includes(x.id)).find(x => x.requester === id);
+        if (!r) return {ok: false, error: id ? `${personName(id)} has no waiting request.` : noPerson(text('person'), close).error};
+        const started = await callAbout(r.id);
+        return started.ok ? {ok: true, calling: 'Alex', about: `${personName(r.requester)}'s request`, outcome: 'The app posts a note when Alex decides on the call.'} : {ok: false, error: started.error};
+      }
       case 'undoLast': {
         const last = undos.current.pop();
         if (!last) return {ok: false, error: 'Nothing to undo. Only changes made through this chat can be undone here.'};
@@ -672,7 +743,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   }, [pathname]);
 
   const value = useMemo(
-    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener}),
+    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener, callAbout}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, isWorking, activity, voiceOpen],
   );
