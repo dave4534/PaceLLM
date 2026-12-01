@@ -1,5 +1,6 @@
 'use client';
 
+import {useToast} from '@astryxdesign/core/Toast';
 import {useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -54,11 +55,11 @@ function cta(verb: string, b: BudgetRow): string {
 export function SuggestionCard({
   suggestion: s,
   isCompact,
-  onDismiss,
+  onRemindLater,
 }: {
   suggestion: Suggestion;
   isCompact: boolean;
-  onDismiss: () => void;
+  onRemindLater: () => void;
 }) {
   const level = levels[s.level];
   const fold = isCompact ? 'pace-fold pace-fold-closed' : 'pace-fold';
@@ -80,7 +81,8 @@ export function SuggestionCard({
         </VStack>
         <HStack gap={2} wrap="wrap" paddingBlockStart={3}>
           <Button variant="primary" size="sm" label={s.primary} onClick={s.onPrimary} />
-          <Button size="sm" label="Dismiss" onClick={onDismiss} />
+          {/* Remind me later (Dave, 2026-12-01): hides the card for now instead of dismissing it for good. */}
+          <Button size="sm" label="Remind me later" onClick={onRemindLater} />
         </HStack>
       </VStack>
     </Card>
@@ -129,6 +131,7 @@ function suggestionsFrom(rows: BudgetRow[], onOpen: (b: BudgetRow) => void): Sug
 export function SuggestedActions({onOpen, isCompact = false}: {onOpen: (b: BudgetRow) => void; isCompact?: boolean}) {
   const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const toast = useToast();
   const items = suggestionsFrom(budgets, onOpen).filter(s => !dismissed.includes(s.id));
   if (items.length === 0) return null;
 
@@ -146,7 +149,10 @@ export function SuggestedActions({onOpen, isCompact = false}: {onOpen: (b: Budge
         {/* Up to four cards in one row, together as wide as the container. */}
         <Grid columns={{minWidth: 170, max: MAX_SUGGESTIONS, repeat: 'fit'}} gap={3}>
           {items.map(s => (
-            <SuggestionCard key={s.id} suggestion={s} isCompact={isCompact} onDismiss={() => setDismissed([...dismissed, s.id])} />
+            <SuggestionCard key={s.id} suggestion={s} isCompact={isCompact} onRemindLater={() => {
+                setDismissed([...dismissed, s.id]);
+                toast({body: "Hidden for now. We'll remind you tomorrow."});
+              }} />
           ))}
         </Grid>
       </VStack>
