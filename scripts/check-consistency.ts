@@ -155,6 +155,16 @@ for (const r of openRequests) {
   }
 }
 
+// Cheat sheet glossary (Dave, 2026-12-01): each term is one or two words, its line 10 words at most.
+{
+  const sheet = readFileSync(join(root, 'src/components/budgets/CheatSheet.tsx'), 'utf8');
+  for (const m of sheet.matchAll(/term: '([^']+)', text: (['"])(.+?)\2\}/g)) {
+    const words = m[3].split(/\s+/).filter(Boolean).length;
+    if (words > 10) fail('Cheat sheet', `"${m[1]}" has ${words} words of supporting text, 10 at most`);
+    if (m[1].split(' ').filter(w => w !== 'or').length > 2) fail('Cheat sheet', `"${m[1]}" is longer than two words`);
+  }
+}
+
 // ---------- Report ----------
 if (failures.length) {
   console.error(`Consistency check failed: ${failures.length} problem${failures.length === 1 ? '' : 's'}\n`);

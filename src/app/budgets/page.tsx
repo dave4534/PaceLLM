@@ -17,7 +17,8 @@ import {useBudgets} from '@/lib/store';
 import {useUi, type Tab as BudgetTab} from '@/lib/ui';
 import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
-import {PlusIcon} from '@/components/icons';
+import {CheatSheetIcon, PlusIcon} from '@/components/icons';
+import {CheatSheet} from '@/components/budgets/CheatSheet';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
@@ -60,12 +61,21 @@ export default function BudgetsPage() {
                 <Heading level={1}>Budgets</Heading>
                 <Text color="secondary">All budgets reset Dec 1 · Amounts in USD</Text>
               </VStack>
-              <Button
-                variant="primary"
-                label="Add budget"
-                icon={<Icon icon={PlusIcon} />}
-                onClick={() => router.push('/budgets/new')}
-              />
+              <HStack gap={2} vAlign="center">
+                {/* The cheat sheet: a glossary of terms and how to read a person's limits (Dave, 2026-12-01). */}
+                <Button
+                  label="Cheat sheet"
+                  icon={<Icon icon={CheatSheetIcon} />}
+                  tooltip="Budget terms and how limits combine"
+                  onClick={() => ui.setCheatSheet('glossary')}
+                />
+                <Button
+                  variant="primary"
+                  label="Add budget"
+                  icon={<Icon icon={PlusIcon} />}
+                  onClick={() => router.push('/budgets/new')}
+                />
+              </HStack>
             </HStack>
           </LayoutHeader>
         }
@@ -102,6 +112,7 @@ export default function BudgetsPage() {
       />
       {/* A budget's or a person's details: a side panel over the list, 60% of this pane, the rest dimmed. */}
       <DetailPanels />
+      <CheatSheet />
       <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
     </VStack>
   );

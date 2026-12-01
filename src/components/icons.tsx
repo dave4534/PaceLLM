@@ -51,6 +51,16 @@ import {
   ClockCountdown,
   XCircle,
   CopySimple,
+  BookOpen,
+  Target,
+  ListNumbers,
+  UserFocus,
+  Lock,
+  UserList,
+  ArrowFatLinesUp,
+  Stack,
+  HandPalm,
+  Prohibit,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -143,3 +153,15 @@ export const AmountIcon = regular(CurrencyDollar);
 export const SnoozeIcon = regular(ClockCountdown);
 export const DeclineIcon = regular(XCircle);
 export const DuplicateIcon = regular(CopySimple);
+
+// Cheat sheet (Dave, 2026-12-01): the open book on its button, and one icon per glossary term.
+export const CheatSheetIcon = regular(BookOpen);
+export const EffectiveIcon = regular(Target);
+export const OrderIcon = regular(ListNumbers);
+export const OverrideIcon = regular(UserFocus);
+export const HardCapIcon = regular(Lock);
+export const PerUserIcon = regular(UserList);
+export const HighestIcon = regular(ArrowFatLinesUp);
+export const AllAtOnceIcon = regular(Stack);
+export const ActionIcon = regular(HandPalm);
+export const BlocksFirstIcon = regular(Prohibit);

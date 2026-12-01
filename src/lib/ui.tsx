@@ -9,6 +9,7 @@ import type {BriefInfo} from './brief';
 
 export type Filters = {status: BudgetStatus | null; kind: string; type: string; action: string; query: string};
 export type Tab = 'active' | 'review' | 'resolved';
+export type CheatTab = 'glossary' | 'breakdown';
 export const noFilters: Filters = {status: null, kind: 'All', type: 'All', action: 'All', query: ''};
 
 type Ui = {
@@ -31,6 +32,9 @@ type Ui = {
   pendingEdit: {id: string; patch: Partial<Draft>} | null;
   handDraft: (d: PendingDraft | null) => void;
   handEdit: (e: {id: string; patch: Partial<Draft>} | null) => void;
+  // The cheat sheet on Budgets: which tab is open, or null when it is closed.
+  cheatSheet: CheatTab | null;
+  setCheatSheet: (t: CheatTab | null) => void;
 };
 
 // The words behind a draft travel with it, so the form shows the same note and reasons as the brief box.
@@ -48,6 +52,7 @@ export function UiStore({children}: {children: ReactNode}) {
   const [decided, setDecided] = useState<string[]>([]);
   const [pendingDraft, handDraft] = useState<PendingDraft | null>(null);
   const [pendingEdit, handEdit] = useState<{id: string; patch: Partial<Draft>} | null>(null);
+  const [cheatSheet, setCheatSheet] = useState<CheatTab | null>(null);
 
   const setFilters = useCallback((patch: Partial<Filters>) => setAll(f => ({...f, ...patch})), []);
   const openBudget = useCallback((id: string) => {
@@ -68,8 +73,8 @@ export function UiStore({children}: {children: ReactNode}) {
   const undecide = useCallback((id: string) => setDecided(d => d.filter(x => x !== id)), []);
 
   const value = useMemo(
-    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit}),
-    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit],
+    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
+    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, decided, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
