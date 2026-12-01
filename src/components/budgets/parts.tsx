@@ -12,8 +12,9 @@ import {EntityAvatar, type AvatarSize} from '../EntityAvatar';
 // The picture at the start of a budget row: the person's photo, or the group's or org's circle.
 // Drawn by the shared EntityAvatar, so it matches every other avatar in the product.
 export function KindMark({budget, size}: {budget: BudgetRow; size?: AvatarSize}) {
+  // One person's own limit (an override) is a limit, not the person: the glyph circle, not their photo.
   if (budget.kind === 'Person' && budget.personIds[0]) {
-    return <EntityAvatar id={budget.personIds[0]} name={personName(budget.personIds[0])} size={size} />;
+    return <EntityAvatar id={budget.id} kind="limit" name={personName(budget.personIds[0])} size={size} />;
   }
   if (budget.agentIds?.[0]) return <EntityAvatar id={budget.agentIds[0]} kind="agent" name={budget.appliesTo} size={size} />;
   if (budget.kind === 'Org-wide') return <EntityAvatar id="org" kind="org" name="Everyone" size={size} />;

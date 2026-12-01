@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "tsx --tsconfig tsconfig.json scripts/check-consistency.ts"
+    "check": "tsx --tsconfig tsconfig.json scripts/check-consistency.ts",
+    "eval:panels": "tsx --tsconfig tsconfig.json scripts/eval-panels.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

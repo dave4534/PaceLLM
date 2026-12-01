@@ -306,3 +306,7 @@ export const fromCumulative = (cum: number[]) => cum.slice(0, daily.length).map(
 export function limitOverlay(limitUsd: number) {
   return consumptionSeries(daily, limitUsd, 1);
 }
+
+// Days from today (the data's as-of day) until budgets reset on Dec 1.
+export const daysToReset = Math.max(1, Math.round((Date.UTC(2026, 11, 1) - Date.parse(`${(kpis as unknown as {as_of: string}).as_of}T00:00:00Z`)) / 864e5));
+export const resumesIn = `in ${daysToReset} ${daysToReset === 1 ? 'day' : 'days'}`;

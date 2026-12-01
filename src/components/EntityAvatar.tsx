@@ -23,7 +23,8 @@ function hash(s: string): number {
   return h;
 }
 
-export type EntityKind = 'person' | 'group' | 'org' | 'agent' | 'model';
+// 'limit' is one person's own limit (an override): the person glyph in a circle, not their photo.
+export type EntityKind = 'person' | 'group' | 'org' | 'agent' | 'model' | 'limit';
 
 // Ids say what something is: p_ a person, g_ a group, a_ an agent, k_ an API key.
 export function kindOfId(id: string): EntityKind {
@@ -39,6 +40,7 @@ const glyphOf: Record<Exclude<EntityKind, 'person'>, readonly string[]> = {
   org: glyphs.Buildings,
   agent: glyphs.Sparkle,
   model: glyphs.Cube,
+  limit: glyphs.User,
 };
 
 export function photoOf(personId: string): string {

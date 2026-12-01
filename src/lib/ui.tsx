@@ -2,7 +2,7 @@
 
 // What is open on the Budgets page. Kept above the pages so Pace Assistant can work the same
 // controls the admin can: tabs, filters, side panels, and drafts handed to the form.
-import {createContext, useCallback, useContext, useMemo, useState, type ReactNode} from 'react';
+import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
 import type {BudgetStatus} from './data';
 import type {Draft} from './draft';
 import type {BriefInfo} from './brief';
@@ -69,6 +69,10 @@ export function UiStore({children}: {children: ReactNode}) {
     setBudgetOpen(false);
     setPersonOpen(false);
   }, []);
+  // For the side panel evaluation (scripts/eval-panels.ts): it opens every panel through the same calls a click makes.
+  useEffect(() => {
+    (window as unknown as {__paceUi?: object}).__paceUi = {openBudget, openPerson, closePanels};
+  }, [openBudget, openPerson, closePanels]);
   const decide = useCallback((id: string) => setDecided(d => (d.includes(id) ? d : [...d, id])), []);
   const undecide = useCallback((id: string) => setDecided(d => d.filter(x => x !== id)), []);
 
