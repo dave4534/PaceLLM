@@ -97,14 +97,16 @@ async function decide(lines: Line[], ids: string[]): Promise<Read> {
       system: `You read the transcript of a phone call where a budget agent goes through waiting requests with an admin, one at a time. The requests, in the order the agent was told to take them (amounts in USD):
 ${list.map(r => `[${r.id}] ${askFor(r)} Agent's suggestion: ${recommend(r).text}`).join('\n')}
 
+The call may be in English or Hebrew.
+
 For each request id return:
 - decision: "approve", "decline" or "snooze" only when the admin clearly gave that as their final answer (a later change of mind wins; "do what you suggest for the rest" means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise "none".
 - approvedAmountUsd: only when approved for a smaller amount than asked, that amount; otherwise null. Never more than asked.
 - snoozeDays: for a snooze, the days they named (a week is 7), else 1; null when not snoozed.
 Also return:
 - callbackMinutes: if the admin asked to be called back later, minutes from the end of the call (1 to 120); otherwise null.
-- slack: Slack messages the admin confirmed sending, each with the recipient's name as said and the final text.
-- followUps: short to-dos, in a few plain words each, for things the admin asked for that the agent said it can't do on the phone (like "Pause the ticket triage agent"). Empty when none.`,
+- slack: Slack messages the admin confirmed sending, each with the recipient's name in English letters and the final text in the language it was said.
+- followUps: short to-dos in English, in a few plain words each, for things the admin asked for that the agent said it can't do on the phone (like "Pause the ticket triage agent"). Empty when none.`,
       messages: [{role: 'user', content: transcript}],
       output_config: {effort: 'low', format: zodOutputFormat(Verdicts)},
     });
