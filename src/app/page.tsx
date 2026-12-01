@@ -22,7 +22,7 @@ import {noFilters, useUi} from '@/lib/ui';
 import {KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
-import {CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
+import {ArrowRightIcon, CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -224,6 +224,7 @@ export default function OverviewPage() {
                         size="sm"
                         label={`${countByStatus(budgets, st)} ${st}`}
                         tooltip={`View ${st} budgets`}
+                        endContent={<Icon icon={ArrowRightIcon} />}
                         onClick={() => showStatus(st)}
                       />
                     ))}
