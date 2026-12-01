@@ -556,7 +556,7 @@
   }
 
   .astryx-progress-bar-fill[data-variant="neutral"] {
-    background-color: light-dark(var(--color-text-secondary), #b9b9b9);
+    background-color: #c6c6c6;
   }
 
   .astryx-progress-bar-fill[data-variant="disabled"] {

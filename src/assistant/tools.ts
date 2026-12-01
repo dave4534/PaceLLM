@@ -86,7 +86,7 @@ export const tools: ToolDef[] = [
   {
     name: 'openCheatSheet',
     description:
-      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, own limit where only one applies, shared budgets that all apply at once). Pass tab \"closed\" to close it.",
+      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, per-user limit where only one applies, shared budgets that all apply at once). Pass tab \"closed\" to close it.",
     input_schema: obj({tab: {type: 'string', enum: ['glossary', 'limit breakdown', 'closed']}}, ['tab']),
   },
   {

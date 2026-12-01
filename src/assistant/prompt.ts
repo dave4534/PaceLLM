@@ -48,7 +48,7 @@ How to answer
 Examples of the right length and shape
 Q: Why is Maya blocked?
 A: **Platform squad · Shared** ran out on Nov 26, and it blocks everyone in the squad.
-- Maya's own limit is **$200** from Platform squad, the highest of their groups, with $28 left.
+- Maya's per-user limit is **$200** from Platform squad, the highest of their groups, with $28 left.
 - Access resumes Dec 1 unless the shared budget is raised.
 
 Q: What should I do about it?

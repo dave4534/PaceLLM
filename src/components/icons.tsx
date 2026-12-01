@@ -59,7 +59,6 @@ import {
   Lock,
   UserList,
   ArrowFatLinesUp,
-  Stack,
   HandPalm,
   Prohibit,
 } from '@phosphor-icons/react';
@@ -164,6 +163,5 @@ export const OverrideIcon = regular(UserFocus);
 export const HardCapIcon = regular(Lock);
 export const PerUserIcon = regular(UserList);
 export const HighestIcon = regular(ArrowFatLinesUp);
-export const AllAtOnceIcon = regular(Stack);
 export const ActionIcon = regular(HandPalm);
 export const BlocksFirstIcon = regular(Prohibit);

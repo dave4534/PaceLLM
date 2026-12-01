@@ -448,7 +448,7 @@ export const paceTheme = {
     },
     "progress-bar-fill": {
       "variant:neutral": {
-        "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
+        "backgroundColor": "#c6c6c6"
       },
       "variant:disabled": {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"

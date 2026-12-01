@@ -10,7 +10,7 @@ Parts Astryx has no ready-made component for, built only from Astryx pieces. For
 | Suggested action card (`SuggestionCard`) | Budgets page | `Card` + `Token` chip + `Heading` + `Text` + `Button`s | One parent for all, four at most, in one row. A solid chip with an icon and a word: Info (gray), Warning (orange), Critical (red, flag). The bold line is a call to action, 35 characters at most; the supporting line 65 at most. When the page scrolls, the chip and supporting line fold away. Written from the mock data for now. |
 | Search results by section | Budgets page | `Card` + `List` + `Item` | People, Groups, Budgets. Shown in place of the table, not as a floating menu like the wireframe. |
 | Priority chain | Person panel | `Token`s with a chevron `Icon` between | "1 Override > 2 Hard cap > 3 Group > 4 Org default". The level that applies is blue and says so to screen readers. |
-| Own limit / Shared budgets tables | Person panel | `Table` + `Token` + `ProgressBar` | "Applies" and "Replaced" are words, not just colours. |
+| Per-user limit / Shared budgets tables | Person panel | `Table` + `Token` + `ProgressBar` | "Applies" and "Replaced" are words, not just colours. |
 | Forecast | Budget details | `Card` + Recharts line chart + `Grid` + `Text` | The month so far against the limit, with the blocked stretch shaded, then three numbers. |
 | Top consumers | Budget panel | `Avatar` + `Button` (ghost) + `ProgressBar` | The name opens that person's panel. |
 | Request card | Needs review | `Card` + `Avatar` + `Heading` + `Token` + `Button`s + `MoreMenu` | Approve uses the green approve button. |

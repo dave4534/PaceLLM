@@ -18,6 +18,8 @@ const white = neutralPalettes.neutral.light[100];
 const barWithin = neutralPalettes.green.light[55];
 const barNear = neutralPalettes.yellow.light[70];
 const barOver = neutralPalettes.red.light[60];
+// A replaced limit in the cheat sheet: one step darker than the bar's track (85), very subtle (Dave, 2026-12-01).
+const barReplaced = neutralPalettes.neutral.light[80];
 
 // Coloured chips (Dave, 2026-12-01): a lighter background so the text and icon stand out more.
 // Astryx's default is step 85 of each colour; chips use step 90, one step lighter. The text stays
@@ -70,6 +72,7 @@ export const paceTheme = defineTheme({
       'variant:success': {backgroundColor: barWithin},
       'variant:warning': {backgroundColor: barNear},
       'variant:error': {backgroundColor: barOver},
+      'variant:neutral': {backgroundColor: barReplaced},
     },
   },
 });
