@@ -25,7 +25,7 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 - **Search results.** Wherever a person or group shows up as a search or picker result, its `EntityAvatar` sits to the left of the name.
 - **Pages start clean.** Next keeps a page's state after you leave (`cacheComponents`). Pages with a form use `useFreshOnReturn` (`src/lib/fresh.ts`) as a key so they reset on return. Edit budget autosaves a draft (`savedDrafts`) and brings it back.
 - **Chips.** 14 px text with the same 6 px of visible space on all four sides (theme `token`).
-- **Tables.** Every column is left-aligned. A row's menu sits top right. Resolved by agent centres each row's content.
+- **Tables.** Every column is left-aligned. A row's menu sits top right. Resolved by agent and Needs review centre each row's content (Needs review adds 4 px above and below).
 - **Surfaces.** The page is the lightest gray (neutral 95); cards, the menu and Pace Assistant are white. Every card has 24 px of padding on all sides, set once in the theme. Scrollbars show only the thumb, only while scrolling (`globals.css`, `src/lib/scrollbars.ts`).
 - **Overview layout.** Rows of 1, 2 or 3 equal columns across the middle pane. Every stat is the shared `StatTile` (label, value, change, supporting); every Top list is the shared `RankList` (`src/components/overview/parts.tsx`). Charts are data visualisations, not plain bar lists. Every legend is centred in its card and uses three words or fewer per item.
 - **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.

@@ -218,6 +218,12 @@ export function NeedsReviewTab({
     },
   ];
 
+  // Every row: content centred, with 4 px more above and below it (Dave, 2026-12-01).
+  const padded = columns.map(c => ({
+    ...c,
+    renderCell: (r: Request) => <VStack paddingBlock={1} hAlign={c.key === 'id' ? undefined : 'start'}>{c.renderCell?.(r)}</VStack>,
+  }));
+
   return (
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" gap={3}>
@@ -241,7 +247,7 @@ export function NeedsReviewTab({
       </HStack>
       <CallAgentDialog key={callKey} count={items.length} isOpen={callOpen} onClose={() => setCallOpen(false)} />
       {/* Wider than the pane beside Pace Assistant: the table scrolls sideways and the actions stay pinned at the right. */}
-      <Table data={items} columns={columns} idKey="id" hasHover verticalAlign="top" plugins={{stickyColumns}} />
+      <Table data={items} columns={padded} idKey="id" hasHover verticalAlign="middle" plugins={{stickyColumns}} />
     </VStack>
   );
 }
