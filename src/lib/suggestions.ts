@@ -7,7 +7,6 @@ import membershipsJson from '../../data/memberships.json';
 import orgJson from '../../data/org.json';
 import kpisJson from '../../data/summary_kpis.json';
 import {groups, membersOf, people, personName, personSummaries, type BudgetRow} from './data';
-import {usd} from './format';
 
 const TODAY = '2026-11-30'; // the mock data's today (data/README.md)
 const RECENT_DAYS = 14;
@@ -33,6 +32,13 @@ const daysAgo = (iso: string) => Math.round((Date.parse(TODAY) - Date.parse(iso)
 const recent = (iso?: string) => Boolean(iso) && daysAgo(iso!) >= 0 && daysAgo(iso!) <= RECENT_DAYS;
 // Round up to a tidy amount, so a suggestion reads like one a person would pick.
 const tidy = (n: number, step: number) => Math.max(step, Math.ceil(n / step) * step);
+const ago = (iso: string) => {
+  const d = daysAgo(iso);
+  return d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
+};
+// The card's reason: one full sentence naming who and when, 65 characters at most (Dave, 2026-12-01).
+// A long name falls back to the short form, so the sentence never runs over.
+const because = (long: string, short: string) => (`Suggested because ${long}`.length <= 65 ? `Suggested because ${long}` : `Suggested because ${short}`);
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, z) => a - z);
   // The lower middle, so one runaway (like the looping Log summarizer) can't inflate a suggestion.
@@ -56,7 +62,7 @@ function newGroups(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Suggested because it's new. Members consume about ${usd(typical)} a month.`,
+        why: because(`${g.name} was created ${ago(g.created_at!)}.`, `this group was created ${ago(g.created_at!)}.`),
       };
     });
 }
@@ -79,7 +85,7 @@ function newHires(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Suggested because they're new. Peers consume about ${usd(typical)} a month.`,
+        why: because(`${p.name.split(' ')[0]} is a new hire who joined ${ago(m.joined)}.`, `they're a new hire who joined ${ago(m.joined)}.`),
       };
     });
 }
@@ -105,7 +111,7 @@ function newAgents(rows: BudgetRow[]): BudgetSuggestion[] {
         type: 'Per user',
         action: 'Block',
         alertPercent: 80,
-        why: `Suggested because it's new. Peers consume about ${usd(typical)} a month.`,
+        why: because(`${s.name} was created ${ago(s.created_at!)}.`, `this agent was created ${ago(s.created_at!)}.`),
       };
     });
 }
