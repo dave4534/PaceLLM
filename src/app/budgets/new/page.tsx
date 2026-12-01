@@ -11,6 +11,7 @@ import {briefToDraft, type BriefInfo, type BriefResult} from '@/lib/brief';
 import {BriefStep} from '@/components/editor/BriefStep';
 import type {BudgetSuggestion} from '@/lib/suggestions';
 import {BudgetEditor} from '@/components/editor/BudgetEditor';
+import {EditorSkeleton} from '@/components/editor/EditorSkeleton';
 
 function NewBudget() {
   const params = useSearchParams();
@@ -108,7 +109,7 @@ function Keyed() {
 
 export default function NewBudgetPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<EditorSkeleton label="Opening the new budget form" />}>
       <Keyed />
     </Suspense>
   );

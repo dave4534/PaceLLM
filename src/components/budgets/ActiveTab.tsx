@@ -160,6 +160,8 @@ export function ActiveTab({
           label={`More actions for ${b.name}`}
           icon={<Icon icon={MoreIcon} />}
           alignment="end"
+          // Opening the menu fetches the edit form ahead, so Edit budget shows its skeleton at once.
+          onOpenChange={o => o && router.prefetch(`/budgets/${b.id}/edit`)}
           items={[
             {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
             {label: 'Edit budget', icon: <Icon icon={EditIcon} />, onClick: () => router.push(`/budgets/${b.id}/edit`)},

@@ -135,15 +135,14 @@ export function SuggestedActions({onOpen, isCompact = false}: {onOpen: (b: Budge
   return (
     <Card>
       <VStack gap={isCompact ? 3 : 4}>
-        <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
+        {/* Title, with one line under it on where the suggestions come from (Dave, 2026-12-01). */}
+        <VStack gap={1}>
           <HStack gap={2} vAlign="center">
             <Icon icon={SparkleIcon} color="accent" />
             <Heading level={2}>Suggested actions</Heading>
           </HStack>
-          <Text type="supporting" color="secondary">
-            Shared group budgets · from this month&apos;s usage
-          </Text>
-        </HStack>
+          <Text color="secondary">Prioritized suggestions based on recent usage.</Text>
+        </VStack>
         {/* Up to four cards in one row, together as wide as the container. */}
         <Grid columns={{minWidth: 170, max: MAX_SUGGESTIONS, repeat: 'fit'}} gap={3}>
           {items.map(s => (

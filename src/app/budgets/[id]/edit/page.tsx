@@ -11,6 +11,7 @@ import {useUi} from '@/lib/ui';
 import {draftFrom, savedDrafts, type Draft} from '@/lib/draft';
 import {useFreshOnReturn} from '@/lib/fresh';
 import {BudgetEditor} from '@/components/editor/BudgetEditor';
+import {EditorSkeleton} from '@/components/editor/EditorSkeleton';
 
 function Form({budget}: {budget: BudgetRow}) {
   const {pendingEdit, handEdit} = useUi();
@@ -54,7 +55,7 @@ function Edit({id}: {id: string}) {
 export default function EditBudgetPage({params}: {params: Promise<{id: string}>}) {
   const {id} = use(params);
   return (
-    <Suspense>
+    <Suspense fallback={<EditorSkeleton />}>
       <Edit id={id} />
     </Suspense>
   );
