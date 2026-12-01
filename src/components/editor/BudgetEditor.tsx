@@ -57,7 +57,7 @@ function suggestedPeople(list: BudgetRow[], extra?: string): string[] {
 // sit in three equal columns, as on the brief. Edit budget keeps the title left and the buttons right.
 function HeaderRow({centred, children}: {centred: boolean; children: ReactNode}) {
   return centred ? (
-    <Grid columns={{minWidth: 200}} gap={4}>
+    <Grid columns={{minWidth: 200, max: 3}} gap={4}>
       {children}
     </Grid>
   ) : (

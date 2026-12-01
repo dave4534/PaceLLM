@@ -1,4 +1,4 @@
-// "Need inspiration?" on New budget: budgets the product suggests from recent activity.
+// "Suggested rules" on New budget: budgets the product suggests from recent activity.
 // Three reasons, all read from data/: a group created in the last two weeks with no budget of its own,
 // a new hire (joined the org in the last two weeks), and an agent created in the last two weeks.
 // Every card on the page is drawn from one of these, so this list is the single source of truth.
@@ -119,8 +119,8 @@ function newAgents(rows: BudgetRow[]): BudgetSuggestion[] {
     });
 }
 
-// A mix of groups, people and agents, taking one of each kind in turn, three at most so they fit one row.
-export function budgetSuggestions(rows: BudgetRow[], max = 3): BudgetSuggestion[] {
+// A mix of groups, people and agents, taking one of each kind in turn, four at most (Dave asked for at least four).
+export function budgetSuggestions(rows: BudgetRow[], max = 4): BudgetSuggestion[] {
   const lists = [newGroups(rows), newHires(rows), newAgents(rows)];
   const out: BudgetSuggestion[] = [];
   for (let i = 0; out.length < max && lists.some(l => l.length > i); i++) {

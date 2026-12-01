@@ -67,7 +67,7 @@ export function BriefStep({
               <BreadcrumbItem href="/budgets">Budgets</BreadcrumbItem>
               <BreadcrumbItem isCurrent>New budget</BreadcrumbItem>
             </Breadcrumbs>
-            <Grid columns={{minWidth: 200}} gap={4}>
+            <Grid columns={{minWidth: 200, max: 3}} gap={4}>
               <Heading level={1}>New budget</Heading>
               <HStack hAlign="center">
                 <ModeSwitch value="brief" onChange={m => m === 'manual' && onManual()} />
@@ -85,7 +85,7 @@ export function BriefStep({
             <VStack gap={5} hAlign="center" width="100%" maxWidth={720}>
               <VStack gap={2} hAlign="center">
                 <Heading level={2} type="display-2">
-                  What budget do you need?
+                  Describe your budget
                 </Heading>
                 <Text color="secondary">Describe it in your own words. Pace Assistant fills in the form, and you check every field.</Text>
               </VStack>
@@ -111,10 +111,10 @@ export function BriefStep({
             {suggestions.length > 0 && (
               <VStack gap={4} width="100%" maxWidth={1200}>
                 <VStack gap={0.5}>
-                  <Heading level={2}>Need inspiration?</Heading>
-                  <Text color="secondary">Suggested from recent activity: new groups, new hires and new agents.</Text>
+                  <Heading level={2}>Suggested rules</Heading>
+                  <Text color="secondary">Based on recent activity</Text>
                 </VStack>
-                <Grid columns={{minWidth: 240}} gap={6}>
+                <Grid columns={{minWidth: 260, max: 4}} gap={6}>
                   {suggestions.map(s => (
                     <BudgetSuggestionCard key={s.id} suggestion={s} onUse={onSuggestion} />
                   ))}

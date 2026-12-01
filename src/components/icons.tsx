@@ -16,6 +16,7 @@ import {
   MagnifyingGlass,
   Plus,
   Sparkle,
+  StarFour,
   Buildings,
   User,
   Robot,
@@ -102,6 +103,8 @@ export const SettingsIcon = regular(GearSix);
 export const SearchIcon = regular(MagnifyingGlass);
 export const PlusIcon = regular(Plus);
 export const SparkleIcon = regular(Sparkle);
+// One solid four-point sparkle, for the why-note on a suggested budget (Dave, 2026-12-01).
+export const SparkleSoloFillIcon = fill(StarFour);
 export const OrgIcon = regular(Buildings);
 export const PersonIcon = regular(User);
 export const AgentIcon = regular(Robot);
