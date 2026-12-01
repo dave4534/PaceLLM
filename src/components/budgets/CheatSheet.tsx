@@ -75,12 +75,12 @@ const USED = 200;
 // Per-user limits: the same usage against each limit. The first row is the one that applies.
 const OWN: {id: string; kind: 'group' | 'org'; limit: number}[] = [
   {id: 'cheat-group-a', kind: 'group', limit: 500},
-  {id: 'cheat-group-b', kind: 'group', limit: 300},
-  {id: 'org', kind: 'org', limit: 400},
+  {id: 'cheat-y', kind: 'group', limit: 300},
+  {id: 'cheat-org', kind: 'org', limit: 400},
 ];
 const SHARED: {id: string; consumed: number; limit: number}[] = [
   {id: 'cheat-group-a', consumed: 2200, limit: 4000},
-  {id: 'cheat-group-b', consumed: 1300, limit: 2000},
+  {id: 'cheat-y', consumed: 1300, limit: 2000},
 ];
 
 function Section({title, note, children}: {title: string; note: string; children: ReactNode}) {

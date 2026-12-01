@@ -448,7 +448,7 @@ export const paceTheme = {
     },
     "progress-bar-fill": {
       "variant:neutral": {
-        "backgroundColor": "#c6c6c6"
+        "backgroundColor": "#e2e2e2"
       },
       "variant:disabled": {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
@@ -574,6 +574,11 @@ export const paceTheme = {
     "chat-composer": {
       "base": {
         "--radius-chat": "20px"
+      }
+    },
+    "progress-bar-track": {
+      "base": {
+        "backgroundColor": "#f1f1f1"
       }
     }
   },

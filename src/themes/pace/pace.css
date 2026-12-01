@@ -556,7 +556,7 @@
   }
 
   .astryx-progress-bar-fill[data-variant="neutral"] {
-    background-color: #c6c6c6;
+    background-color: #e2e2e2;
   }
 
   .astryx-progress-bar-fill[data-variant="disabled"] {
@@ -697,6 +697,10 @@
 
   .astryx-chat-composer {
     --radius-chat: 20px;
+  }
+
+  .astryx-progress-bar-track {
+    background-color: #f1f1f1;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
