@@ -12,6 +12,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Button} from '@astryxdesign/core/Button';
 import {Switch} from '@astryxdesign/core/Switch';
+import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Divider} from '@astryxdesign/core/Divider';
@@ -45,7 +46,14 @@ export function AgentRulesCard() {
     <Card>
       <VStack gap={4}>
         <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-          <Heading level={2}>What the agent does alone</Heading>
+          <VStack gap={1}>
+            {/* The agent is on (Dave, 2026-12-01): a pulsing green dot beside a short line. The dot never stands alone. */}
+            <HStack gap={2} vAlign="center">
+              <StatusDot variant="success" label="Active" isPulsing />
+              <Text color="secondary">The budget agent is active</Text>
+            </HStack>
+            <Heading level={2}>What the agent does alone</Heading>
+          </VStack>
           <Button
             label="Edit rules"
             icon={<Icon icon={EditIcon} />}
