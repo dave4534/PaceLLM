@@ -270,6 +270,7 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
               ) : (
               <VStack gap={1}>
                 <ChatComposer
+                  elevation="none"
                   value={value}
                   onChange={setValue}
                   onSubmit={submit}

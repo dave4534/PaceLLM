@@ -695,6 +695,10 @@
     --font-weight-medium: var(--font-weight-bold);
   }
 
+  .astryx-chat-composer {
+    --radius-chat: 20px;
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

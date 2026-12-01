@@ -97,6 +97,7 @@ export function BriefStep({
               </VStack>
               <VStack width="100%">
                 <ChatComposer
+                  elevation="none"
                   value={text}
                   onChange={setText}
                   onSubmit={generate}

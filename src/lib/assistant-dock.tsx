@@ -11,25 +11,26 @@ const Ctx = createContext<Dock | null>(null);
 
 export function AssistantDock({children}: {children: ReactNode}) {
   const [isOpen, setOpen] = useState(true);
+  // What the admin last chose, kept outside render so folds can read it at once.
+  const openNow = useRef(true);
+  // Screens that fold the assistant can overlap (the brief, then the form it fills), so they are counted.
+  const folds = useRef(0);
   const reopen = useRef(false);
-  const openNow = useRef(isOpen);
-  useEffect(() => {
-    openNow.current = isOpen;
-  }, [isOpen]);
-  const open = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
+  const set = useCallback((v: boolean) => {
+    openNow.current = v;
+    setOpen(v);
+  }, []);
+  const open = useCallback(() => set(true), [set]);
+  const close = useCallback(() => set(false), [set]);
   const fold = useCallback(() => {
-    reopen.current = reopen.current || openNow.current;
-    openNow.current = false;
-    setOpen(false);
-  }, []);
+    if (folds.current++ === 0) reopen.current = openNow.current;
+    set(false);
+  }, [set]);
   const unfold = useCallback(() => {
-    if (reopen.current) {
-      openNow.current = true;
-      setOpen(true);
-    }
-    reopen.current = false;
-  }, []);
+    folds.current = Math.max(0, folds.current - 1);
+    if (folds.current === 0 && reopen.current) set(true);
+    if (folds.current === 0) reopen.current = false;
+  }, [set]);
   const value = useMemo(() => ({isOpen, open, close, fold, unfold}), [isOpen, open, close, fold, unfold]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -56,6 +56,9 @@ export const paceTheme = defineTheme({
     // Key-value rows (Dave, 2026-12-01), as on Needs review: the key bold 14 px in the main text colour,
     // the value 14 px regular under it.
     'metadata-list-item': {base: {'--color-text-secondary': 'var(--color-text-primary)', '--font-weight-medium': 'var(--font-weight-bold)'}},
+    // Pace Assistant's message box, like Claude's (Dave, 2026-12-01): 20 px corners instead of 28.
+    // The thin border comes from elevation="none" on the composer.
+    'chat-composer': {base: {'--radius-chat': '20px'}},
     // Badges (counts) keep their size. Figtree's lowercase sits low, so 2 px under the text lifts it to the optical centre.
     badge: {base: {paddingBlockEnd: '2px'}},
     text: {

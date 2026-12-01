@@ -570,6 +570,11 @@ export const paceTheme = {
         "--color-text-secondary": "var(--color-text-primary)",
         "--font-weight-medium": "var(--font-weight-bold)"
       }
+    },
+    "chat-composer": {
+      "base": {
+        "--radius-chat": "20px"
+      }
     }
   },
   __onDark: {
