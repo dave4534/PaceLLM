@@ -5,6 +5,7 @@
 import {createContext, useCallback, useContext, useMemo, useState, type ReactNode} from 'react';
 import type {BudgetStatus} from './data';
 import type {Draft} from './draft';
+import type {BriefInfo} from './brief';
 
 export type Filters = {status: BudgetStatus | null; kind: string; type: string; action: string; query: string};
 export type Tab = 'active' | 'review' | 'resolved';
@@ -26,11 +27,14 @@ type Ui = {
   decide: (id: string) => void;
   undecide: (id: string) => void;
   // A draft the assistant prepared for the new-budget form, or changes for the edit form. Read once.
-  pendingDraft: Partial<Draft> | null;
+  pendingDraft: PendingDraft | null;
   pendingEdit: {id: string; patch: Partial<Draft>} | null;
-  handDraft: (d: Partial<Draft> | null) => void;
+  handDraft: (d: PendingDraft | null) => void;
   handEdit: (e: {id: string; patch: Partial<Draft>} | null) => void;
 };
+
+// The words behind a draft travel with it, so the form shows the same note and reasons as the brief box.
+export type PendingDraft = {draft: Partial<Draft>; brief?: BriefInfo};
 
 const Ctx = createContext<Ui | null>(null);
 
@@ -42,7 +46,7 @@ export function UiStore({children}: {children: ReactNode}) {
   const [personId, setPersonId] = useState<string | null>(null);
   const [personOpen, setPersonOpen] = useState(false);
   const [decided, setDecided] = useState<string[]>([]);
-  const [pendingDraft, handDraft] = useState<Partial<Draft> | null>(null);
+  const [pendingDraft, handDraft] = useState<PendingDraft | null>(null);
   const [pendingEdit, handEdit] = useState<{id: string; patch: Partial<Draft>} | null>(null);
 
   const setFilters = useCallback((patch: Partial<Filters>) => setAll(f => ({...f, ...patch})), []);
