@@ -49,12 +49,6 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
       },
     },
     {
-      key: 'type',
-      header: 'Type',
-      width: proportional(1.1, {minWidth: 120}),
-      renderCell: a => <Text weight="semibold">{a.type}</Text>,
-    },
-    {
       key: 'what_the_agent_did',
       header: 'What the agent did',
       width: proportional(1.7, {minWidth: 150}),
