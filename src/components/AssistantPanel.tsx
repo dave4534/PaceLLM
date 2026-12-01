@@ -19,8 +19,10 @@ import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Card} from '@astryxdesign/core/Card';
+import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
+import {justifyStyles} from '@astryxdesign/core/Text/text.stylex';
 import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -37,14 +39,19 @@ import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark, usageCaption} from './budgets/parts';
-import {AssistantIcon, CheckIcon, CloseIcon, CopyIcon, RetryIcon, VoiceIcon} from './icons';
+import {AssistantIcon, BudgetsIcon, CheckIcon, CloseIcon, CopyIcon, FlagIcon, PersonIcon, RetryIcon, VoiceIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {ForecastCard} from './ForecastCard';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const noSubscription = () => () => {};
-const starters = ['Why is Maya Cohen blocked?', 'Which shared budgets are over their limit?', 'What needs my decision today?'];
+// Starter questions, shown as bordered rows with an icon (after Cloudflare's AI panel, Dave 2026-12-01).
+const starters = [
+  {label: 'Why is Maya Cohen blocked?', icon: PersonIcon},
+  {label: 'Which shared budgets are over their limit?', icon: BudgetsIcon},
+  {label: 'What needs my decision today?', icon: FlagIcon},
+];
 
 function Seconds({since}: {since: number}) {
   const [now, setNow] = useState(() => Date.now());
@@ -254,11 +261,16 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
                 isCompact
                 icon={<Icon icon={AssistantIcon} size="lg" color="accent" />}
                 title="How can I help?"
-                description="Ask about a person or a budget, or tell me what to change. I work the screen for you, and nothing is saved until you say so."
                 actions={
-                  <VStack gap={2}>
+                  <VStack gap={2} width="100%">
                     {starters.map(s => (
-                      <Button key={s} size="sm" label={s} onClick={() => submit(s)} />
+                      <ClickableCard key={s.label} label={s.label} onClick={() => submit(s.label)} padding={3} width="100%">
+                        <HStack gap={3} vAlign="center">
+                          <Icon icon={s.icon} color="secondary" />
+                          {/* A ClickableCard is a button, which centres a wrapped line; Text skips its own start style as the default. */}
+                          <Text xstyle={justifyStyles.start}>{s.label}</Text>
+                        </HStack>
+                      </ClickableCard>
                     ))}
                   </VStack>
                 }
