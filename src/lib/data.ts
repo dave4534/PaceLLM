@@ -219,6 +219,12 @@ export function timeAgo(iso: string): string {
   return `${months[m - 1]} ${d}`;
 }
 
+// How long a request has waited, for the Waiting column on Needs review: "Today", "1 day", "7 days".
+export function waitingFor(iso: string): string {
+  const days = Math.round((Date.parse(TODAY) - Date.parse(iso.slice(0, 10))) / 86_400_000);
+  return days <= 0 ? 'Today' : days === 1 ? '1 day' : `${days} days`;
+}
+
 // ---- Requests (Needs review) ----
 
 export type Request = {
