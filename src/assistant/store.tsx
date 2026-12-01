@@ -2,6 +2,7 @@
 
 // Pace Assistant in the browser: one continuous chat, the tool runner, and the notes the app posts itself.
 // Behaviour follows the AI Chat Kit's SPEC.md; the parts are rebuilt for this product.
+import {recommend} from '@/lib/recommend';
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {usePathname, useRouter} from 'next/navigation';
 import type Anthropic from '@anthropic-ai/sdk';
@@ -220,6 +221,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             amount: usd(r.amount_usd),
             reason: r.reason,
             whyItNeedsAlex: escalationReason(r),
+            agentSuggests: recommend(r, s.budgets).text,
           })),
         };
       }

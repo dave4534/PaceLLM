@@ -2,19 +2,21 @@
 
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
+import {Grid} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Token} from '@astryxdesign/core/Token';
+import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {ChipIcon} from '../chip';
+import {recommend} from '@/lib/recommend';
+import {useBudgets} from '@/lib/store';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {AmountIcon, DeclineIcon, InfoIcon, MoreIcon, SlackIcon, SnoozeIcon, ViewIcon} from '../icons';
+import {AmountIcon, DeclineIcon, MoreIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const kindLabel = {
@@ -53,6 +55,7 @@ export function NeedsReviewTab({
   onOpenPerson: (personId: string) => void;
 }) {
   const toast = useToast();
+  const {budgets} = useBudgets();
 
   if (items.length === 0) {
     return (
@@ -91,6 +94,11 @@ export function NeedsReviewTab({
                 </HStack>
                 <HStack gap={2} vAlign="center">
                   <Button
+                    label="Follow up on Slack"
+                    icon={<Icon icon={SlackIcon} />}
+                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
+                  />
+                  <Button
                     variant="approve"
                     label="Approve"
                     onClick={() => {
@@ -109,11 +117,6 @@ export function NeedsReviewTab({
                       });
                     }}
                   />
-                  <Button
-                    label="Follow up on Slack"
-                    icon={<Icon icon={SlackIcon} />}
-                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
-                  />
                   <MoreMenu
                     label={`More actions for ${who}'s request`}
                     icon={<Icon icon={MoreIcon} />}
@@ -130,10 +133,25 @@ export function NeedsReviewTab({
                 </HStack>
               </HStack>
               <Heading level={3}>{question(r)}</Heading>
-              <Text color="secondary">&ldquo;{r.reason}&rdquo;</Text>
-              <HStack gap={2} wrap="wrap">
-                <Token size="sm" color="blue" icon={<ChipIcon icon={InfoIcon} />} label={escalationReason(r)} />
-              </HStack>
+              {/* Three key-value items (Dave, 2026-12-01): the reason, why it needs Alex, and the agent's suggestion. */}
+              {/* One row of three equal columns, 24 px apart. */}
+              <Grid columns={3} gap={6}>
+                <MetadataList label={{position: 'top'}}>
+                  <MetadataListItem label="Reason">
+                    <Text>&ldquo;{r.reason}&rdquo;</Text>
+                  </MetadataListItem>
+                </MetadataList>
+                <MetadataList label={{position: 'top'}}>
+                  <MetadataListItem label="Needs you because">
+                    <Text>{escalationReason(r)}</Text>
+                  </MetadataListItem>
+                </MetadataList>
+                <MetadataList label={{position: 'top'}}>
+                  <MetadataListItem label="Agent suggests" icon={<Icon icon={SparkleIcon} />}>
+                    <Text>{recommend(r, budgets).text}</Text>
+                  </MetadataListItem>
+                </MetadataList>
+              </Grid>
             </VStack>
           </Card>
         );

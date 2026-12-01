@@ -41,6 +41,9 @@ export const paceTheme = defineTheme({
     // and each letter carries 1 px of its own space at the sides. So the padding is 6 minus those.
     // Height 6 + 10 (capitals) + 6 = 22 px. Applies to every chip.
     token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '3px 5px 2px 5px'}},
+    // Key-value rows (Dave, 2026-12-01), as on Needs review: the key bold 14 px in the main text colour,
+    // the value 14 px regular under it.
+    'metadata-list-item': {base: {'--color-text-secondary': 'var(--color-text-primary)', '--font-weight-medium': 'var(--font-weight-bold)'}},
     // Badges (counts) keep their size. Figtree's lowercase sits low, so 2 px under the text lifts it to the optical centre.
     badge: {base: {paddingBlockEnd: '2px'}},
     text: {

@@ -42,7 +42,7 @@ export const tools: ToolDef[] = [
   },
   {
     name: 'listRequests',
-    description: 'Requests for more budget that are waiting for the admin, with who asked, how much, why, and why the budget agent could not decide alone.',
+    description: 'Requests for more budget that are waiting for the admin, with who asked, how much, why, and why the budget agent could not decide alone, and what the agent suggests. When asked what to do about a request, follow agentSuggests unless the data says otherwise.',
     input_schema: obj({}),
   },
   {

@@ -11,11 +11,12 @@
 // budget, person, chart and count agrees with the generated data in data/ and with each other.
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
-import {budgets, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
+import {budgets, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, personConsumption, personDecember} from '../src/lib/forecast';
-import {percent} from '../src/lib/format';
+import {percent, usd} from '../src/lib/format';
+import {recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
 
 const failures: string[] = [];
@@ -132,6 +133,26 @@ for (const st of ['Blocked', 'Exceeded', 'Near limit', 'Within budget'] as Budge
 for (const u of topUsers(budgets, 8)) {
   const v = viewPerson(u.id, budgets);
   if (percent(u.consumedUsd, u.limitUsd) !== v.consumedPercent) fail('Top users', `${u.name}: Overview shows ${percent(u.consumedUsd, u.limitUsd)}%, the side panel ${v.consumedPercent}%`);
+}
+
+// Agent suggestions on Needs review (Dave, 2026-12-01): every waiting request has one, it is 10 words
+// at most, and any percent or forecast it quotes matches what the person or budget shows elsewhere.
+for (const r of openRequests) {
+  const rec = recommend(r, budgets);
+  const words = rec.text.split(/\s+/).filter(w => /[A-Za-z0-9$]/.test(w)).length;
+  if (words > RECOMMENDATION_MAX_WORDS) fail('Agent suggestion', `${r.id}: "${rec.text}" has ${words} words (10 at most)`);
+  const pct = rec.text.match(/(\d+)%/);
+  if (pct) {
+    const who = r.type === 'transfer' && r.to ? r.to : r.requester;
+    const s = personSummaries.get(who);
+    if (s?.effective_limit_usd && Number(pct[1]) !== percent(s.consumed_usd, s.effective_limit_usd)) {
+      fail('Agent suggestion', `${r.id}: says ${pct[1]}%, the person shows ${percent(s.consumed_usd, s.effective_limit_usd)}%`);
+    }
+  }
+  const b = r.type === 'raise_budget' ? budgets.find(x => x.id === (r as {budget?: string}).budget) : undefined;
+  if (b && !rec.text.includes(usd(budgetDecember(b).forecastUsd))) {
+    fail('Agent suggestion', `${r.id}: does not quote ${b.name}'s December forecast of ${usd(budgetDecember(b).forecastUsd)}`);
+  }
 }
 
 // ---------- Report ----------

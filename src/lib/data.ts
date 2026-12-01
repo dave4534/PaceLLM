@@ -261,23 +261,24 @@ export const agentActions = (actionsJson as unknown as AgentAction[])
   .sort((a, z) => z.date.localeCompare(a.date));
 
 // Why the agent could not decide alone, in plain words (Agent policy in data/org.json).
+// Why the agent could not decide alone: the value under "Needs you because" on Needs review.
 export function escalationReason(r: Request): string {
   const who = firstName(r.requester);
   const cap = personSummaries.get(r.type === 'transfer' && r.to ? r.to : r.requester);
-  if (r.type === 'raise_budget') return 'Needs your approval: a lasting change, not just this month';
-  if (r.type === 'new_budget') return 'Needs your approval: only you can add a budget';
+  if (r.type === 'raise_budget') return 'It is a lasting change, not just this month.';
+  if (r.type === 'new_budget') return 'Only you can add a budget.';
   if (r.status === 'waiting_for_owner') {
-    return `Waiting for ${personName(r.approver)}, the group owner. You can decide now instead.`;
+    return `It waits for ${personName(r.approver)}, the group owner. You can decide now.`;
   }
   if (cap?.why === 'hard_cap') {
     const name = r.type === 'transfer' && r.to ? firstName(r.to) : who;
-    return `Needs your approval: ${name} is under a hard cap`;
+    return `${name} is under a hard cap.`;
   }
   const limit = personSummaries.get(r.requester)?.effective_limit_usd ?? 0;
   if (limit && r.amount_usd > limit * 0.25) {
-    return 'Needs your approval: above the 25% the agent may approve alone';
+    return 'It is over the 25% the agent may approve alone.';
   }
-  return 'Needs your approval: outside what the agent may approve alone';
+  return 'It is outside what the agent may approve alone.';
 }
 
 // Who an agent action is about, for the Resolved by agent tab (Dave, 2026-12-01): the person who

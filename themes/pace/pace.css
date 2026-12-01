@@ -650,6 +650,11 @@
     padding: 3px 5px 2px 5px;
   }
 
+  .astryx-metadata-list-item {
+    --color-text-secondary: var(--color-text-primary);
+    --font-weight-medium: var(--font-weight-bold);
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

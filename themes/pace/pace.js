@@ -534,6 +534,12 @@ export const paceTheme = {
         "height": "auto",
         "padding": "3px 5px 2px 5px"
       }
+    },
+    "metadata-list-item": {
+      "base": {
+        "--color-text-secondary": "var(--color-text-primary)",
+        "--font-weight-medium": "var(--font-weight-bold)"
+      }
     }
   },
   __onDark: {
