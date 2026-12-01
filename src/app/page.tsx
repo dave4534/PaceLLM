@@ -46,10 +46,12 @@ export default function OverviewPage() {
   const consumed = kpis.consumed_this_month_usd;
   const change = kpis.consumed_vs_last_month_percent;
   const risky = atRisk(budgets);
-  const users = topUsers(budgets);
+  // Highest share of their budget first (Dave, 2026-12-01).
+  const users = topUsers(budgets).sort((a, z) => z.consumedUsd / (z.limitUsd || 1) - a.consumedUsd / (a.limitUsd || 1));
   const last = daily[daily.length - 1];
   const over = exceeded(budgets);
-  const unused = kpis.unused_individual_allowance_usd;
+  // Unused spend counts idle budgets only: people who consumed under 10% of theirs (Dave, 2026-12-01).
+  const unused = kpis.idle_unused_usd;
   // The budgets furthest along, for both budget charts.
   const bars = budgetBars(budgets).sort((a, z) => z.percent - a.percent).slice(0, 7);
   const byGap = [...bars].sort((a, z) => z.overUsd - a.overUsd || z.unusedUsd - a.unusedUsd);
@@ -69,10 +71,11 @@ export default function OverviewPage() {
   const openPerson = ui.openPerson;
 
   const limit = everyone?.limitUsd ?? 40000;
-  const {crossing} = limitOverlay(limit);
+  const {crossing, novPassed} = limitOverlay(limit);
+  // Budgets reset on Dec 1, so November going over and December's forecast are two separate facts (Dave, 2026-12-01).
   const forecastLine = crossing
-    ? `Usage forecasted to pass ${usd(limit)} limit on December ${crossing.day - 30}`
-    : `Usage forecasted to stay under ${usd(limit)} limit (${percent(decemberForecastUsd, limit)}%)`;
+    ? `${novPassed ? `November passed the ${usd(limit)} limit on ${novPassed.label}. ` : ''}December is forecast to pass it on ${crossing.label}.`
+    : `December is forecast to stay under the ${usd(limit)} limit (${percent(decemberForecastUsd, limit)}%).`;
   // The banner's action jumps to the lists that explain the forecast.
   const showSpenders = () => document.getElementById('top-spenders')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 
@@ -149,7 +152,7 @@ export default function OverviewPage() {
                 detail={`${kpis.people_who_hit_a_limit} people blocked`}
                 change={statChange.blocked}
               />
-              <StatTile label="Unused spend" value={usd(unused)} detail={`≈ ${tokens(unused)} tokens`} change={statChange.unused} />
+              <StatTile label="Unused spend" value={usd(unused)} detail={`${kpis.idle_people} people under 10%`} change={statChange.unused} />
             </Grid>
 
             {/* 1 column: one continuous line, solid to now, dashed for the forecast. */}
@@ -198,9 +201,9 @@ export default function OverviewPage() {
             {/* 3 columns: where the money goes. The banner's action scrolls here. */}
             <div id="top-spenders">
               <Grid columns={{minWidth: 220, max: 3, repeat: 'fit'}} gap={3}>
-                <RankList title="Top groups" items={topGroups.slice(0, 5)} />
-                <RankList title="Top models" items={topModels.slice(0, 5)} />
-                <RankList title="Top agents" items={topAgents.slice(0, 5)} />
+                <RankList title="Top groups by consumption" of="groups" items={topGroups.slice(0, 5)} />
+                <RankList title="Top models by consumption" of="models" items={topModels.slice(0, 5)} />
+                <RankList title="Top agents by consumption" of="agents" items={topAgents.slice(0, 5)} />
               </Grid>
             </div>
 

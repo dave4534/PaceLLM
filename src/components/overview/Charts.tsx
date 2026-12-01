@@ -14,6 +14,8 @@ import {daily, DAYS, NOW_DAY, limitOverlay, dayLabel, decemberForecastUsd, forec
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, usd} from '@/lib/format';
 import {statusColor} from '@/lib/status-colors';
+import {modelMarks} from '@/components/model-marks';
+import {Tooltip as HintTooltip} from '@astryxdesign/core/Tooltip';
 
 const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
@@ -54,7 +56,7 @@ const ticks = [1, 5, 10, 15, 20, 25, 29];
 
 // A short legend: a swatch and up to three words each.
 type Swatch = {label: string; kind: 'line' | 'dashed' | 'dotted' | 'bar'; color: string};
-// Legends are centred in their card. The one exception is Overall consumption, which sits on the left.
+// Every legend is centred in its card.
 export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'center' | 'start'}) {
   return (
     <HStack gap={4} wrap="wrap" hAlign={align}>
@@ -80,15 +82,15 @@ export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'cen
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
 export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
   const last = daily[daily.length - 1];
-  const {rows, crossing} = limitOverlay(limitUsd);
-  const end = rows[rows.length - 1];
+  const {rows, crossing, novPassed} = limitOverlay(limitUsd);
   const cumulative = mode === 'cumulative';
-  const top = cumulative ? Math.ceil((end.forecastCumulative ?? 0) / 20000) * 20000 : ('auto' as const);
+  const peak = Math.max(limitUsd, ...rows.map(r => r.forecastCumulative ?? r.cumulative ?? 0));
+  const top = cumulative ? Math.ceil((peak * 1.05) / 20000) * 20000 : ('auto' as const);
   return (
     <VStack gap={2}>
       <VisuallyHidden as="p">
         {cumulative
-          ? `Line chart. Consumption reached ${usd(last.cumulative)} by ${last.label}. The forecast for December is ${usd(decemberForecastUsd)} against a ${usd(limitUsd)} limit. ${crossing ? `It passes the limit on ${crossing.label}.` : 'It stays under the limit.'}`
+          ? `Line chart against the ${usd(limitUsd)} monthly limit. November reached ${usd(last.cumulative)} by ${last.label}${novPassed ? `, passing the limit on ${novPassed.label}` : ''}. Budgets reset on Dec 1. The forecast for December is ${usd(decemberForecastUsd)}. ${crossing ? `It passes the limit on ${crossing.label}.` : 'It stays under the limit.'}`
           : `Line chart of consumption per day. The latest day, ${last.label}, was ${usd(last.daily)}. The forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={280} initialDimension={{width: 720, height: 280}}>
@@ -105,17 +107,26 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
           <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
           <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          {/* One dashed line: blue until the forecast passes the limit, red from there on. */}
-          <Line type="linear" dataKey={cumulative ? 'forecastUnder' : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-          {cumulative && crossing && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
+          {cumulative && <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 3" />}
+          {/* Budgets reset on Dec 1: November's forecast runs to Nov 30, December's starts again at $0.
+              Dashed blue while under the limit, red once past it. */}
+          {cumulative ? (
+            <>
+              <Line type="linear" dataKey="novForecast" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
+              <Line type="linear" dataKey="decUnder" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
+              {crossing && <Line type="linear" dataKey="decOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
+            </>
+          ) : (
+            <Line type="linear" dataKey="forecastDaily" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
+          )}
         </ComposedChart>
       </ResponsiveContainer>
       <Legend
-        align="start"
         items={[
           {label: 'Consumed', kind: 'line', color: line},
           {label: 'Forecast', kind: 'dashed', color: line},
           ...(cumulative && crossing ? [{label: 'Over limit', kind: 'dashed' as const, color: alarm}] : []),
+          ...(cumulative ? [{label: 'Monthly limit', kind: 'dotted' as const, color: ink}] : []),
         ]}
       />
     </VStack>
@@ -159,20 +170,38 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
           ))}
         </BarChart>
       </ResponsiveContainer>
-      <HStack gap={3} wrap="wrap" hAlign="center">
+      {/* One line, centred (Dave, 2026-12-01): each provider's logo in its segment's colour, then its share.
+          The names are in the tooltip and the screen reader summary, so the row fits a narrow stat card. */}
+      <HStack gap={3} wrap="nowrap" hAlign="center">
         {parts.map((p, i) => (
-          <HStack key={p.name} gap={1} vAlign="center">
-            <svg width="8" height="8" aria-hidden="true">
-              <circle cx="4" cy="4" r="4" fill={splitColors[i % splitColors.length]} />
-            </svg>
-            <Text type="supporting" color="secondary" hasTabularNumbers>
-              {p.name} {p.share}%
-            </Text>
-          </HStack>
+          <HintTooltip key={p.name} content={`${p.name} ${p.share}%`} hasHoverIndication={false}>
+            <HStack gap={1} vAlign="center">
+              <ProviderMark name={p.name} color={splitColors[i % splitColors.length]} />
+              <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">
+                {p.share}%
+              </Text>
+            </HStack>
+          </HintTooltip>
         ))}
       </HStack>
     </VStack>
   );
+}
+
+// A provider's logo mark drawn in one colour, as the swatch of a legend.
+const markOfProvider: Record<string, keyof typeof modelMarks> = {Anthropic: 'claude', OpenAI: 'openai', Google: 'gemini'};
+const flatMark = (mark: keyof typeof modelMarks) =>
+  modelMarks[mark].replace(/<defs>[\s\S]*?<\/defs>/g, '').replace(/\s(fill|fill-rule)="[^"]*"/g, '');
+function ProviderMark({name, color}: {name: string; color: string}) {
+  const mark = markOfProvider[name];
+  if (!mark) {
+    return (
+      <svg width="8" height="8" aria-hidden="true">
+        <circle cx="4" cy="4" r="4" fill={color} />
+      </svg>
+    );
+  }
+  return <svg width="12" height="12" viewBox="0 0 24 24" fill={color} aria-hidden="true" dangerouslySetInnerHTML={{__html: flatMark(mark)}} />;
 }
 
 // Each budget's consumption against its limit: the bar is consumed, the dotted line at 100% is the limit (wireframe A).
