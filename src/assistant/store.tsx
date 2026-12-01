@@ -163,11 +163,15 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           let decidedCount = 0;
           for (const r of waiting) {
             const d = s.decisions?.[r.id];
-            if (d !== 'approve' && d !== 'decline') continue;
+            if (d !== 'approve' && d !== 'decline' && d !== 'snooze') continue;
             decidedCount++;
             live.current.ui.decide(r.id);
             note(
-              d === 'approve' ? `Approved by phone. ${approvedText(r)}` : `Declined by phone. ${firstName(r.requester)} was told in Slack.`,
+              d === 'approve'
+                ? `Approved by phone. ${approvedText(r)}`
+                : d === 'snooze'
+                  ? `Snoozed by phone until tomorrow: ${firstName(r.requester)}'s request.`
+                  : `Declined by phone. ${firstName(r.requester)} was told in Slack.`,
               () => live.current.ui.undecide(r.id),
             );
           }

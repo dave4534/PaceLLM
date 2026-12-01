@@ -230,14 +230,14 @@ export function NeedsReviewTab({
         <Heading level={2}>Needs your decision ({items.length})</Heading>
         <HStack gap={2} vAlign="center">
           <Button
-            label="Set up call agent"
+            label="Review via call"
             icon={<Icon icon={PhoneIcon} />}
             onClick={() => {
               setCallKey(k => k + 1);
               setCallOpen(true);
             }}
           />
-          {/* Review all (Dave, 2026-12-01): to the right of Set up call agent. What it opens is still to be designed. */}
+          {/* Review all (Dave, 2026-12-01): to the right of Review via call. What it opens is still to be designed. */}
           <Button
             label="Review all"
             icon={<Icon icon={ReviewAllIcon} />}

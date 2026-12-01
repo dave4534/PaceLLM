@@ -4,7 +4,7 @@ The budget agent can phone the admin and go through every request in Needs revie
 
 ## How it is wired
 
-- **Pace:** the "Set up call agent" button on Needs review opens `CallAgentDialog`. It posts to `/api/call` with the phone number and the waiting request ids. Pace Assistant can do the same with the `callForDecisions` tool.
+- **Pace:** the "Review via call" button on Needs review opens `CallAgentDialog`. It posts to `/api/call` with the phone number and the waiting request ids. Pace Assistant can do the same with the `callForDecisions` tool.
 - **Server:** `src/app/api/call/route.ts` builds the agent's script from the same data Needs review shows (`callPrompt` in `src/lib/phone-call.ts`) and asks ElevenLabs to place the call. While the call runs, the browser polls the route; when it ends, Claude reads the transcript and returns approve, decline or none per request.
 - **ElevenLabs:** agent "Pace budget agent" places the call through an imported Twilio number.
 - **Twilio:** owns a US number. Voice geo permissions allow Israel.

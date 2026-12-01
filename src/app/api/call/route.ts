@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 type Line = {role: string; message?: string | null};
 type Conversation = {status?: string; transcript?: Line[]};
 
-const Verdicts = z.object({decisions: z.array(z.object({id: z.string(), decision: z.enum(['approve', 'decline', 'none'])}))});
+const Verdicts = z.object({decisions: z.array(z.object({id: z.string(), decision: z.enum(['approve', 'decline', 'snooze', 'none'])}))});
 
 /** What the admin decided for each request, read from the transcript. */
 async function decide(lines: Line[], ids: string[]): Promise<CallDecisions> {
@@ -80,7 +80,7 @@ async function decide(lines: Line[], ids: string[]): Promise<CallDecisions> {
       max_tokens: 2000,
       system: `You read the transcript of a phone call where a budget agent goes through waiting requests with an admin, one at a time, asking to approve or decline each. The requests, in the order the agent was told to take them:
 ${callPrompt(list).split('\n').filter(l => /^\d+\. \[/.test(l)).join('\n')}
-For each request id, return "approve" or "decline" only when the admin clearly gave that final answer for it (including "do what you suggest for the rest", which means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise return "none".`,
+For each request id, return "approve", "decline" or "snooze" only when the admin clearly gave that final answer for it (including "do what you suggest for the rest", which means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise return "none".`,
       messages: [{role: 'user', content: transcript}],
       output_config: {effort: 'low', format: zodOutputFormat(Verdicts)},
     });

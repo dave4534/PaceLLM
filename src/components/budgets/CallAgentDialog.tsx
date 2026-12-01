@@ -67,7 +67,7 @@ export function CallAgentDialog({count, isOpen, onClose}: {count: number; isOpen
           <LayoutContent>
             <VStack gap={4}>
               <Text color="secondary">
-                The budget agent calls you and goes through your {decisions} one by one. You approve or decline each by voice, and it
+                The budget agent calls you and goes through your {decisions} one by one. You approve, decline or snooze each by voice, and it
                 shows here.
               </Text>
               <TextInput

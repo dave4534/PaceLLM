@@ -96,7 +96,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
       case 'phone-agent':
         onBudgets('review');
         // Opens the Call agent dialog itself, through its own button on Needs review.
-        focusLater(() => buttonNamed('Set up call agent'), el => el.click());
+        focusLater(() => buttonNamed('Review via call'), el => el.click());
         return;
     }
   };

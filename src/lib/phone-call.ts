@@ -5,7 +5,7 @@ import {escalationReason, firstName, groups, openRequests, personName, type Requ
 import {recommend} from './recommend';
 import {usd} from './format';
 
-export type CallDecision = 'approve' | 'decline' | 'none';
+export type CallDecision = 'approve' | 'decline' | 'snooze' | 'none';
 export type CallStatus = 'ringing' | 'talking' | 'done' | 'failed';
 
 const groupName = (r: Request) => groups.get(r.group ?? '')?.name ?? 'the group';
@@ -60,10 +60,11 @@ ${items}
 How to talk:
 - Speak English in short, plain sentences, like a calm colleague. Never read lists, symbols or ids aloud.
 - After they agree to talk, say how many decisions there are. Then take them one at a time, in order: the request and its reason in one or two sentences, your suggestion in one, then ask "Approve or decline?"
-- They can also say "skip", or "do what you suggest for the rest". Then apply your suggestion to each remaining one and name them briefly.
+- They can also say "snooze" (it comes back tomorrow, the same as Snooze 1 day in Pace), "skip", or "do what you suggest for the rest". Then apply your suggestion to each remaining one and name them briefly.
 - After each answer, confirm it in a few words, like "Approved." and move on.
 - If they ask a question, answer briefly from the facts. If the facts don't cover it, say it stays in Needs review and move on.
-- At the end, sum up in one sentence how many were approved, declined and skipped. Say it shows in Pace right away, say goodbye, and end the call.
+- You can only approve, decline or snooze a request. If they ask for anything else (like pausing an agent or changing an amount), say they can do that in Pace, and ask approve, decline or snooze.
+- At the end, sum up in one sentence how many were approved, declined, snoozed and skipped. Say it shows in Pace right away, say goodbye, and end the call.
 - If they say not now, say everything stays in Needs review, say goodbye, and end the call.
 - Keep the whole call under four minutes.`;
 }
