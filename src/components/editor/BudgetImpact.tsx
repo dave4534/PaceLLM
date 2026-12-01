@@ -163,12 +163,7 @@ export function BudgetImpact({
     <>
       <FormSection title="Budget impact" description={caption} height="100%">
         <VStack gap={3}>
-          <Row
-            icon={GaugeIcon}
-            title="What it does"
-            text={what}
-            actions={n > 0 ? <Button size="sm" label={`View ${people(n)}`} onClick={() => setListOpen('all')} /> : undefined}
-          />
+          <Row icon={GaugeIcon} title="What it does" text={what} />
           <Divider />
           <Row icon={CalendarIcon} title="When it applies" text={takes} />
 
