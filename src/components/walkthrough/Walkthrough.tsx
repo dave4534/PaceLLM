@@ -28,6 +28,7 @@ const RestartIcon = regular(ArrowCounterClockwise);
 const MARGIN = 8; // keeps the face off the window edge
 const GAP = 16; // between the face and the card
 const CARD_WIDTH = 360;
+const START_GAP = 32; // between the face and the element it starts above
 const FACE = 58; // 40 px face, 8 px around it, 1 px ring
 const DEFAULT_APPEAR_AFTER_MS = 45_000;
 
@@ -43,8 +44,8 @@ export type WalkthroughProps<P extends string> = {
   avatarSrc: string;
   // How long after landing the face appears. 0 shows it straight away.
   appearAfterMs?: number;
-  // The face starts 32 px to the right of this element (the side menu), so it covers nothing in it.
-  startRightOf?: string;
+  // Finds the element the face starts above (Settings in the side menu): left-aligned with it, 32 px above it.
+  startAbove?: () => Element | null | undefined;
 };
 
 function load(key: string): Saved {
@@ -156,7 +157,7 @@ export function Walkthrough<P extends string>({
   onShowPlace,
   avatarSrc,
   appearAfterMs = DEFAULT_APPEAR_AFTER_MS,
-  startRightOf,
+  startAbove,
 }: WalkthroughProps<P>) {
   const [initial] = useState(() => load(storageKey));
   const [seen, setSeen] = useState(initial.seen);
@@ -167,18 +168,18 @@ export function Walkthrough<P extends string>({
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState({below: false, alignRight: false, maxHeight: 480});
   const [visible, setVisible] = useState(appearAfterMs <= 0);
-  const [startLeft, setStartLeft] = useState<number | null>(null);
+  const [start, setStart] = useState<Point | null>(null);
 
   useLayoutEffect(() => {
-    if (!startRightOf || !visible) return;
+    if (!startAbove || !visible) return;
     const measure = () => {
-      const el = document.querySelector(startRightOf);
-      if (el) setStartLeft(Math.round(el.getBoundingClientRect().right) + 32);
+      const r = startAbove()?.getBoundingClientRect();
+      if (r) setStart({x: Math.round(r.left), y: Math.round(r.top) - START_GAP - FACE});
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [startRightOf, visible]);
+  }, [startAbove, visible]);
 
   useEffect(() => {
     if (appearAfterMs <= 0) return;
@@ -296,7 +297,7 @@ export function Walkthrough<P extends string>({
   };
 
   return (
-    <div className="pace-wt" ref={rootRef} style={pos ? {left: pos.x, top: pos.y, bottom: 'auto'} : startLeft !== null ? {left: startLeft} : undefined}>
+    <div className="pace-wt" ref={rootRef} style={(p => (p ? {left: p.x, top: p.y, bottom: 'auto'} : undefined))(pos ?? start)}>
       {open && (
         <div
           className="pace-wt-panel"
