@@ -5,9 +5,10 @@
 // parts off (the Now line, the reset label, the limit, the legend) but never draws its own chart.
 //
 // One continuous line from Nov 1: solid to now, then dashed for the forecast. The dotted limit steps up when
-// budgets reset on Dec 1. The forecast is blue until it passes December's limit and red from there on.
+// budgets reset on Dec 1. Each step is labelled with its own month's limit ("$2,000 for Nov", "+$2,000 for Dec"),
+// so the step never reads as a bigger limit (Dave, 2026-12-01: "$5,000 on Dec 1?"). The forecast is blue until it passes December's limit and red from there on.
 // Recharts with Astryx data tokens, as in Astryx's dashboard template (its chart package is not released yet).
-import {Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -78,12 +79,18 @@ export function ConsumptionChart({
           <CartesianGrid horizontal vertical={false} stroke={grid} />
           <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
-          <Tooltip content={<ConsumptionTip rows={rows} mode={mode} />} cursor={{stroke: grid}} />
+          <Tooltip content={<ConsumptionTip rows={rows} mode={mode} series={series} />} cursor={{stroke: grid}} />
           {parts.now && <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />}
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
           {cumulative && parts.reset && <ReferenceLine x={DEC_1} stroke="none" label={{value: 'Budgets reset', position: 'insideTopLeft', ...labelStyle}} />}
           {/* The monthly limit, stepping up when budgets reset on Dec 1. */}
           {withLimit && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
+          {withLimit && (
+            <ReferenceDot x={12} y={limitUsd} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).nov, position: 'top', ...labelStyle}} />
+          )}
+          {withLimit && (
+            <ReferenceDot x={DEC_1 + 6} y={decLimit} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).dec, position: 'top', ...labelStyle}} />
+          )}
           {/* One dashed line: blue until the forecast passes December's limit, red from there on. */}
           <Line type="linear" dataKey={cumulative ? (withLimit ? 'forecastUnder' : 'forecastCumulative') : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
           {over && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
@@ -103,7 +110,10 @@ export function ConsumptionChart({
   );
 }
 
-function ConsumptionTip({active, label, rows, mode}: {active?: boolean; payload?: unknown[]; label?: number; rows: ConsumptionRow[]; mode: 'cumulative' | 'daily'}) {
+// The words on the limit's two steps. scripts/check-consistency.ts checks both name the same monthly limit.
+export const limitLabels = (limitUsd: number) => ({nov: `${usd(limitUsd)} for Nov`, dec: `+${usd(limitUsd)} for Dec`});
+
+function ConsumptionTip({active, label, rows, mode, series}: {active?: boolean; payload?: unknown[]; label?: number; rows: ConsumptionRow[]; mode: 'cumulative' | 'daily'; series: ConsumptionSeries}) {
   if (!active) return null;
   const row = rows.find(x => x.day === label);
   if (!row) return null;
@@ -118,6 +128,12 @@ function ConsumptionTip({active, label, rows, mode}: {active?: boolean; payload?
         <Text weight="semibold" hasTabularNumbers>
           {actual !== undefined ? `${usd(actual)} consumed` : `${usd(forecast ?? 0)} forecast`}
         </Text>
+        {/* In December, say how much of December's own limit the forecast has used. */}
+        {mode === 'cumulative' && row.day >= DEC_1 && series.limitUsd > 0 && forecast !== undefined && (
+          <Text type="supporting" color="secondary" hasTabularNumbers>
+            {`${usd(forecast - series.novEnd)} of December's ${usd(series.limitUsd)}`}
+          </Text>
+        )}
       </VStack>
     </Card>
   );

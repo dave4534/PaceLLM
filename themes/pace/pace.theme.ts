@@ -12,6 +12,9 @@ const yellow85 = neutralPalettes.yellow.light[85];
 const green45 = neutralPalettes.green.light[45];
 const ink = neutralPalettes.neutral.light[10];
 const white = neutralPalettes.neutral.light[100];
+// Secondary = solid neutral 90 (Dave, 2026-12-01). Astryx's own is a 6% black tint, which looked faded
+// on the red and orange banners. On the gray page the tint already came out as neutral 90.
+const gray90 = neutralPalettes.neutral.light[90];
 
 // Every usage bar in the product (Dave, 2026-11-30): green within budget, mustard near the limit,
 // a bright red over it. The Overview charts read the same three from src/lib/status-colors.ts.
@@ -72,6 +75,7 @@ export const paceTheme = defineTheme({
     button: {
       'variant:primary': {backgroundColor: yellow85, color: ink},
       'variant:approve': {backgroundColor: green45, color: white},
+      'variant:secondary': {backgroundColor: gray90, color: ink},
     },
     'progress-bar-track': {base: {backgroundColor: barTrack}},
     'progress-bar-fill': {

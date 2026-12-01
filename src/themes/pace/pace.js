@@ -363,6 +363,10 @@ export const paceTheme = {
       "variant:approve": {
         "backgroundColor": "#2f7d33",
         "color": "#ffffff"
+      },
+      "variant:secondary": {
+        "backgroundColor": "#e2e2e2",
+        "color": "#1b1b1b"
       }
     },
     "badge": {

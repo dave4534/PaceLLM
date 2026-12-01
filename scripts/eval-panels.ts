@@ -17,6 +17,9 @@ import {viewPerson} from '../src/lib/engine';
 import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
 import {limitSuggestion} from '../src/lib/recommend';
+import {budgetConsumption, personConsumption} from '../src/lib/forecast';
+import {limitLabels} from '../src/components/ConsumptionChart';
+import type {ConsumptionSeries} from '../src/lib/overview';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
 const out = join(__dirname, '..', 'eval-report');
@@ -55,6 +58,13 @@ async function layoutProblems(page: Page): Promise<string[]> {
     const footer = panel.textContent ?? '';
     if (/Copy link/.test(footer)) problems.push('has a Copy link button (removed, Dave 2026-12-01)');
     if (/See what .* sees/.test(footer)) problems.push('has a "See what … sees" button (removed, Dave 2026-12-01)');
+    const buttons = [...panel.querySelectorAll('button')].map(b => b.textContent?.trim());
+    if (buttons.includes('Delete budget')) problems.push('has a Delete budget button (removed, Dave 2026-12-01)');
+    if (buttons.includes('Duplicate')) problems.push('has a Duplicate button (removed, Dave 2026-12-01)');
+    // The left menu is dimmed too (Dave, 2026-12-01).
+    const nav = document.querySelector('.astryx-side-nav')?.getBoundingClientRect();
+    const dim = document.querySelector('.astryx-side-nav .pace-nav-scrim')?.getBoundingClientRect();
+    if (nav && (!dim || dim.width < nav.width - 1 || dim.height < nav.height - 1)) problems.push('the left menu is not dimmed');
     if (!panel.querySelector('h1')?.textContent?.trim()) problems.push('no title');
     if (!panel.querySelector('button[aria-label="Close"]')) problems.push('no close button');
     if (!panel.querySelector('svg.recharts-surface') && !/has left the company/.test(panel.textContent ?? '')) problems.push('no consumption chart');
@@ -94,13 +104,15 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
   const nearSent = v.status === 'Near limit' && alertSentTo(id, v.budget.id);
   if (nearSent && !/Near the limit/.test(text)) problems.push('near the limit with an alert sent, but no banner');
   if (!nearSent && /Near the limit/.test(text)) problems.push('says "Near the limit" without an alert sent');
-  // Priority column: 1 to 4, in order, every level present.
+  // Priority column: only the limits this person has, ranked 1, 2, 3 (Dave, 2026-12-01). No empty rows.
   const levels = await page.evaluate(() => {
     const table = document.querySelector('.pace-side-panel table');
     return [...(table?.querySelectorAll('tbody tr') ?? [])].map(tr => tr.querySelector('td')?.textContent?.trim() ?? '');
   });
-  const uniq = [...new Set(levels)];
-  if (uniq.join(',') !== '1,2,3,4') problems.push(`priority column shows ${uniq.join(', ') || 'nothing'}, expected 1, 2, 3, 4`);
+  const want = levels.map((_, i) => String(i + 1)).join(',');
+  if (!levels.length || levels.join(',') !== want) problems.push(`priority column shows ${levels.join(', ') || 'nothing'}, expected ${want || '1'}`);
+  if (/No override|No hard cap|No group limit|No org default/.test(text)) problems.push('shows an empty priority row');
+  problems.push(...(await chartProblems(page, personConsumption(id, budgets))));
   // Chips sit on their own row under the name, and no chip repeats its section's name.
   const chipProblems = await page.evaluate(() => {
     const found: string[] = [];
@@ -118,6 +130,23 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
     return [...new Set(found)];
   });
   return [...problems, ...chipProblems];
+}
+
+// ---- the consumption chart (Dave, 2026-12-01: "passes $2,000, but the limit adjusts to $5,000?") ----
+// Both steps of the dotted limit are labelled with the same monthly limit, and the sentence above the chart
+// names that limit and the day December passes it, as the line does.
+async function chartProblems(page: Page, series: ConsumptionSeries): Promise<string[]> {
+  if (!(series.limitUsd > 0)) return [];
+  const problems: string[] = [];
+  const svg = await page.evaluate(() => document.querySelector('.pace-side-panel svg.recharts-surface')?.textContent ?? '');
+  const labels = limitLabels(series.limitUsd);
+  if (!svg.includes(labels.nov)) problems.push(`chart has no "${labels.nov}" label on the limit`);
+  if (!svg.includes(labels.dec)) problems.push(`chart has no "${labels.dec}" label on December's step`);
+  const text = await panelText(page);
+  if (!text.includes(`The ${usd(series.limitUsd)} limit starts again Dec 1`)) problems.push(`chart sentence does not name the ${usd(series.limitUsd)} limit`);
+  if (series.crossing && !text.includes(`pass it on ${series.crossing.label}`)) problems.push(`chart sentence should say December passes it on ${series.crossing.label}`);
+  if (!series.crossing && /forecast to pass it/.test(text)) problems.push('chart sentence says December passes the limit, the line does not');
+  return problems;
 }
 
 // ---- budget panels ----
@@ -142,8 +171,16 @@ async function budgetProblems(page: Page, b: BudgetRow): Promise<string[]> {
     if (!text.includes(tip.action)) problems.push(`suggestion banner has no "${tip.action}" button`);
     const edits = await page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).count();
     if (edits < 2) problems.push('suggestion banner has no Edit budget button');
+    // Edit budget is a regular secondary button; a Request (finance sign-off) carries the Slack mark.
+    const banner = page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).first();
+    if ((await banner.getAttribute('data-variant')) !== 'secondary') problems.push('banner Edit budget is not a secondary button');
+    if (tip.needsSignOff) {
+      const req = page.locator('.pace-side-panel').getByRole('button', {name: tip.action, exact: true});
+      if (!(await req.locator('svg').count())) problems.push(`"${tip.action}" has no Slack icon`);
+    }
   } else if (/December's forecast is/.test(text)) problems.push('shows a suggestion banner the data does not call for');
   if (/Alert at \d+%/.test(text)) problems.push('shows the "Alert at …%" line (removed, Dave 2026-12-01)');
+  problems.push(...(await chartProblems(page, budgetConsumption(b))));
   if (b.kind === 'Org-wide') {
     for (const tab of ['Users', 'Groups', 'Agents', 'Models']) {
       if (!(await page.locator('.pace-side-panel').getByText(tab, {exact: true}).count())) problems.push(`no ${tab} tab in Top consumers`);

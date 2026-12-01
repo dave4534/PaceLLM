@@ -463,6 +463,11 @@
     color: #ffffff;
   }
 
+  .astryx-button[data-variant="secondary"] {
+    background-color: #e2e2e2;
+    color: #1b1b1b;
+  }
+
   .astryx-badge[data-variant="neutral"] {
     background-color: var(--color-background-gray);
     color: var(--color-text-gray);

@@ -14,6 +14,8 @@ import {join, relative} from 'node:path';
 import {budgets, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
+import {limitLabels} from '../src/components/ConsumptionChart';
+import {DEC_1, type ConsumptionSeries} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, limitAdvice, personConsumption, personDecember} from '../src/lib/forecast';
 import {percent, usd} from '../src/lib/format';
 import {impactOf, limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
@@ -60,6 +62,23 @@ for (const file of files(join(root, 'src'))) {
 }
 
 // ---------- Part 2: the data ----------
+
+// A consumption chart's limit (Dave, 2026-12-01: "the limit adjusts to $5,000 on Dec 1?"). The limit in
+// effect each month is the budget's own monthly limit: the line counts up from Nov 1, so on Dec 1 it may
+// step up by exactly one month's limit and no more, both steps are labelled with that same amount, and
+// "passes the limit" means December alone went past December's limit.
+function limitSteps(tag: string, s: ConsumptionSeries, monthly: number) {
+  if (s.limitUsd !== monthly) fail('Chart limit', `${tag}: chart limit ${usd(s.limitUsd)}, the budget's limit is ${usd(monthly)}`);
+  for (const r of s.rows) {
+    const inMonth = r.day < DEC_1 ? r.limit : r.limit - s.novEnd;
+    if (!near(inMonth, monthly, 0.5)) fail('Chart limit', `${tag}: on ${r.label} the line allows ${usd(inMonth)} for the month, the limit is ${usd(monthly)}`);
+  }
+  const labels = limitLabels(monthly);
+  if (!labels.nov.includes(usd(monthly)) || !labels.dec.includes(usd(monthly))) fail('Chart limit', `${tag}: step labels "${labels.nov}" and "${labels.dec}" do not name ${usd(monthly)}`);
+  const over = monthly > 0 && Math.round(s.decemberUsd) > monthly;
+  if (monthly > 0 && !!s.crossing !== over) fail('Chart limit', `${tag}: December forecast ${usd(s.decemberUsd)} vs limit ${usd(monthly)}, but the chart says it ${s.crossing ? 'passes' : 'stays under'}`);
+  if (s.crossing && s.crossing.day < DEC_1) fail('Chart limit', `${tag}: December "passes the limit" on ${s.crossing.label}, before December`);
+}
 const bandOfStatus: Record<BudgetStatus, UsageVariant | null> = {
   'Within budget': 'success',
   'Near limit': 'warning',
@@ -92,6 +111,7 @@ for (const b of budgets) {
   const series = budgetConsumption(b);
   const assistant = budgetDecember(b);
   if (!near(series.decemberUsd, assistant.forecastUsd, 2)) fail('Forecast', `${tag}: chart forecasts $${Math.round(series.decemberUsd)}, Pace Assistant $${assistant.forecastUsd}`);
+  limitSteps(tag, series, b.type === 'Shared' ? b.limitUsd : b.allowanceUsd);
 }
 
 // People: the side panel, the Budgets search, the Overview and the generated data agree.
@@ -125,6 +145,7 @@ for (const [id, s] of personSummaries) {
   if (days.length && !near(days[days.length - 1], s.consumed_usd, 1)) fail('Person chart', `${tag}: chart ends at $${days[days.length - 1]}, total is $${s.consumed_usd}`);
   const chart = personConsumption(id, budgets);
   if (!near(chart.decemberUsd, personDecember(id, budgets).forecastUsd, 2)) fail('Forecast', `${tag}: chart and Pace Assistant forecast differ`);
+  limitSteps(tag, chart, v.budget.limitUsd);
 }
 
 // Overview: the totals, the chart and the Budgets page counts agree.

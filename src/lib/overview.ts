@@ -289,7 +289,8 @@ export function consumptionSeries(actual: {cumulative: number; daily: number}[],
     r.limit = r.day < DEC_1 ? limitUsd : decLimit;
     r.forecastUnder = r.forecastCumulative;
   }
-  const at = rows.findIndex(r => r.day >= DEC_1 && (r.forecastCumulative ?? 0) > decLimit);
+  // Passing the limit is judged in whole dollars, as the chart and its text show them ($250 of $250 is not over).
+  const at = rows.findIndex(r => r.day >= DEC_1 && Math.round((r.forecastCumulative ?? 0) - novEnd) > limitUsd);
   if (at > 0) {
     for (let i = at - 1; i < rows.length; i++) rows[i].forecastOver = rows[i].forecastCumulative;
     for (let i = at; i < rows.length; i++) rows[i].forecastUnder = undefined;

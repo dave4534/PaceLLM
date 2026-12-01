@@ -17,10 +17,11 @@ import {percent, usd} from '@/lib/format';
 
 // The panel's first card: November so far and the dashed December forecast, against the limit.
 export function PanelConsumption({name, series}: {name: string; series: ConsumptionSeries}) {
+  // The limit is the same every month; on Dec 1 it starts again, which is why the line steps up.
   const detail = series.crossing
-    ? `December is forecast to pass the ${usd(series.limitUsd)} limit on ${series.crossing.label}.`
+    ? `The ${usd(series.limitUsd)} limit starts again Dec 1. December is forecast to pass it on ${series.crossing.label}.`
     : series.limitUsd > 0
-      ? `December is forecast to stay under the ${usd(series.limitUsd)} limit.`
+      ? `The ${usd(series.limitUsd)} limit starts again Dec 1. December is forecast to stay under it.`
       : 'No limit applies.';
   return (
     <Card>

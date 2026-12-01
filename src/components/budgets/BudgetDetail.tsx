@@ -14,7 +14,7 @@ import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {useBudgets} from '@/lib/store';
 import {limitSuggestion, SIGN_OFF_ABOVE} from '@/lib/recommend';
-import {FlagIcon, WarningIcon} from '../icons';
+import {FlagIcon, SlackIcon, WarningIcon} from '../icons';
 import {groups, personName, type BudgetRow} from '@/lib/data';
 import {budgetConsumption} from '@/lib/forecast';
 import {tokens, usd} from '@/lib/format';
@@ -26,14 +26,12 @@ export function BudgetDetail({
   isOpen,
   onClose,
   onOpenPerson,
-  onDelete,
   variant = 'page',
 }: {
   budget: BudgetRow | null;
   isOpen: boolean;
   onClose: () => void;
   onOpenPerson: (personId: string) => void;
-  onDelete: (b: BudgetRow) => void;
   variant?: 'page' | 'panel';
 }) {
   const router = useRouter();
@@ -89,14 +87,15 @@ export function BudgetDetail({
                       <Text weight="medium">{tip.text}</Text>
                     </HStack>
                     <HStack gap={2}>
-                      <Button size="sm" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
+                      <Button size="sm" variant="secondary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
                       {requested.includes(b.id) ? (
-                        <Button size="sm" variant="approve" label="Requested" isDisabled />
+                        <Button size="sm" variant="approve" label="Requested" icon={<Icon icon={SlackIcon} />} isDisabled />
                       ) : (
                         <Button
                           size="sm"
                           variant="approve"
                           label={tip.action}
+                          icon={tip.needsSignOff ? <Icon icon={SlackIcon} /> : undefined}
                           tooltip={tip.needsSignOff ? `More than ${usd(SIGN_OFF_ABOVE)} extra a month, so finance signs off` : undefined}
                           onClick={applyTip}
                         />
@@ -135,13 +134,10 @@ export function BudgetDetail({
           </LayoutContent>
         }
         footer={
+          // No Delete budget or Duplicate here (Dave, 2026-12-01): both stay in the row menu on Budgets.
           <LayoutFooter hasDivider padding={4}>
-            <HStack hAlign="between" gap={2} wrap="wrap">
-              {b.source === 'default' ? <Text> </Text> : <Button variant="destructive" label="Delete budget" onClick={() => onDelete(b)} />}
-              <HStack gap={2} wrap="wrap">
-                <Button label="Duplicate" onClick={() => router.push(`/budgets/new?from=${b.id}`)} />
-                <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
-              </HStack>
+            <HStack hAlign="end" gap={2}>
+              <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
             </HStack>
           </LayoutFooter>
         }

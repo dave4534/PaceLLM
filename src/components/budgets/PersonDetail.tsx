@@ -41,8 +41,7 @@ function tagOf(b: BudgetRow): string {
   return b.hardCap ? 'Hard cap' : 'Group';
 }
 
-type OwnRow = {id: string; level: number; budget: BudgetRow | null; applies: boolean; consumed: number};
-const NONE = ['', 'No override', 'No hard cap', 'No group limit', 'No org default'];
+type OwnRow = {id: string; level: number; rank: number; budget: BudgetRow; applies: boolean; consumed: number};
 type SharedRow = {id: string; budget: BudgetRow; first: boolean};
 
 export function PersonDetail({
@@ -111,29 +110,24 @@ export function PersonDetail({
           ? {variant: 'orange' as const, icon: WarningIcon, text: `Near the limit at ${s.consumedPercent}%. ${who} got the ${alertSent.at_percent}% alert.`}
           : null;
 
-  const found: OwnRow[] = [
-    {id: eff.id, level: levelOf(eff), budget: eff, applies: true, consumed},
-    ...s.replaced.map(b => ({id: b.id, level: levelOf(b), budget: b, applies: false, consumed})),
-  ];
-  // Every priority level gets a row, so the order 1 to 4 is always readable (Dave, 2026-12-01).
-  // A level with nothing for this person says so.
+  // Only the limits this person really has, ranked 1, 2, 3 in the order they apply (Dave, 2026-12-01:
+  // "she has no override, so Contractors is the first priority"). No empty rows for levels they lack.
   const own: OwnRow[] = [
-    ...found,
-    ...[1, 2, 3, 4].filter(l => !found.some(r => r.level === l)).map(l => ({id: `none-${l}`, level: l, budget: null, applies: false, consumed})),
-  ].sort((a, z) => a.level - z.level || (z.budget?.limitUsd ?? 0) - (a.budget?.limitUsd ?? 0));
+    {id: eff.id, level: levelOf(eff), rank: 0, budget: eff, applies: true, consumed},
+    ...s.replaced.map(b => ({id: b.id, level: levelOf(b), rank: 0, budget: b, applies: false, consumed})),
+  ]
+    .sort((a, z) => a.level - z.level || z.budget.limitUsd - a.budget.limitUsd)
+    .map((r, i) => ({...r, rank: i + 1}));
 
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
-    {key: 'level', header: 'Priority', width: pixel(84)},
+    {key: 'rank', header: 'Priority', width: pixel(84)},
     {
       key: 'name',
       header: 'Name',
       width: proportional(2.2, {minWidth: 130}),
-      renderCell: r =>
-        !r.budget ? (
-          <Text color="secondary">{NONE[r.level]}</Text>
-        ) : (
+      renderCell: r => (
           // The name, then its chips on a row of their own (Dave, 2026-12-01).
           <VStack gap={1}>
             <Text weight={r.applies ? 'semibold' : 'normal'} color={r.applies ? 'primary' : 'secondary'}>
@@ -155,8 +149,7 @@ export function PersonDetail({
       key: 'consumed',
       header: 'Consumed',
       width: proportional(2, {minWidth: 130}),
-      renderCell: r =>
-        r.budget && (
+      renderCell: r => (
           <Consumed
             name={r.budget.name}
             percent={percent(r.consumed, r.budget.limitUsd)}
@@ -272,7 +265,7 @@ export function PersonDetail({
                       <Token
                         size="sm"
                         color={levelOf(eff) === i + 1 ? 'blue' : 'default'}
-                        label={`${i + 1} ${label}`}
+                        label={label}
                         description={levelOf(eff) === i + 1 ? 'This level applies' : undefined}
                       />
                       {i < ORDER.length - 1 && <Icon icon={ChevronIcon} size="xsm" color="tertiary" />}

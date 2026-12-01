@@ -60,6 +60,12 @@
   cursor: default;
   animation: pace-fade-in 180ms ease;
 }
+.astryx-side-nav:has(> .pace-nav-scrim) {
+  position: relative;
+}
+.pace-nav-scrim {
+  z-index: 20;
+}
 .pace-side-panel {
   position: relative;
   width: max(60%, min(100%, 480px));
