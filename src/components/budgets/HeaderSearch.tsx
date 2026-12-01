@@ -77,6 +77,7 @@ export function HeaderSearch() {
         onClick={() => setOpen(true)}
         height={32}
         width={200}
+        className="pace-header-search"
         vAlign="center"
         style={{
           border: '1px solid var(--color-border-emphasized)',

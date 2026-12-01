@@ -290,3 +290,11 @@
 @media (prefers-reduced-motion: reduce) {
   .pace-intro { display: none; }
 }
+
+/* Header search (Budgets): keyboard focus rings the whole field, not the inner text box,
+   so returning from the search window with Escape looks like any focused field. */
+.pace-header-search input:focus-visible { outline: none; }
+.pace-header-search:has(input:focus-visible) {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
