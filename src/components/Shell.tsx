@@ -55,8 +55,8 @@ function ShellFrame({children}: {children: ReactNode}) {
       sideNav={
         <SideNav
           header={
-            // The full logo (Dave, 2026-12-01), 22 px tall (80% of the first 28), with 8 px above it, linking to the Overview.
-            <HStack paddingInline={2} paddingBlockStart={2} vAlign="center">
+            // The full logo (Dave, 2026-12-01), 22 px tall (80% of the first 28); its top lines up with the top of the page header buttons (24 px down), linking to the Overview.
+            <HStack paddingInline={2} paddingBlockStart={4} vAlign="center">
               <Link href="/" label="PaceLLM, go to Overview" color="primary">
                 <PaceLogo height={22} width={113} />
               </Link>
