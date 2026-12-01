@@ -297,17 +297,15 @@ export function PersonDetail({
             </VStack>
           </LayoutContent>
         }
+        // Only someone with their own budget gets a footer button. No "Add override" (Dave, 2026-12-01).
         footer={
-          <LayoutFooter hasDivider padding={4}>
-            <HStack hAlign="end" gap={2} wrap="wrap">
-              {/* Add override is shown but does nothing yet in this prototype (Dave, 2026-12-01). */}
-              <Button
-                variant="primary"
-                label={eff.source === 'override' ? 'Edit budget' : 'Add override'}
-                onClick={() => (eff.source === 'override' ? router.push(`/budgets/${eff.id}/edit`) : undefined)}
-              />
-            </HStack>
-          </LayoutFooter>
+          eff.source === 'override' ? (
+            <LayoutFooter hasDivider padding={4}>
+              <HStack hAlign="end" gap={2} wrap="wrap">
+                <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${eff.id}/edit`)} />
+              </HStack>
+            </LayoutFooter>
+          ) : undefined
         }
       />
   );

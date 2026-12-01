@@ -225,6 +225,8 @@ for (const r of openRequests) {
   for (const k of ['group', 'person', 'agent']) if (!kinds.has(k as 'group')) fail('Suggestions', `no ${k} card: the data has no new ${k} without a budget`);
   for (const x of list) {
     if (!(x.limit > 0)) fail('Suggestions', `${x.name}: suggests ${usd(x.limit)}`);
+    if (!x.why.startsWith('Suggested because ')) fail('Suggestions', `${x.name}: reason "${x.why}" does not start with "Suggested because"`);
+    if (x.why.length > 65) fail('Suggestions', `${x.name}: reason is ${x.why.length} characters, 65 at most`);
     const taken = budgets.some(b => (x.target.kind === 'group' && b.source === 'group' && b.groupIds.includes(x.target.id))
       || (x.target.kind === 'person' && b.source === 'override' && b.personIds.includes(x.target.id))
       || (x.target.kind === 'agent' && b.agentIds?.includes(x.target.id)));
