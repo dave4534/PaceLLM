@@ -15,7 +15,7 @@ import {recommend} from '@/lib/recommend';
 import {useBudgets} from '@/lib/store';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
+import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleSoloFillIcon, ViewIcon} from '../icons';
 import {useState} from 'react';
 import {CallAgentDialog} from './CallAgentDialog';
 import {approvedText} from '@/lib/phone-call';
@@ -149,29 +149,31 @@ export function NeedsReviewTab({
                   <HStack gap={6} vAlign="start">
                     <MetadataList label={{position: 'top'}}>
                       <MetadataListItem label="Reason">
-                        <VStack maxWidth={100}>
+                        <VStack maxWidth={200}>
                           <Text>&ldquo;{r.reason}&rdquo;</Text>
                         </VStack>
                       </MetadataListItem>
                     </MetadataList>
                     <MetadataList label={{position: 'top'}}>
                       <MetadataListItem label="Needs you because">
-                        <VStack maxWidth={100}>
+                        <VStack maxWidth={200}>
                           <Text>{escalationReason(r)}</Text>
                         </VStack>
                       </MetadataListItem>
                     </MetadataList>
                   </HStack>
-                  {/* Starts under "Follow up on Slack". */}
-                  <VStack width={actionsWidth}>
-                    <MetadataList label={{position: 'top'}}>
-                      <MetadataListItem label="Agent suggests" icon={<Icon icon={SparkleIcon} />}>
-                        <VStack maxWidth={100}>
-                          <Text>{recommend(r, budgets).text}</Text>
-                        </VStack>
-                      </MetadataListItem>
-                    </MetadataList>
-                  </VStack>
+                  {/* Agent suggests (Dave, 2026-12-01): a light blue box with 12 px of padding, spanning from the left of
+                      "Follow up on Slack" to the right of the menu button. One solid sparkle on the left; the advice lines
+                      up with its title, not with the icon. */}
+                  <Card variant="blue" padding={3} width={actionsWidth}>
+                    <HStack gap={2} vAlign="start">
+                      <Icon icon={SparkleSoloFillIcon} color="blue" />
+                      <VStack gap={1}>
+                        <Text weight="semibold">Agent suggests</Text>
+                        <Text>{recommend(r, budgets).text}</Text>
+                      </VStack>
+                    </HStack>
+                  </Card>
                 </HStack>
               </VStack>
             </VStack>
