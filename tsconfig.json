@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "scripts/eval-panels.ts"]
+  "exclude": ["node_modules", "scripts/eval-panels.ts", "scripts/audit-text-size.ts"]
 }

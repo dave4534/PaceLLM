@@ -18,12 +18,12 @@ import {compactUsd, usd} from '@/lib/format';
 import {statusColor} from '@/lib/status-colors';
 import {Legend} from '@/components/overview/Charts';
 
-const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
+const tick = {fontSize: 'var(--font-size-base, 14px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
 const ink = 'var(--color-data-neutral, #5b6670)';
 const line = 'var(--color-data-categorical-blue, #0171E3)';
 const alarm = statusColor.over;
-const labelStyle = {fill: 'var(--color-text-secondary, #445564)', fontSize: 12};
+const labelStyle = {fill: 'var(--color-text-secondary, #445564)', fontSize: 14};
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
 
 // A round top for the y axis: $92K becomes $100K, $260 becomes $300.
@@ -77,7 +77,7 @@ export function ConsumptionChart({
             </linearGradient>
           </defs>
           <CartesianGrid horizontal vertical={false} stroke={grid} />
-          <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} />
+          <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} padding={{left: 16}} />
           <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
           <Tooltip content={<ConsumptionTip rows={rows} mode={mode} series={series} />} cursor={{stroke: grid}} />
           {parts.now && <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />}
@@ -89,7 +89,7 @@ export function ConsumptionChart({
             <ReferenceDot x={12} y={limitUsd} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).nov, position: 'top', ...labelStyle}} />
           )}
           {withLimit && (
-            <ReferenceDot x={DEC_1 + 6} y={decLimit} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).dec, position: 'top', ...labelStyle}} />
+            <ReferenceDot x={DEC_1 + 10} y={decLimit} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).dec, position: 'top', ...labelStyle}} />
           )}
           {/* One dashed line: blue until the forecast passes December's limit, red from there on. */}
           <Line type="linear" dataKey={cumulative ? (withLimit ? 'forecastUnder' : 'forecastCumulative') : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />

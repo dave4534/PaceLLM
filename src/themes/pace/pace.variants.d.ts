@@ -25,6 +25,7 @@ declare module '@astryxdesign/core/Text' {
 declare module '@astryxdesign/core/Button' {
   interface ButtonVariantMap {
     'approve': true;
+    'tertiary': true;
   }
 }
 

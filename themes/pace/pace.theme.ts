@@ -38,6 +38,13 @@ const chipBackgrounds = Object.fromEntries(
 export const paceTheme = defineTheme({
   extends: paceSettings,
   name: 'pace',
+  // No text under 14 px anywhere (Dave, 2026-12-01). Astryx's small sizes (sm 12 px, xs 10 px) and the
+  // supporting text style now all use the body size, 14 px. Larger sizes are unchanged.
+  tokens: {
+    '--font-size-xs': 'var(--font-size-base)',
+    '--font-size-sm': 'var(--font-size-base)',
+    '--text-supporting-size': 'var(--font-size-base)',
+  },
   components: {
     // Surfaces (Dave, 2026-11-30): the page is the lightest gray, so white cards stand out.
     // The menu and Pace Assistant sit on white.
@@ -76,6 +83,9 @@ export const paceTheme = defineTheme({
       'variant:primary': {backgroundColor: yellow85, color: ink},
       'variant:approve': {backgroundColor: green45, color: white},
       'variant:secondary': {backgroundColor: gray90, color: ink},
+      // Tertiary = white with near-black text (Dave, 2026-12-01): a button that sits on a coloured banner,
+      // like Top spenders on the forecast warning, where gray looked muddy.
+      'variant:tertiary': {backgroundColor: white, color: ink},
     },
     'progress-bar-track': {base: {backgroundColor: barTrack}},
     'progress-bar-fill': {

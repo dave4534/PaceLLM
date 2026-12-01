@@ -89,12 +89,10 @@
     --font-size-4xs: var(--_scaled-font-size-4xs);
     --_scaled-font-size-3xs: min(calc(0.4375rem * var(--_dynamic-type-caption2, 1)), var(--_scaled-font-size-2xs));
     --font-size-3xs: var(--_scaled-font-size-3xs);
-    --_scaled-font-size-2xs: min(calc(0.5rem * var(--_dynamic-type-caption2, 1)), var(--_scaled-font-size-xs));
+    --_scaled-font-size-2xs: calc(0.5rem * var(--_dynamic-type-caption2, 1));
     --font-size-2xs: var(--_scaled-font-size-2xs);
-    --_scaled-font-size-xs: min(calc(0.625rem * var(--_dynamic-type-caption1, 1)), var(--_scaled-font-size-sm));
-    --font-size-xs: var(--_scaled-font-size-xs);
-    --_scaled-font-size-sm: min(calc(0.75rem * var(--_dynamic-type-footnote, 1)), var(--_scaled-font-size-base));
-    --font-size-sm: var(--_scaled-font-size-sm);
+    --font-size-xs: var(--font-size-base);
+    --font-size-sm: var(--font-size-base);
     --_scaled-font-size-base: min(calc(0.875rem * var(--_dynamic-type-body, 1)), var(--_scaled-font-size-lg));
     --font-size-base: var(--_scaled-font-size-base);
     --_scaled-font-size-lg: min(calc(1.0625rem * var(--_dynamic-type-title3, 1)), var(--_scaled-font-size-xl));
@@ -139,7 +137,7 @@
     --text-code-size: var(--font-size-base);
     --text-code-weight: var(--font-weight-normal);
     --text-code-leading: 1.4286;
-    --text-supporting-size: var(--font-size-sm);
+    --text-supporting-size: var(--font-size-base);
     --text-supporting-weight: var(--font-weight-normal);
     --text-supporting-leading: 1.6667;
     --text-display-1-size: var(--font-size-5xl);
@@ -465,6 +463,11 @@
 
   .astryx-button[data-variant="secondary"] {
     background-color: #e2e2e2;
+    color: #1b1b1b;
+  }
+
+  .astryx-button[data-variant="tertiary"] {
+    background-color: #ffffff;
     color: #1b1b1b;
   }
 

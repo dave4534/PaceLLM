@@ -179,7 +179,7 @@ export default function OverviewPage() {
                       <Icon icon={crossing ? WarningIcon : InfoIcon} />
                       <Text weight="medium">{forecastLine}</Text>
                     </HStack>
-                    <Button size="sm" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />
+                    <Button size="sm" variant="tertiary" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />
                   </HStack>
                 </Card>
                 <UsageChart mode={mode} limitUsd={limit} />

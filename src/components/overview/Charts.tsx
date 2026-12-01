@@ -18,7 +18,7 @@ import {modelMarks} from '@/components/model-marks';
 import {Tooltip as HintTooltip} from '@astryxdesign/core/Tooltip';
 import {ConsumptionChart} from '@/components/ConsumptionChart';
 
-const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
+const tick = {fontSize: 'var(--font-size-base, 14px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
 const ink = 'var(--color-data-neutral, #5b6670)';
 const line = 'var(--color-data-categorical-blue, #0171E3)';

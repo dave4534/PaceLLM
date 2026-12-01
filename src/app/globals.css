@@ -17,7 +17,7 @@
 /* Menu section titles like Dave's reference: small, medium weight, secondary colour.
    SideNav has no theme target for the title, so this uses its documented class. */
 .astryx-side-nav-section [id$='-title'] {
-  font-size: 12px;
+  font-size: 14px; /* nothing under 14 px (Dave, 2026-12-01) */
   font-weight: 500;
   color: var(--color-text-secondary);
 }

@@ -22,8 +22,8 @@ export const paceTheme = {
     "--font-size-4xs": "0.375rem",
     "--font-size-3xs": "0.4375rem",
     "--font-size-2xs": "0.5rem",
-    "--font-size-xs": "0.625rem",
-    "--font-size-sm": "0.75rem",
+    "--font-size-xs": "var(--font-size-base)",
+    "--font-size-sm": "var(--font-size-base)",
     "--font-size-base": "0.875rem",
     "--font-size-lg": "1.0625rem",
     "--font-size-xl": "1.25rem",
@@ -61,7 +61,7 @@ export const paceTheme = {
     "--text-code-size": "var(--font-size-base)",
     "--text-code-weight": "var(--font-weight-normal)",
     "--text-code-leading": "1.4286",
-    "--text-supporting-size": "var(--font-size-sm)",
+    "--text-supporting-size": "var(--font-size-base)",
     "--text-supporting-weight": "var(--font-weight-normal)",
     "--text-supporting-leading": "1.6667",
     "--text-display-1-size": "var(--font-size-5xl)",
@@ -366,6 +366,10 @@ export const paceTheme = {
       },
       "variant:secondary": {
         "backgroundColor": "#e2e2e2",
+        "color": "#1b1b1b"
+      },
+      "variant:tertiary": {
+        "backgroundColor": "#ffffff",
         "color": "#1b1b1b"
       }
     },
