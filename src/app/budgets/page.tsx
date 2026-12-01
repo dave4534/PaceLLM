@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useRef, useState, useSyncExternalStore} from 'react';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -36,16 +36,14 @@ export default function BudgetsPage() {
     setDeleteOpen(true);
   };
 
-  // Suggested actions fold to their short form once the page scrolls, and open again back at the top.
   const scroller = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const onScroll = () => setScrolled(was => (was ? el.scrollTop > 2 : el.scrollTop > 16));
-    el.addEventListener('scroll', onScroll, {passive: true});
-    return () => el.removeEventListener('scroll', onScroll);
-  }, [tab]);
+  // Trying a second look for Suggested actions (Dave, 2026-12-01): white cards with no container around them.
+  // Open /budgets?suggestions=white to see it; the current look stays the default until Dave picks one.
+  const suggestionLook = useSyncExternalStore(
+    () => () => {},
+    () => (new URLSearchParams(window.location.search).get('suggestions') === 'white' ? 'white' : 'card'),
+    () => 'card' as const,
+  );
 
   const review = openRequests.filter(r => !decided.includes(r.id));
   const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
@@ -80,10 +78,10 @@ export default function BudgetsPage() {
           </LayoutHeader>
         }
         content={
-          // The whole page scrolls under the top bar. Suggested actions shrink once scrolling starts.
+          // The whole page scrolls under the top bar. Suggested actions scroll with it, unchanged (Dave, 2026-12-01).
           <LayoutContent padding={6} ref={scroller}>
             <VStack gap={5}>
-              {tab === 'active' && <SuggestedActions onOpen={openBudget} isCompact={scrolled} />}
+              {tab === 'active' && <SuggestedActions onOpen={openBudget} look={suggestionLook} />}
               <Card>
                 <VStack gap={4}>
                   <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>

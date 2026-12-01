@@ -14,7 +14,7 @@ import {Token} from '@astryxdesign/core/Token';
 import {forecastOf, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
 import {usd} from '@/lib/format';
-import {FlagIcon, InfoIcon, SparkleIcon, WarningIcon} from '../icons';
+import {FlagIcon, InfoIcon, SparkleIcon, SparkleSoloFillIcon, WarningIcon} from '../icons';
 import {ChipIcon} from '../chip';
 
 // The rules every suggested action follows (Dave, 2026-11-30).
@@ -56,15 +56,17 @@ export function SuggestionCard({
   suggestion: s,
   isCompact,
   onRemindLater,
+  look = 'card',
 }: {
   suggestion: Suggestion;
   isCompact: boolean;
+  look?: SuggestionLook;
   onRemindLater: () => void;
 }) {
   const level = levels[s.level];
   const fold = isCompact ? 'pace-fold pace-fold-closed' : 'pace-fold';
   return (
-    <Card variant="muted" height="100%">
+    <Card variant={look === 'white' ? undefined : 'muted'} height="100%">
       <VStack gap={0} height="100%" vAlign="between">
         <VStack gap={0}>
           <VStack className={fold}>
@@ -128,34 +130,44 @@ function suggestionsFrom(rows: BudgetRow[], onOpen: (b: BudgetRow) => void): Sug
   return out.slice(0, MAX_SUGGESTIONS);
 }
 
-export function SuggestedActions({onOpen, isCompact = false}: {onOpen: (b: BudgetRow) => void; isCompact?: boolean}) {
+// Two looks while Dave compares them (2026-12-01). 'card': gray cards inside one white card.
+// 'white': white cards straight on the page, as wide as the tabs card below, with a smaller title.
+export type SuggestionLook = 'card' | 'white';
+
+export function SuggestedActions({onOpen, look = 'card'}: {onOpen: (b: BudgetRow) => void; look?: SuggestionLook}) {
   const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const toast = useToast();
   const items = suggestionsFrom(budgets, onOpen).filter(s => !dismissed.includes(s.id));
   if (items.length === 0) return null;
 
-  return (
-    <Card>
-      <VStack gap={isCompact ? 3 : 4}>
-        {/* Title, with one line under it on where the suggestions come from (Dave, 2026-12-01). */}
-        <VStack gap={1}>
-          <HStack gap={2} vAlign="center">
-            <Icon icon={SparkleIcon} color="accent" />
-            <Heading level={2}>Suggested actions</Heading>
-          </HStack>
-          <Text color="secondary">Prioritized suggestions based on recent usage.</Text>
-        </VStack>
-        {/* Up to four cards in one row, together as wide as the container. */}
-        <Grid columns={{minWidth: 170, max: MAX_SUGGESTIONS, repeat: 'fit'}} gap={3}>
-          {items.map(s => (
-            <SuggestionCard key={s.id} suggestion={s} isCompact={isCompact} onRemindLater={() => {
-                setDismissed([...dismissed, s.id]);
-                toast({body: "Hidden for now. We'll remind you tomorrow."});
-              }} />
-          ))}
-        </Grid>
+  const white = look === 'white';
+  const body = (
+    <VStack gap={white ? 3 : 4}>
+      {/* Title, with one line under it on where the suggestions come from (Dave, 2026-12-01). */}
+      <VStack gap={1}>
+        <HStack gap={2} vAlign="center">
+          {white ? <Icon icon={SparkleSoloFillIcon} style={{color: 'var(--color-data-blue-3)'}} /> : <Icon icon={SparkleIcon} color="accent" />}
+          <Heading level={white ? 3 : 2}>Suggested actions</Heading>
+        </HStack>
+        <Text color="secondary">Prioritized suggestions based on recent usage.</Text>
       </VStack>
-    </Card>
+      {/* Up to four cards in one row, together as wide as the container. */}
+      <Grid columns={{minWidth: 170, max: MAX_SUGGESTIONS, repeat: 'fit'}} gap={3}>
+        {items.map(s => (
+          <SuggestionCard
+            key={s.id}
+            suggestion={s}
+            isCompact={false}
+            look={look}
+            onRemindLater={() => {
+              setDismissed([...dismissed, s.id]);
+              toast({body: "Hidden for now. We'll remind you tomorrow."});
+            }}
+          />
+        ))}
+      </Grid>
+    </VStack>
   );
+  return white ? body : <Card>{body}</Card>;
 }
