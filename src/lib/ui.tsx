@@ -2,7 +2,7 @@
 
 // What is open on the Budgets page. Kept above the pages so Pace Assistant can work the same
 // controls the admin can: tabs, filters, side panels, and drafts handed to the form.
-import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import type {BudgetStatus} from './data';
 import type {Draft} from './draft';
@@ -139,12 +139,11 @@ export function UiStore({children}: {children: ReactNode}) {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [stepBack]);
-  // A new page starts with no trail: the entries the panels added are behind it now.
-  const path = usePathname();
-  useEffect(() => {
+  // A new page starts with no trail: the entries the panels added are behind it now (see PathWatch).
+  const onNewPage = useCallback(() => {
     pushed.current = 0;
     setTrailBoth([]);
-  }, [path, setTrailBoth]);
+  }, [setTrailBoth]);
   // For the side panel evaluation (scripts/eval-panels.ts): it opens every panel through the same calls a click makes.
   useEffect(() => {
     (window as unknown as {__paceUi?: object}).__paceUi = {openBudget, openPerson, closePanels};
@@ -156,7 +155,21 @@ export function UiStore({children}: {children: ReactNode}) {
     () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
     [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {/* usePathname needs a Suspense boundary here, or prerendering pages like /blocked fails. */}
+      <Suspense fallback={null}>
+        <PathWatch onChange={onNewPage} />
+      </Suspense>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+function PathWatch({onChange}: {onChange: () => void}) {
+  const path = usePathname();
+  useEffect(() => onChange(), [path, onChange]);
+  return null;
 }
 
 export function useUi(): Ui {
