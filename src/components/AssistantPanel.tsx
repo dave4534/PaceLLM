@@ -36,7 +36,7 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {useAssistant, type Card as ChatCard, type Item} from '@/assistant/store';
 import {stepLabels} from '@/assistant/tools';
-import {Consumed, KindMark} from './budgets/parts';
+import {Consumed, KindMark, usageCaption} from './budgets/parts';
 import {AssistantIcon, CheckIcon, CloseIcon, CopyIcon, RetryIcon, VoiceIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
 import {ForecastCard} from './ForecastCard';
@@ -97,7 +97,7 @@ function CardView({card}: {card: ChatCard}) {
           <Consumed
             name={`${name}'s effective budget`}
             percent={v.consumedPercent}
-            caption={`${v.status} · ${usd(v.consumedUsd)} of ${usd(v.budget.limitUsd)} consumed`}
+            caption={usageCaption(v.status, v.consumedPercent)}
           />
           <Text>{explain(card.id, v, v.budget)}</Text>
           <HStack>
@@ -125,7 +125,7 @@ function CardView({card}: {card: ChatCard}) {
         <Consumed
           name={b.name}
           percent={b.consumedPercent}
-          caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
+          caption={usageCaption(b.status, b.consumedPercent, b.type === 'Per user' && b.people > 1)}
         />
         <HStack>
           <Button size="sm" label="Open the budget's details" onClick={() => ui.openBudget(b.id)} />

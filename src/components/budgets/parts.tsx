@@ -22,6 +22,8 @@ export function KindMark({budget, size}: {budget: BudgetRow; size?: AvatarSize})
   return <EntityAvatar id={g} kind="group" name={budget.appliesTo} size={size} />;
 }
 
+export {usageCaption, USAGE_CAPTION_MAX} from '@/lib/status-colors';
+
 // Usage bar with the status word and the number, so status never relies on colour alone.
 // Its colour comes from the percentage only (usageVariant), never from a status.
 export function Consumed({

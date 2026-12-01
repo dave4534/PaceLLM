@@ -18,7 +18,7 @@ import {DEC_1, type ConsumptionSeries} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, limitAdvice, personConsumption, personDecember} from '../src/lib/forecast';
 import {percent, usd} from '../src/lib/format';
 import {impactOf, limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
-import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
+import {usageCaption, usageVariant, USAGE_CAPTION_MAX, type UsageVariant} from '../src/lib/status-colors';
 import {budgetSuggestions} from '../src/lib/suggestions';
 
 const failures: string[] = [];
@@ -45,6 +45,12 @@ for (const file of files(join(root, 'src'))) {
   if (!rel.endsWith('status-colors.ts')) {
     for (const m of text.matchAll(/[<>]=?\s*(80|100)\s*\?[^:\n]*['"](error|warning|success)['"]/g)) {
       fail('Bar colour', `${rel}: its own 80%/100% colour rule ("${m[0].trim()}"). Use usageVariant() or colorForPercent()`);
+    }
+  }
+  // Rule 4: the words under a bar in a table row or an assistant card come from usageCaption (30 characters at most).
+  if (/ActiveTab\.tsx$|AssistantPanel\.tsx$/.test(rel)) {
+    for (const m of text.matchAll(/<Consumed\b[\s\S]*?\/>/g)) {
+      if (!/caption=\{usageCaption\(/.test(m[0])) fail('Bar caption', `${rel}: a bar's caption skips usageCaption()`);
     }
   }
   // Rule 3: every chip is Astryx's Token, sized and coloured only by the theme (Dave, 2026-12-01),
@@ -92,6 +98,8 @@ for (const b of budgets) {
     if (fresh.consumedPercent !== b.consumedPercent) fail('Budget percent', `${tag}: data says ${b.consumedPercent}%, the app counts ${fresh.consumedPercent}%`);
     if (fresh.status !== b.status) fail('Budget status', `${tag}: data says ${b.status}, the app counts ${fresh.status}`);
   }
+  const caption = usageCaption(b.status, b.consumedPercent, b.type === 'Per user' && b.people > 1);
+  if (caption.length > USAGE_CAPTION_MAX) fail('Bar caption', `${tag}: "${caption}" is ${caption.length} characters, ${USAGE_CAPTION_MAX} at most`);
   const band = bandOfStatus[b.status];
   if (band && band !== usageVariant(b.consumedPercent)) fail('Budget colour', `${tag}: status ${b.status} but its bar at ${b.consumedPercent}% is ${usageVariant(b.consumedPercent)}`);
   if (b.status === 'Blocked' && b.action !== 'Block') fail('Budget status', `${tag}: Blocked, but its action is ${b.action}`);
@@ -123,6 +131,8 @@ for (const [id, s] of personSummaries) {
   }
   if (v.budget.id !== s.effective_budget) fail('Person budget', `${tag}: data says ${s.effective_budget}, the app resolves ${v.budget.id}`);
   if (v.consumedPercent !== s.consumed_percent) fail('Person percent', `${tag}: data says ${s.consumed_percent}%, the app shows ${v.consumedPercent}%`);
+  const personCaption = usageCaption(v.status, v.consumedPercent);
+  if (personCaption.length > USAGE_CAPTION_MAX) fail('Bar caption', `${tag}: "${personCaption}" is ${personCaption.length} characters, ${USAGE_CAPTION_MAX} at most`);
   if (v.status !== s.status) fail('Person status', `${tag}: data says ${s.status}, the app shows ${v.status}`);
   // A person's own bar is coloured by their own limit. "Blocked" by a shared budget is told in words.
   if (v.status === 'Blocked') {

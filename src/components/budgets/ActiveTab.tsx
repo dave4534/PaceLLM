@@ -31,7 +31,7 @@ import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
 import {useUi} from '@/lib/ui';
 import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DeleteIcon} from '../icons';
-import {Consumed, KindMark} from './parts';
+import {Consumed, KindMark, usageCaption} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const statusFilters: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit'];
@@ -122,12 +122,12 @@ export function ActiveTab({
     {
       key: 'consumedPercent',
       header: 'Consumed',
-      width: proportional(1.5, {minWidth: 140}),
+      width: proportional(2, {minWidth: 220}), // fits a 30-character caption on one line; weight 2 so its floor doesn't make the table wider than before
       renderCell: b => (
         <Consumed
           name={b.name}
           percent={b.consumedPercent}
-          caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
+          caption={usageCaption(b.status, b.consumedPercent, b.type === 'Per user' && b.people > 1)}
         />
       ),
     },
