@@ -8,14 +8,11 @@ import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Card} from '@astryxdesign/core/Card';
 import {Banner} from '@astryxdesign/core/Banner';
-import {Button} from '@astryxdesign/core/Button';
 import {NavButton} from '@/components/NavButton';
 import {Icon} from '@astryxdesign/core/Icon';
-import {useToast} from '@astryxdesign/core/Toast';
-import {useState} from 'react';
 import {useBudgets} from '@/lib/store';
-import {limitSuggestion, SIGN_OFF_ABOVE} from '@/lib/recommend';
-import {FlagIcon, SlackIcon, WarningIcon} from '../icons';
+import {limitSuggestion} from '@/lib/recommend';
+import {FlagIcon, WarningIcon} from '../icons';
 import {groups, personName, type BudgetRow} from '@/lib/data';
 import {budgetConsumption} from '@/lib/forecast';
 import {tokens, usd} from '@/lib/format';
@@ -35,27 +32,11 @@ export function BudgetDetail({
   onOpenPerson: (personId: string) => void;
   variant?: 'page' | 'panel';
 }) {
-  const toast = useToast();
-  const {budgets, save} = useBudgets();
-  const [requested, setRequested] = useState<string[]>([]);
+  const {budgets} = useBudgets();
   if (!budget || !isOpen) return null;
   const b = budget;
   // The agent's suggestion for this budget (Dave, 2026-12-01): an inline alert at the top of the panel.
   const tip = limitSuggestion(b, budgets);
-  const applyTip = () => {
-    if (!tip) return;
-    if (tip.needsSignOff) {
-      setRequested([...requested, b.id]);
-      toast({body: `Request sent to #finance-approvals. ${b.name} stays at ${usd(b.limitUsd)} until someone approves.`, autoHideDuration: 12000});
-      return;
-    }
-    const before = b;
-    save({...b, limitUsd: tip.suggestedUsd});
-    toast({
-      body: `${b.name} raised to ${usd(tip.suggestedUsd)} a month.`,
-      endContent: <Button size="sm" label="Undo" onClick={() => save(before)} />,
-    });
-  };
   const shared = b.type === 'Shared';
   const owner = groups.get(b.groupIds[0] ?? '')?.owner;
 
@@ -86,23 +67,8 @@ export function BudgetDetail({
                   icon={<Icon icon={tip.level === 'critical' ? FlagIcon : WarningIcon} />}
                   title={tip.text}
                   collapsible={false}
-                  endContent={
-                    <HStack gap={2}>
-                      <NavButton size="sm" variant="secondary" label="Edit budget" href={`/budgets/${b.id}/edit`} />
-                      {requested.includes(b.id) ? (
-                        <Button size="sm" variant="secondary" label="Requested" icon={<Icon icon={SlackIcon} />} isDisabled />
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          label={tip.action}
-                          icon={tip.needsSignOff ? <Icon icon={SlackIcon} /> : undefined}
-                          tooltip={tip.needsSignOff ? `More than ${usd(SIGN_OFF_ABOVE)} extra a month, so finance signs off` : undefined}
-                          onClick={applyTip}
-                        />
-                      )}
-                    </HStack>
-                  }
+                  // Only Edit budget on the banner (Dave, 2026-12-01: the Request button is gone).
+                  endContent={<NavButton size="sm" variant="secondary" label="Edit budget" href={`/budgets/${b.id}/edit`} />}
                 />
               )}
               <PanelConsumption name={b.name} series={budgetConsumption(b)} />

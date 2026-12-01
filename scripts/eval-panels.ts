@@ -199,16 +199,12 @@ async function budgetProblems(page: Page, b: BudgetRow): Promise<string[]> {
   const tip = limitSuggestion(b, budgets);
   if (tip) {
     if (!text.includes(tip.text)) problems.push(`suggestion banner missing: "${tip.text}"`);
-    if (!text.includes(tip.action)) problems.push(`suggestion banner has no "${tip.action}" button`);
+    if (text.includes(tip.action)) problems.push(`suggestion banner still has the "${tip.action}" button (removed, Dave 2026-12-01)`);
     const edits = await page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).count();
     if (edits < 2) problems.push('suggestion banner has no Edit budget button');
-    // Edit budget is a regular secondary button; a Request (finance sign-off) carries the Slack mark.
+    // Edit budget is the banner's only button, a secondary one.
     const banner = page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).first();
     if ((await banner.getAttribute('data-variant')) !== 'secondary') problems.push('banner Edit budget is not a secondary button');
-    if (tip.needsSignOff) {
-      const req = page.locator('.pace-side-panel').getByRole('button', {name: tip.action, exact: true});
-      if (!(await req.locator('svg').count())) problems.push(`"${tip.action}" has no Slack icon`);
-    }
     // Astryx's Banner, with buttons in the banner's own colour: a tint of it, the label and icon in its text colour (Dave, 2026-12-01).
     const tint = await page.evaluate(() => {
       const banner = document.querySelector('.pace-side-panel .astryx-banner');
