@@ -44,7 +44,7 @@ export function Shell({children}: {children: ReactNode}) {
       variant="wash"
       sideNav={
         <SideNav
-          header={<SideNavHeading heading="PaceLLM" />}
+          header={<SideNavHeading heading="PaceLLM" headingHref="/" />}
           footer={
             <VStack gap={2}>
               <SideNavItem label="Settings" icon={<Icon icon={nav.settings.icon} />} selectedIcon={<Icon icon={nav.settings.selected} />} onClick={noop} />
