@@ -30,7 +30,7 @@ import {countByStatus} from '@/lib/data';
 import {briefToDraft, closestName, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
-import {approvedText, type CallDecision, type CallStatus} from '@/lib/phone-call';
+import {approvedText, type CallDecisions, type CallStatus} from '@/lib/phone-call';
 
 export type Step = {id: string; name: string; target?: string; status: 'running' | 'complete' | 'error'; error?: string};
 export type ForecastView = 'people' | 'budgets' | 'budget' | 'company' | 'limit';
@@ -63,8 +63,8 @@ type Assistant = {
   setVoiceOpen: (open: boolean) => void;
   /** The voice bar registers to hear each finished part of a reply, so it reads only what is new. */
   setReplyListener: (fn: ((text: string) => void) | null) => void;
-  /** The budget agent phones Alex about one waiting request; the answer lands here as a note. */
-  callAbout: (requestId: string) => Promise<{ok: boolean; error?: string}>;
+  /** The budget agent phones Alex about every waiting request; each answer lands here as a note. */
+  callForDecisions: (phone: string) => Promise<{ok: boolean; error?: string}>;
 };
 
 const Ctx = createContext<Assistant | null>(null);
@@ -117,7 +117,8 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   }, []);
 
   // ---- The budget agent's phone call ----
-  // Calls start only with the password Dave opens the site with once (?call=...), kept in this browser.
+  // One call that goes through every waiting request (Dave, 2026-12-01). Calls start only from a
+  // browser opened once with the password link (?call=...), kept in this browser.
   useEffect(() => {
     try {
       const key = new URLSearchParams(window.location.search).get('call');
@@ -125,29 +126,29 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     } catch {}
   }, []);
   const calling = useRef(false);
-  const callAbout = useCallback(
-    async (requestId: string): Promise<{ok: boolean; error?: string}> => {
-      const r = openRequests.find(x => x.id === requestId);
-      if (!r || live.current.ui.decided.includes(requestId)) return {ok: false, error: 'That request is no longer waiting.'};
+  const callForDecisions = useCallback(
+    async (phone: string): Promise<{ok: boolean; error?: string}> => {
+      const waiting = openRequests.filter(r => !live.current.ui.decided.includes(r.id));
+      if (!waiting.length) return {ok: false, error: 'Nothing needs your decision.'};
       if (calling.current) return {ok: false, error: 'A call is already on.'};
       let key = '';
       try {
         key = localStorage.getItem('pace-call-key') ?? '';
       } catch {}
-      const res = await fetch('/api/call', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({requestId, key})}).catch(() => null);
+      const ids = waiting.map(r => r.id);
+      const res = await fetch('/api/call', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({requestIds: ids, key, phone})}).catch(() => null);
       const body = ((await res?.json().catch(() => null)) ?? {}) as {conversationId?: string; error?: string};
       if (!res?.ok || !body.conversationId) return {ok: false, error: body.error ?? "The call didn't start."};
 
       calling.current = true;
-      const who = firstName(r.requester);
-      note(`The budget agent is calling Alex about ${who}'s request.`);
+      note(`The budget agent is calling Alex about ${waiting.length === 1 ? '1 decision' : `${waiting.length} decisions`}.`);
       void (async () => {
         let heard = false;
-        // A call is short; stop following it after 8 minutes.
-        for (let i = 0; i < 160; i++) {
+        // A call is short; stop following it after 10 minutes.
+        for (let i = 0; i < 200; i++) {
           await wait(3000);
-          const s = (await fetch(`/api/call?id=${body.conversationId}`).then(x => x.json()).catch(() => null)) as
-            | {status: CallStatus; answered?: boolean; decision?: CallDecision}
+          const s = (await fetch(`/api/call?id=${body.conversationId}&requests=${ids.join(',')}`).then(x => x.json()).catch(() => null)) as
+            | {status: CallStatus; answered?: boolean; decisions?: CallDecisions}
             | null;
           if (!s) continue;
           if (s.status === 'talking' && !heard) {
@@ -155,19 +156,24 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             note('Alex answered the call.');
           }
           if (s.status === 'failed') {
-            note("The call didn't go through. The request stays in Needs review.");
+            note("The call didn't go through. Everything stays in Needs review.");
             break;
           }
           if (s.status !== 'done') continue;
-          if (s.decision === 'approve' || s.decision === 'decline') {
+          let decidedCount = 0;
+          for (const r of waiting) {
+            const d = s.decisions?.[r.id];
+            if (d !== 'approve' && d !== 'decline') continue;
+            decidedCount++;
             live.current.ui.decide(r.id);
             note(
-              s.decision === 'approve' ? `Alex approved by phone. ${approvedText(r)}` : `Alex declined by phone. ${who} was told in Slack.`,
+              d === 'approve' ? `Approved by phone. ${approvedText(r)}` : `Declined by phone. ${firstName(r.requester)} was told in Slack.`,
               () => live.current.ui.undecide(r.id),
             );
-          } else {
-            note(s.answered ? 'The call ended without a decision. The request stays in Needs review.' : "Alex didn't answer. The request stays in Needs review.");
           }
+          const left = waiting.length - decidedCount;
+          if (!s.answered) note("Alex didn't answer. Everything stays in Needs review.");
+          else if (left) note(`${left === 1 ? '1 request stays' : `${left} requests stay`} in Needs review.`);
           break;
         }
         calling.current = false;
@@ -476,12 +482,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         );
         return {ok: true, decision: input.decision, confirmedInChat: true};
       }
-      case 'callAboutRequest': {
-        const {id, close} = findPerson(text('person'));
-        const r = openRequests.filter(x => !u.decided.includes(x.id)).find(x => x.requester === id);
-        if (!r) return {ok: false, error: id ? `${personName(id)} has no waiting request.` : noPerson(text('person'), close).error};
-        const started = await callAbout(r.id);
-        return started.ok ? {ok: true, calling: 'Alex', about: `${personName(r.requester)}'s request`, outcome: 'The app posts a note when Alex decides on the call.'} : {ok: false, error: started.error};
+      case 'callForDecisions': {
+        const started = await callForDecisions(text('phone'));
+        return started.ok ? {ok: true, calling: 'Alex', outcome: 'The app posts a note for each decision when the call ends.'} : {ok: false, error: started.error};
       }
       case 'undoLast': {
         const last = undos.current.pop();
@@ -759,7 +762,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   }, [pathname]);
 
   const value = useMemo(
-    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener, callAbout}),
+    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener, callForDecisions}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, isWorking, activity, voiceOpen],
   );
