@@ -16,7 +16,6 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {useToast} from '@astryxdesign/core/Toast';
 import {
   countByStatus,
   groupNamesOf,
@@ -31,7 +30,7 @@ import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
 import {useUi} from '@/lib/ui';
-import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DuplicateIcon, LinkIcon, DeleteIcon} from '../icons';
+import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DeleteIcon} from '../icons';
 import {Consumed, KindMark} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -49,7 +48,6 @@ export function ActiveTab({
   onOpenPerson: (personId: string) => void;
   onDelete: (b: BudgetRow) => void;
 }) {
-  const toast = useToast();
   const router = useRouter();
   const {budgets} = useBudgets();
   const {filters, setFilters} = useUi();
@@ -165,8 +163,6 @@ export function ActiveTab({
           items={[
             {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
             {label: 'Edit budget', icon: <Icon icon={EditIcon} />, onClick: () => router.push(`/budgets/${b.id}/edit`)},
-            {label: 'Duplicate', icon: <Icon icon={DuplicateIcon} />, onClick: () => router.push(`/budgets/new?from=${b.id}`)},
-            {label: 'Copy link', icon: <Icon icon={LinkIcon} />, onClick: () => toast({body: 'Link copied.'})},
             ...(b.source === 'default'
               ? []
               : [{type: 'divider' as const}, {label: 'Delete budget', icon: <Icon icon={DeleteIcon} />, variant: 'destructive' as const, onClick: () => onDelete(b)}]),
@@ -180,17 +176,6 @@ export function ActiveTab({
   return (
     <VStack gap={4}>
       <HStack gap={2} vAlign="center" wrap="wrap">
-        {statusFilters.map(f => (
-          <Token
-            key={f}
-            label={`${countByStatus(budgets, f)} ${f}`}
-            color={status === f ? 'blue' : 'default'}
-            description={status === f ? 'Filter on. Press to clear.' : `Show only ${f} budgets`}
-            onClick={() => setStatus(status === f ? null : f)}
-          />
-        ))}
-      </HStack>
-      <HStack gap={2} vAlign="center" wrap="wrap">
         <TextInput
           type="search"
           label="Search budgets or people"
@@ -198,6 +183,18 @@ export function ActiveTab({
           placeholder="Search budgets or people"
           value={query}
           onChange={setQuery}
+        />
+        {/* Status (Dave, 2026-12-01): replaces the Blocked, Exceeded and Near limit chips, left of Kind. */}
+        <Selector
+          label="Status"
+          isLabelHidden
+          variant="secondary"
+          options={[
+            {value: 'All', label: 'Status: All'},
+            ...statusFilters.map(f => ({value: f, label: `Status: ${f} (${countByStatus(budgets, f)})`})),
+          ]}
+          value={status ?? 'All'}
+          onChange={v => setStatus(!v || v === 'All' ? null : (v as BudgetStatus))}
         />
         <Selector label="Kind" isLabelHidden variant="secondary" options={kinds.map(k => ({value: k, label: `Kind: ${k}`}))} value={kind} onChange={v => setKind(v ?? 'All')} />
         <Selector label="Type" isLabelHidden variant="secondary" options={types.map(k => ({value: k, label: `Type: ${k}`}))} value={type} onChange={v => setType(v ?? 'All')} />
