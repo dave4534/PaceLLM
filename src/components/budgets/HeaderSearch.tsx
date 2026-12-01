@@ -4,9 +4,9 @@
 // command palette that finds a budget, a person or a group.
 import {useEffect, useMemo, useState} from 'react';
 import {HStack} from '@astryxdesign/core/HStack';
+import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Kbd} from '@astryxdesign/core/Kbd';
 import {CommandPalette, CommandPaletteInput} from '@astryxdesign/core/CommandPalette';
 import {createStaticSource, type SearchableItem} from '@astryxdesign/core/Typeahead';
 import {groups, people} from '@/lib/data';
@@ -72,10 +72,11 @@ export function HeaderSearch() {
     <>
       {/* The field only opens the palette: focus or a click on it hands over to the palette's own input. */}
       {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens. */}
-      <HStack
+      <VStack
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         height={32}
+        width={200}
         vAlign="center"
         style={{
           border: '1px solid var(--color-border-emphasized)',
@@ -91,9 +92,13 @@ export function HeaderSearch() {
           hasAutoFocus={false}
           value=""
           onValueChange={() => setOpen(true)}
-          endContent={<Kbd keys="mod+k" />}
+          endContent={
+            <Text color="secondary" aria-label="Command K">
+              ⌘K
+            </Text>
+          }
         />
-      </HStack>
+      </VStack>
       <CommandPalette
         isOpen={isOpen}
         onOpenChange={setOpen}
