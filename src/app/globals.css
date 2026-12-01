@@ -251,3 +251,11 @@
 @media (prefers-reduced-motion: reduce) {
   .pace-wt-face[data-attention='true'] { animation: none; }
 }
+
+/* The spinner beside a button that opens a page (NavButton): fades and slides in (Dave, 2026-12-01). */
+.pace-spin-in {
+  animation: pace-slide-in 180ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pace-spin-in { animation: none; }
+}

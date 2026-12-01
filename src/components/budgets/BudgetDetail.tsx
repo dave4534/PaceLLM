@@ -8,10 +8,10 @@ import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Card} from '@astryxdesign/core/Card';
 import {Button} from '@astryxdesign/core/Button';
+import {NavButton} from '@/components/NavButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useState} from 'react';
-import {useRouter} from 'next/navigation';
 import {useBudgets} from '@/lib/store';
 import {limitSuggestion, SIGN_OFF_ABOVE} from '@/lib/recommend';
 import {FlagIcon, SlackIcon, WarningIcon} from '../icons';
@@ -34,7 +34,6 @@ export function BudgetDetail({
   onOpenPerson: (personId: string) => void;
   variant?: 'page' | 'panel';
 }) {
-  const router = useRouter();
   const toast = useToast();
   const {budgets, save} = useBudgets();
   const [requested, setRequested] = useState<string[]>([]);
@@ -87,7 +86,7 @@ export function BudgetDetail({
                       <Text weight="medium">{tip.text}</Text>
                     </HStack>
                     <HStack gap={2}>
-                      <Button size="sm" variant="secondary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
+                      <NavButton size="sm" variant="secondary" label="Edit budget" href={`/budgets/${b.id}/edit`} />
                       {requested.includes(b.id) ? (
                         <Button size="sm" variant="approve" label="Requested" icon={<Icon icon={SlackIcon} />} isDisabled />
                       ) : (
@@ -137,7 +136,7 @@ export function BudgetDetail({
           // No Delete budget or Duplicate here (Dave, 2026-12-01): both stay in the row menu on Budgets.
           <LayoutFooter hasDivider padding={4}>
             <HStack hAlign="end" gap={2}>
-              <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${b.id}/edit`)} />
+              <NavButton variant="primary" label="Edit budget" href={`/budgets/${b.id}/edit`} />
             </HStack>
           </LayoutFooter>
         }

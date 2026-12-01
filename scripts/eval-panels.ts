@@ -258,6 +258,24 @@ async function main() {
 
     for (const b of budgets.filter(x => !only || only.includes(x.id))) await run('budget', b.id, () => budgetProblems(page, b));
     for (const id of personIds) await run('person', id, () => personProblems(page, id));
+    // A button that opens a page shows a spinner to its right while that page loads (Dave, 2026-12-01).
+    // The next page is held back for 3 s so the loading state can be seen.
+    const slow = budgets.find(b => !only || only.includes(b.id));
+    if (slow) {
+      await run('budget', slow.id, async () => {
+        await page.route('**/edit*', async r => {
+          await new Promise(done => setTimeout(done, 3000));
+          await r.continue().catch(() => {});
+        });
+        await page.locator('.pace-side-panel').getByRole('button', {name: 'Edit budget', exact: true}).last().click();
+        await page.waitForTimeout(400);
+        const spinner = await page.locator('.pace-side-panel .pace-spin-in').count();
+        await page.unroute('**/edit*');
+        await page.goto(`${base}/budgets`, {waitUntil: 'networkidle', timeout: 120_000});
+        await page.waitForFunction(() => !!(window as unknown as {__paceUi?: object}).__paceUi);
+        return spinner ? [] : ['Edit budget shows no spinner while the edit page loads'];
+      });
+    }
     await page.close();
   }
   await browser.close();

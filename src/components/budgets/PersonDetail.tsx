@@ -9,10 +9,10 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Button} from '@astryxdesign/core/Button';
+import {NavButton} from '@/components/NavButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Table, pixel, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
-import {useRouter} from 'next/navigation';
 import {alertSentTo, firstName, people, personName, type BudgetRow} from '@/lib/data';
 import {viewPerson} from '@/lib/engine';
 import {useBudgets} from '@/lib/store';
@@ -56,7 +56,6 @@ export function PersonDetail({
   variant?: 'page' | 'panel';
 }) {
   const toast = useToast();
-  const router = useRouter();
   const {budgets} = useBudgets();
   const ui = useUi();
   if (!personId || !isOpen) return null;
@@ -302,7 +301,7 @@ export function PersonDetail({
           eff.source === 'override' ? (
             <LayoutFooter hasDivider padding={4}>
               <HStack hAlign="end" gap={2} wrap="wrap">
-                <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${eff.id}/edit`)} />
+                <NavButton variant="primary" label="Edit budget" href={`/budgets/${eff.id}/edit`} />
               </HStack>
             </LayoutFooter>
           ) : undefined
