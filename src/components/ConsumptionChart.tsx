@@ -22,6 +22,8 @@ const tick = {fontSize: 'var(--font-size-base, 14px)', fill: 'var(--color-text-s
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
 const ink = 'var(--color-data-neutral, #5b6670)';
 const line = 'var(--color-data-categorical-blue, #0171E3)';
+// The monthly limit line is indigo (Dave, 2026-12-01), so it reads apart from the gray Now line and the blue consumption.
+const limitColor = 'var(--color-data-categorical-indigo, #6F8AFF)';
 const alarm = statusColor.over;
 const labelStyle = {fill: 'var(--color-text-secondary, #445564)', fontSize: 14};
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
@@ -83,7 +85,7 @@ export function ConsumptionChart({
           {parts.now && <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />}
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
           {/* The monthly limit, stepping up when budgets reset on Dec 1. */}
-          {withLimit && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
+          {withLimit && <Line type="stepAfter" dataKey="limit" stroke={limitColor} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
           {/* One dashed line: blue until the forecast passes December's limit, red from there on. */}
           <Line type="linear" dataKey={cumulative ? (withLimit ? 'forecastUnder' : 'forecastCumulative') : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
           {over && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
@@ -95,7 +97,7 @@ export function ConsumptionChart({
             {label: 'Consumed', kind: 'line', color: line},
             {label: 'Forecast', kind: 'dashed', color: line},
             ...(over ? [{label: 'Over limit', kind: 'dashed' as const, color: alarm}] : []),
-            ...(withLimit ? [{label: 'Monthly limit', kind: 'dotted' as const, color: ink}] : []),
+            ...(withLimit ? [{label: 'Monthly limit', kind: 'dotted' as const, color: limitColor}] : []),
           ]}
         />
       )}
