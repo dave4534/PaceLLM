@@ -100,6 +100,15 @@ export function RankList({title, of, items}: {title: string; of: string; items: 
     <Card height="100%">
       <VStack gap={3}>
         <CardTitle title={title} action={<ViewAll of={of} />} />
+        <RankRows items={items} />
+      </VStack>
+    </Card>
+  );
+}
+
+// The rows of a ranked list, also used on their own in a side panel's tabs.
+export function RankRows({items}: {items: Ranked[]}) {
+  return (
         <VStack gap={3}>
           {items.map((it, i) => (
             <HStack key={it.id} gap={2} vAlign="center">
@@ -123,10 +132,11 @@ export function RankList({title, of, items}: {title: string; of: string; items: 
             </HStack>
           ))}
         </VStack>
-      </VStack>
-    </Card>
   );
 }
+
+// The bar colour for a percentage of a limit: green within, mustard from 80%, red from 100%.
+export const variantForPercent = (p: number): 'success' | 'warning' | 'error' => (p >= 100 ? 'error' : p >= 80 ? 'warning' : 'success');
 
 // One row of Budgets at risk and Top users: the name, its bar, the percentage, then a View button.
 export function BarRow({

@@ -6,7 +6,7 @@
 import {budgetById, personName, personSummaries, type BudgetRow} from './data';
 import {coveredPeople, resolve} from './engine';
 import {percent} from './format';
-import {DEC_1, daily, forecastSeries} from './overview';
+import {DEC_1, consumptionSeries, daily, forecastSeries, fromCumulative, type ConsumptionSeries} from './overview';
 
 const dayOf = (iso: string) => Number(iso.slice(8, 10));
 // Shares are measured against Everyone · Shared, which counts every request, so the company's own
@@ -43,11 +43,16 @@ export type BudgetForecast = {
   runsOutDay: number | null;
 };
 
-export function budgetDecember(b: BudgetRow): BudgetForecast {
+// A budget's share of the company's consumption, up to the day before a Block stopped it.
+export function budgetShare(b: BudgetRow): number {
   const stoppedOn = b.ranOutOn && b.action === 'Block' ? dayOf(b.ranOutOn) - 1 : daily.length;
   const day = Math.max(1, Math.min(stoppedOn, b.daily.length || daily.length));
   const through = b.daily[day - 1] ?? b.consumedUsd;
-  const share = through / cumulativeAt(day);
+  return through / cumulativeAt(day);
+}
+
+export function budgetDecember(b: BudgetRow): BudgetForecast {
+  const share = budgetShare(b);
   const series = companyDecember.map((c, i) => ({day: i + 1, usd: Math.round(c * share)}));
   const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
   const forecastUsd = series[series.length - 1].usd;
@@ -64,13 +69,18 @@ export function budgetDecember(b: BudgetRow): BudgetForecast {
 
 export type PersonForecast = {id: string; name: string; forecastUsd: number; limitUsd: number; percent: number};
 
-export function personDecember(id: string, list: BudgetRow[]): PersonForecast {
+// A person's share of the company's consumption, up to the day before a Block stopped them.
+export function personShare(id: string, list: BudgetRow[]): number {
   const s = personSummaries.get(id);
-  const limitUsd = resolve(id, list).budget?.limitUsd ?? 0;
   let day = daily.length;
   const blocker = s?.blocks_first ? (list.find(b => b.id === s.blocks_first) ?? budgetById.get(s.blocks_first)) : undefined;
   if (s?.status === 'Blocked' && blocker?.ranOutOn) day = dayOf(blocker.ranOutOn) - 1;
-  const share = (s?.consumed_usd ?? 0) / cumulativeAt(day);
+  return (s?.consumed_usd ?? 0) / cumulativeAt(day);
+}
+
+export function personDecember(id: string, list: BudgetRow[]): PersonForecast {
+  const limitUsd = resolve(id, list).budget?.limitUsd ?? 0;
+  const share = personShare(id, list);
   const forecastUsd = Math.round(share * companyDecemberTotal);
   return {id, name: personName(id), forecastUsd, limitUsd, percent: percent(forecastUsd, limitUsd)};
 }
@@ -109,4 +119,15 @@ export function limitAdvice(b: BudgetRow, list: BudgetRow[]): LimitAdvice {
     overNow: each.filter(v => v > b.limitUsd).length,
     overSuggested: each.filter(v => v > suggestedUsd).length,
   };
+}
+
+// The side panel's consumption chart: November so far, then the dashed forecast, against the limit.
+export function budgetConsumption(b: BudgetRow): ConsumptionSeries {
+  const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
+  return consumptionSeries(fromCumulative(b.daily), limitUsd, budgetShare(b));
+}
+
+export function personConsumption(id: string, list: BudgetRow[]): ConsumptionSeries {
+  const limitUsd = resolve(id, list).budget?.limitUsd ?? 0;
+  return consumptionSeries(fromCumulative(personSummaries.get(id)?.daily_cumulative_usd ?? []), limitUsd, personShare(id, list));
 }

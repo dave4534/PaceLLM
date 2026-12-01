@@ -80,6 +80,7 @@ export type PersonSummary = {
   consumed_percent?: number;
   blocking_budgets?: string[];
   blocks_first?: string | null;
+  daily_cumulative_usd?: number[];
   lifts_hard_cap?: boolean;
 };
 

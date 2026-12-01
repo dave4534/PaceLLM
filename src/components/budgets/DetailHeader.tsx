@@ -19,11 +19,14 @@ export function DetailHeader({
   subtitle,
   startContent,
   onClose,
+  action,
   variant = 'page',
 }: {
   title: string;
   subtitle: string;
   startContent: ReactNode;
+  // A button on the right, 32 px left of the close button (Dave, 2026-12-01).
+  action?: ReactNode;
   onClose: () => void;
   variant?: 'page' | 'panel';
 }) {
@@ -38,7 +41,10 @@ export function DetailHeader({
               <Text color="secondary">{subtitle}</Text>
             </VStack>
           </HStack>
-          <IconButton label="Close" variant="ghost" icon={<Icon icon={CloseIcon} />} onClick={onClose} />
+          <HStack gap={8} vAlign="center">
+            {action}
+            <IconButton label="Close" variant="ghost" icon={<Icon icon={CloseIcon} />} onClick={onClose} />
+          </HStack>
         </HStack>
       </LayoutHeader>
     );

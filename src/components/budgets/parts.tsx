@@ -32,11 +32,14 @@ export function Consumed({
   name,
   percent,
   status,
+  variant,
   caption,
 }: {
   name: string;
   percent: number;
-  status: BudgetStatus | 'Deactivated';
+  status?: BudgetStatus | 'Deactivated';
+  // A colour from the percentage, when the status word doesn't fit (Dave, 2026-12-01).
+  variant?: 'neutral' | 'success' | 'warning' | 'error';
   caption: string;
 }) {
   return (
@@ -45,7 +48,7 @@ export function Consumed({
         label={`${name}: ${percent}% consumed`}
         isLabelHidden
         value={Math.min(percent, 100)}
-        variant={barVariant[status]}
+        variant={variant ?? barVariant[status ?? 'Within budget']}
       />
       <Text type="supporting" hasTabularNumbers>
         {caption}

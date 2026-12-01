@@ -1078,6 +1078,18 @@ def build_summaries(world, people, res, past, budgets):
     for r in res["alerts"]:
         pass
     blocked_on = res["person_blocked_on"]
+    # each person's own usage per day, for the side panel's consumption chart
+    person_day = {}
+    for r in recs:
+        if "person" in r["owner"]:
+            k = (r["owner"]["person"], r["date"])
+            person_day[k] = person_day.get(k, 0.0) + r["cost_usd"]
+    def person_series(pid):
+        out, cum = [], 0.0
+        for d in DAYS:
+            cum += person_day.get((pid, iso(d)), 0.0)
+            out.append(money(cum))
+        return out
     for p in people:
         pid = p["id"]
         row = {"person": pid, "status": None}
@@ -1118,7 +1130,8 @@ def build_summaries(world, people, res, past, budgets):
                     "replaced": [{"budget": b["id"], "limit_usd": b["limit_usd"]} for b in replaced],
                     "shared_budgets": [b["id"] for b in shared], "consumed_usd": money(mtd[pid]), "consumed_percent": pct,
                     "blocking_budgets": blocking, "blocks_first": blocks_first,
-                    "lifts_hard_cap": step == "override" and any(b["hard_cap"] for b in replaced)})
+                    "lifts_hard_cap": step == "override" and any(b["hard_cap"] for b in replaced),
+                    "daily_cumulative_usd": person_series(pid)})
         s_people.append(row)
     # budgets
     per_day = {}
