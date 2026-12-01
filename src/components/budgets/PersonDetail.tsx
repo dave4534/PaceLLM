@@ -310,7 +310,7 @@ export function PersonDetail({
               {/* Add override is shown but does nothing yet in this prototype (Dave, 2026-12-01). */}
               <Button
                 variant="primary"
-                label={eff.source === 'override' ? 'Edit override' : 'Add override'}
+                label={eff.source === 'override' ? 'Edit budget' : 'Add override'}
                 onClick={() => (eff.source === 'override' ? router.push(`/budgets/${eff.id}/edit`) : undefined)}
               />
             </HStack>

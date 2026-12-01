@@ -26,6 +26,7 @@ import {
   TrendDown,
   Warning,
   CaretRight,
+  CaretDown,
   Gauge,
   CalendarBlank,
   Bell,
@@ -118,6 +119,7 @@ export const RepeatIcon = regular(ArrowsClockwise);
 export const TrendDownIcon = regular(TrendDown);
 export const WarningIcon = regular(Warning);
 export const ChevronIcon = regular(CaretRight);
+export const ChevronDownIcon = regular(CaretDown);
 export const GaugeIcon = regular(Gauge);
 export const CalendarIcon = regular(CalendarBlank);
 export const BellIcon = regular(Bell);
