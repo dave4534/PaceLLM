@@ -55,6 +55,7 @@ import {
   ClockCountdown,
   XCircle,
   CopySimple,
+  ListChecks,
   BookOpen,
   Target,
   ListNumbers,
@@ -164,6 +165,7 @@ export const AmountIcon = regular(CurrencyDollar);
 export const SnoozeIcon = regular(ClockCountdown);
 export const DeclineIcon = regular(XCircle);
 export const DuplicateIcon = regular(CopySimple);
+export const ReviewAllIcon = regular(ListChecks);
 
 // Cheat sheet (Dave, 2026-12-01): the open book on its button, and one icon per glossary term.
 export const CheatSheetIcon = regular(BookOpen);
