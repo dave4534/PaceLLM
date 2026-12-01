@@ -7,13 +7,16 @@ import {LinkProvider} from '@astryxdesign/core/Link';
 import {themes, defaultThemeSlug} from '@/astryx-themes';
 import {BudgetStore} from '@/lib/store';
 import {UiStore} from '@/lib/ui';
+import {AgentRulesStore} from '@/lib/agent-rules';
 
 export function Providers({children}: {children: ReactNode}) {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="light">
       <LinkProvider component={Link}>
         <BudgetStore>
-          <UiStore>{children}</UiStore>
+          <AgentRulesStore>
+            <UiStore>{children}</UiStore>
+          </AgentRulesStore>
         </BudgetStore>
       </LinkProvider>
     </Theme>

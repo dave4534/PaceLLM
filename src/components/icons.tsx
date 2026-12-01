@@ -5,6 +5,8 @@
 import type {ComponentType, SVGProps} from 'react';
 import type {Icon as PhosphorIcon} from '@phosphor-icons/react';
 import {
+  LockSimple,
+  ArrowsLeftRight,
   ArrowLeft,
   ArrowRight,
   ChartPieSlice,
@@ -168,6 +170,8 @@ export const ViewIcon = regular(Eye);
 export const DeleteIcon = regular(Trash);
 export const LinkIcon = regular(LinkSimple);
 export const UndoIcon = regular(ArrowUUpLeft);
+export const LockIcon = regular(LockSimple);
+export const TransferIcon = regular(ArrowsLeftRight);
 export const AmountIcon = regular(CurrencyDollar);
 export const SnoozeIcon = regular(ClockCountdown);
 export const DeclineIcon = regular(XCircle);

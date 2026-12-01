@@ -16,6 +16,7 @@ import {ChipIcon} from '../chip';
 import {actionWho, agentActions, shortDate, timeAgo, type AgentAction} from '@/lib/data';
 import {MoreIcon, SparkleIcon, UndoIcon, ViewIcon} from '../icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {AgentRulesCard} from './AgentRules';
 
 const statuses = ['All', 'Approved', 'Escalated', 'Alerted'];
 
@@ -114,26 +115,30 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
   ];
 
   return (
-    <VStack gap={4}>
-      <HStack gap={2} vAlign="center" wrap="wrap">
-        <TextInput type="search" label="Search" isLabelHidden placeholder="Search" value={query} onChange={setQuery} />
-        <Selector
-          label="Status"
-          isLabelHidden
-          variant="secondary"
-          options={statuses.map(s => ({value: s, label: `Status: ${s}`}))}
-          value={status}
-          onChange={v => setStatus(v ?? 'All')}
+    <VStack gap={6}>
+      {/* What the agent may do alone, and Edit rules (Dave, 2026-12-01). */}
+      <AgentRulesCard />
+      <VStack gap={4}>
+        <HStack gap={2} vAlign="center" wrap="wrap">
+          <TextInput type="search" label="Search" isLabelHidden placeholder="Search" value={query} onChange={setQuery} />
+          <Selector
+            label="Status"
+            isLabelHidden
+            variant="secondary"
+            options={statuses.map(s => ({value: s, label: `Status: ${s}`}))}
+            value={status}
+            onChange={v => setStatus(v ?? 'All')}
+          />
+        </HStack>
+        <Table
+          data={rows}
+          columns={columns}
+          idKey="id"
+          hasHover
+          verticalAlign="middle"
+          emptyState={<EmptyState isCompact title="Nothing matches" description="Clear the search or the status filter." />}
         />
-      </HStack>
-      <Table
-        data={rows}
-        columns={columns}
-        idKey="id"
-        hasHover
-        verticalAlign="middle"
-        emptyState={<EmptyState isCompact title="Nothing matches" description="Clear the search or the status filter." />}
-      />
+      </VStack>
     </VStack>
   );
 }
