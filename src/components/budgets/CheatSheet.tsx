@@ -84,14 +84,14 @@ const OWN: {id: string; kind: 'group' | 'org'; limit: number}[] = [
 ];
 const SHARED: {id: string; consumed: number; limit: number}[] = [
   {id: 'cheat-group-a', consumed: 2200, limit: 4000},
-  {id: 'cheat-group-b', consumed: 1700, limit: 2000},
+  {id: 'cheat-group-b', consumed: 1300, limit: 2000},
 ];
 
 function Section({title, note, children}: {title: string; note: string; children: ReactNode}) {
   return (
     <VStack gap={3}>
       <Heading level={3}>{title}</Heading>
-      <Card variant="blue" padding={3}>
+      <Card variant="gray" padding={3}>
         <Text>{note}</Text>
       </Card>
       {children}
@@ -99,16 +99,25 @@ function Section({title, note, children}: {title: string; note: string; children
   );
 }
 
-function Bar({label, value}: {label: string; value: number}) {
-  return <ProgressBar label={`${label}: ${value}% consumed`} isLabelHidden value={Math.min(value, 100)} variant={usageVariant(value)} />;
+// A replaced own limit is gray, so only the one that applies shows a usage colour (Dave, 2026-12-01).
+// The one exception to the usage colour rule, for this illustration only.
+function Bar({label, value, isReplaced = false}: {label: string; value: number; isReplaced?: boolean}) {
+  return (
+    <ProgressBar
+      label={`${label}: ${value}% consumed${isReplaced ? ', replaced' : ''}`}
+      isLabelHidden
+      value={Math.min(value, 100)}
+      variant={isReplaced ? 'neutral' : usageVariant(value)}
+    />
+  );
 }
 
-function BarRow({avatar, label, value}: {avatar: ReactNode; label: string; value: number}) {
+function BarRow({avatar, label, value, isReplaced}: {avatar: ReactNode; label: string; value: number; isReplaced?: boolean}) {
   return (
     <HStack gap={3} vAlign="center">
       {avatar}
       <StackItem size="fill">
-        <Bar label={label} value={value} />
+        <Bar label={label} value={value} isReplaced={isReplaced} />
       </StackItem>
     </HStack>
   );
@@ -137,6 +146,7 @@ function Breakdown() {
               avatar={<EntityAvatar id={o.id} kind={o.kind} name={`Own limit ${i + 1}`} />}
               label={`Own limit ${i + 1}`}
               value={percent(USED, o.limit)}
+              isReplaced={i > 0}
             />
           ))}
         </VStack>

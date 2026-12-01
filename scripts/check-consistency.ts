@@ -37,7 +37,8 @@ for (const file of files(join(root, 'src'))) {
   const text = readFileSync(file, 'utf8');
   // Rule 1: a ProgressBar's colour comes from usageVariant, never from a status or a hand-written threshold.
   for (const m of text.matchAll(/<ProgressBar\b[\s\S]*?\/>/g)) {
-    if (!/variant=\{usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
+    // The cheat sheet's replaced own limits are gray (Dave, 2026-12-01): `isReplaced ? 'neutral' : usageVariant(`.
+    if (!/variant=\{(isReplaced \? 'neutral' : )?usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
   }
   // Rule 2: the 80% and 100% thresholds live only in status-colors.ts.
   if (!rel.endsWith('status-colors.ts')) {
