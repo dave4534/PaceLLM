@@ -10,14 +10,17 @@ import {Text} from '@astryxdesign/core/Text';
 import {Token} from '@astryxdesign/core/Token';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
+import {Table, pixel, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useRouter} from 'next/navigation';
-import {alertSentTo, firstName, groupNamesOf, people, personName, type BudgetRow} from '@/lib/data';
+import {alertSentTo, firstName, people, personName, type BudgetRow} from '@/lib/data';
 import {viewPerson} from '@/lib/engine';
 import {useBudgets} from '@/lib/store';
+import {useUi} from '@/lib/ui';
+import {personConsumption} from '@/lib/forecast';
+import {PanelConsumption} from './PanelParts';
 import {percent, tokens, usd} from '@/lib/format';
-import {ChevronIcon, InfoIcon, WarningIcon} from '../icons';
+import {ChevronIcon, InfoIcon, SlackIcon, WarningIcon} from '../icons';
 import {Consumed} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -54,18 +57,22 @@ export function PersonDetail({
   const toast = useToast();
   const router = useRouter();
   const {budgets} = useBudgets();
+  const ui = useUi();
   if (!personId || !isOpen) return null;
   const active = people.get(personId)?.status !== 'deactivated';
   const s = active ? viewPerson(personId, budgets) : null;
   const eff = s?.budget ?? undefined;
   const name = personName(personId);
   const who = firstName(personId);
-  const groupNames = groupNamesOf(personId);
 
   const header = (
     <DetailHeader
       title={name}
-      subtitle={`Person · Groups: ${groupNames.join(', ') || 'none'}`}
+      subtitle={people.get(personId)?.title ?? 'Person'}
+      action={
+        // The person's Slack profile. A prototype: it says where it would go.
+        <Button label="View profile" icon={<Icon icon={SlackIcon} />} tooltip={`Open ${name}'s Slack profile`} onClick={() => toast({body: `Opens ${name}'s profile in Slack.`})} />
+      }
       startContent={<EntityAvatar id={personId} name={name} size="lg" />}
       onClose={onClose}
       variant={variant}
@@ -107,11 +114,11 @@ export function PersonDetail({
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
-    {key: 'level', header: 'Priority', width: proportional(0.9, {minWidth: 104})},
+    {key: 'level', header: 'Priority', width: pixel(84)},
     {
       key: 'name',
       header: 'Name',
-      width: proportional(2.7, {minWidth: 180}),
+      width: proportional(2.2, {minWidth: 130}),
       renderCell: r => (
         <VStack gap={0.5}>
           <HStack gap={2} vAlign="center" wrap="wrap">
@@ -132,27 +139,21 @@ export function PersonDetail({
     {
       key: 'consumed',
       header: 'Consumed',
-      width: proportional(1.8, {minWidth: 140}),
+      width: proportional(2, {minWidth: 130}),
       renderCell: r => (
         <Consumed
           name={r.budget.name}
           percent={percent(r.consumed, r.budget.limitUsd)}
-          status={r.applies ? s.status : 'Within budget'}
-          caption={`${usd(r.consumed)} / ${usd(r.budget.limitUsd)}`}
+          caption={`${usd(r.consumed)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
         />
       ),
     },
+    // A View button to the right of each bar, as on the Overview (Dave, 2026-12-01).
     {
-      key: 'applies',
-      header: 'Status',
-      width: proportional(1.15, {minWidth: 104}),
-      renderCell: r => <Token size="sm" color={r.applies ? 'blue' : 'default'} label={r.applies ? 'Applies' : 'Replaced'} />,
-    },
-    {
-      key: 'action',
-      header: 'At limit',
-      width: proportional(0.9, {minWidth: 80}),
-      renderCell: r => <Text color={r.applies ? 'primary' : 'secondary'}>{r.budget.action}</Text>,
+      key: 'view',
+      header: '',
+      width: pixel(96),
+      renderCell: r => <Button size="sm" label="View" tooltip={`View ${r.budget.name}`} onClick={() => ui.openBudget(r.budget.id)} />,
     },
   ];
 
@@ -160,7 +161,7 @@ export function PersonDetail({
     {
       key: 'name',
       header: 'Name',
-      width: proportional(3.45, {minWidth: 200}),
+      width: proportional(2.8, {minWidth: 210}),
       renderCell: r => (
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Text weight="semibold">{r.budget.name}</Text>
@@ -172,23 +173,22 @@ export function PersonDetail({
     {
       key: 'consumed',
       header: 'Consumed',
-      width: proportional(1.8, {minWidth: 140}),
+      width: proportional(2, {minWidth: 130}),
       renderCell: r => (
         <Consumed
           name={r.budget.name}
           percent={r.budget.consumedPercent}
-          status={r.budget.status}
-          caption={`${usd(r.budget.consumedUsd)} / ${usd(r.budget.limitUsd)}`}
+          caption={`${usd(r.budget.consumedUsd)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
         />
       ),
     },
+    // A View button to the right of each bar, as on the Overview (Dave, 2026-12-01).
     {
-      key: 'applies',
-      header: 'Status',
-      width: proportional(1.15, {minWidth: 104}),
-      renderCell: () => <Token size="sm" color="blue" label="Applies" />,
+      key: 'view',
+      header: '',
+      width: pixel(96),
+      renderCell: r => <Button size="sm" label="View" tooltip={`View ${r.budget.name}`} onClick={() => ui.openBudget(r.budget.id)} />,
     },
-    {key: 'action', header: 'At limit', width: proportional(0.9, {minWidth: 80}), renderCell: r => <Text>{r.budget.action}</Text>},
   ];
 
   return (
@@ -197,6 +197,7 @@ export function PersonDetail({
         content={
           <LayoutContent padding={6}>
             <VStack gap={6} maxWidth={880}>
+              <PanelConsumption name={name} series={personConsumption(personId, budgets)} />
               <Card>
                 <VStack gap={3}>
                   <Text type="label" color="secondary">
@@ -222,7 +223,6 @@ export function PersonDetail({
                   <Consumed
                     name={`${name}'s effective budget`}
                     percent={s.consumedPercent}
-                    status={s.status}
                     caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
                   />
                 </VStack>
@@ -299,3 +299,4 @@ export function PersonDetail({
       />
   );
 }
+

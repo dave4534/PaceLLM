@@ -1,7 +1,6 @@
 // The three usage colours, shared by every bar and chart (Dave, 2026-11-30).
 // The same values are set on Astryx's ProgressBar in themes/pace/pace.theme.ts.
 import {neutralPalettes} from '@astryxdesign/theme-neutral';
-import type {BudgetStatus} from './data';
 
 export const statusColor = {
   within: neutralPalettes.green.light[55],
@@ -9,14 +8,20 @@ export const statusColor = {
   over: neutralPalettes.red.light[60],
 };
 
-export function colorForStatus(status: BudgetStatus | 'Deactivated'): string {
-  if (status === 'Near limit') return statusColor.near;
-  if (status === 'Exceeded' || status === 'Blocked') return statusColor.over;
-  return statusColor.within;
+// THE rule for every usage bar and chart mark (Dave, 2026-12-01): its colour comes only from its own
+// consumed against its own limit. Red from 100%, mustard from 80%, green below. A status such as
+// "Blocked by a shared budget" is told in words next to the bar, never by recolouring the bar.
+// scripts/check-consistency.ts fails the build if a bar picks its colour any other way.
+export const NEAR_PERCENT = 80;
+export const OVER_PERCENT = 100;
+
+export type UsageVariant = 'success' | 'warning' | 'error';
+export function usageVariant(percent: number): UsageVariant {
+  if (percent >= OVER_PERCENT) return 'error';
+  if (percent >= NEAR_PERCENT) return 'warning';
+  return 'success';
 }
 
 export function colorForPercent(percent: number): string {
-  if (percent >= 100) return statusColor.over;
-  if (percent >= 80) return statusColor.near;
-  return statusColor.within;
+  return {error: statusColor.over, warning: statusColor.near, success: statusColor.within}[usageVariant(percent)];
 }

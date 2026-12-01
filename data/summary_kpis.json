@@ -68,10 +68,10 @@
   "idle_unused_usd": 14598.56,
   "idle_people": 204,
   "budgets_by_status": {
-    "Blocked": 17,
+    "Blocked": 16,
     "Exceeded": 3,
     "Near limit": 10,
-    "Within budget": 4,
+    "Within budget": 5,
     "Applies to no one": 4
   },
   "people_blocked_by_day": [

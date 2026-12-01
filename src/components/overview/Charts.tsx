@@ -2,7 +2,7 @@
 
 // Charts follow Astryx's own dashboard template: Recharts, coloured with Astryx data tokens.
 // (Astryx's chart package is not released yet.) Each chart also has a text summary for screen readers.
-import {Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {OpenIcon} from '@/components/icons';
@@ -10,12 +10,13 @@ import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
-import {daily, DAYS, NOW_DAY, limitOverlay, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
+import {daily, limitOverlay, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, usd} from '@/lib/format';
-import {statusColor} from '@/lib/status-colors';
+import {colorForPercent, statusColor} from '@/lib/status-colors';
 import {modelMarks} from '@/components/model-marks';
 import {Tooltip as HintTooltip} from '@astryxdesign/core/Tooltip';
+import {ConsumptionChart} from '@/components/ConsumptionChart';
 
 const tick = {fontSize: 'var(--font-size-sm, 12px)', fill: 'var(--color-text-secondary, #445564)'};
 const grid = 'var(--color-border, rgba(5, 54, 89, 0.1))';
@@ -78,80 +79,9 @@ export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'cen
   );
 }
 
-// One continuous line: solid to now, then dashed for the forecast (Dave, 2026-11-30).
-const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
+// Overall consumption: the shared ConsumptionChart with the company's numbers.
 export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
-  const last = daily[daily.length - 1];
-  const {rows, crossing, novPassed} = limitOverlay(limitUsd);
-  const cumulative = mode === 'cumulative';
-  const peak = Math.max(limitUsd, ...rows.map(r => r.forecastCumulative ?? r.cumulative ?? 0));
-  const top = cumulative ? Math.ceil((peak * 1.05) / 20000) * 20000 : ('auto' as const);
-  return (
-    <VStack gap={2}>
-      <VisuallyHidden as="p">
-        {cumulative
-          ? `Line chart against the ${usd(limitUsd)} monthly limit. November reached ${usd(last.cumulative)} by ${last.label}${novPassed ? `, passing the limit on ${novPassed.label}` : ''}. Budgets reset on Dec 1. The forecast for December is ${usd(decemberForecastUsd)}. ${crossing ? `It passes the limit on ${crossing.label}.` : 'It stays under the limit.'}`
-          : `Line chart of consumption per day. The latest day, ${last.label}, was ${usd(last.daily)}. The forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
-      </VisuallyHidden>
-      <ResponsiveContainer width="100%" height={280} initialDimension={{width: 720, height: 280}}>
-        <ComposedChart data={rows} margin={{top: 24, right: 12, left: 0, bottom: 4}} accessibilityLayer={false}>
-          <defs>
-            <linearGradient id="consumed-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={line} stopOpacity={0.18} />
-              <stop offset="100%" stopColor={line} stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid horizontal vertical={false} stroke={grid} />
-          <XAxis dataKey="day" type="number" domain={[1, DAYS]} ticks={wideTicks} tickFormatter={(v: number) => dayLabel(v)} tick={tick} axisLine={false} tickLine={false} />
-          <YAxis tickFormatter={(v: number) => compactUsd(v)} tick={tick} axisLine={false} tickLine={false} width={52} domain={[0, top]} />
-          <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
-          <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
-          <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          {cumulative && <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 3" />}
-          {/* Budgets reset on Dec 1: November's forecast runs to Nov 30, December's starts again at $0.
-              Dashed blue while under the limit, red once past it. */}
-          {cumulative ? (
-            <>
-              <Line type="linear" dataKey="novForecast" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-              <Line type="linear" dataKey="decUnder" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-              {crossing && <Line type="linear" dataKey="decOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
-            </>
-          ) : (
-            <Line type="linear" dataKey="forecastDaily" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-          )}
-        </ComposedChart>
-      </ResponsiveContainer>
-      <Legend
-        items={[
-          {label: 'Consumed', kind: 'line', color: line},
-          {label: 'Forecast', kind: 'dashed', color: line},
-          ...(cumulative && crossing ? [{label: 'Over limit', kind: 'dashed' as const, color: alarm}] : []),
-          ...(cumulative ? [{label: 'Monthly limit', kind: 'dotted' as const, color: ink}] : []),
-        ]}
-      />
-    </VStack>
-  );
-}
-
-const labelStyle = {fill: 'var(--color-text-secondary, #445564)', fontSize: 12};
-
-function ForecastTip({active, payload, label, mode}: {active?: boolean; payload?: {dataKey: string; value: number}[]; label?: number; mode: 'cumulative' | 'daily'}) {
-  if (!active || !payload?.length) return null;
-  const row = forecastSeries.find(x => x.day === label);
-  const actual = mode === 'cumulative' ? row?.cumulative : row?.daily;
-  const forecast = mode === 'cumulative' ? row?.forecastCumulative : row?.forecastDaily;
-  return (
-    <Card padding={2}>
-      <VStack gap={0}>
-        <Text type="supporting" color="secondary">
-          {row?.label}
-        </Text>
-        <Text weight="semibold" hasTabularNumbers>
-          {actual !== undefined ? `${usd(actual)} consumed` : `${usd(forecast ?? 0)} forecast`}
-        </Text>
-      </VStack>
-    </Card>
-  );
+  return <ConsumptionChart name="the company" series={limitOverlay(limitUsd)} mode={mode} />;
 }
 
 // One bar split into parts, for the Consumed this month stat: providers in a fixed colour order.
@@ -170,9 +100,9 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
           ))}
         </BarChart>
       </ResponsiveContainer>
-      {/* One line, centred (Dave, 2026-12-01): each provider's logo in its segment's colour, then its share.
+      {/* One line, on the left like the rest of the stat (Dave, 2026-12-01): each provider's logo in its segment's colour, then its share.
           The names are in the tooltip and the screen reader summary, so the row fits a narrow stat card. */}
-      <HStack gap={3} wrap="nowrap" hAlign="center">
+      <HStack gap={3} wrap="nowrap" hAlign="start">
         {parts.map((p, i) => (
           <HintTooltip key={p.name} content={`${p.name} ${p.share}%`} hasHoverIndication={false}>
             <HStack gap={1} vAlign="center">
@@ -226,7 +156,7 @@ export function BudgetBulletChart({rows, nameWidth = 210, valueWidth = 150}: {ro
           <ReferenceLine yAxisId="left" x={100} stroke={ink} strokeDasharray="2 3" />
           <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}>
             {data.map(r => (
-              <Cell key={r.id} fill={r.percent >= 100 ? alarm : r.percent >= 80 ? warn : within} />
+              <Cell key={r.id} fill={colorForPercent(r.percent)} />
             ))}
           </Bar>
         </BarChart>

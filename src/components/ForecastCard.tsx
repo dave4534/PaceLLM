@@ -13,11 +13,12 @@ import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {usd} from '@/lib/format';
+import {usageVariant} from '@/lib/status-colors';
 import {budgetDecember, limitAdvice, personDecember} from '@/lib/forecast';
 import {BudgetBulletChart, DecemberLineChart} from '@/components/overview/Charts';
 import {useAssistant, type ForecastView} from '@/assistant/store';
 
-const variantFor = (p: number) => (p > 100 ? 'error' : p >= 80 ? 'warning' : 'success');
+
 
 function Title({title, detail}: {title: string; detail: string}) {
   return (
@@ -110,7 +111,7 @@ export function ForecastCard({view, ids}: {view: ForecastView; ids: string[]}) {
               {gap > 0 ? `${usd(gap)} over the ${usd(f.limitUsd)} limit` : `${usd(-gap)} under the ${usd(f.limitUsd)} limit`}
             </Text>
           </VStack>
-          <ProgressBar label={`December forecast: ${f.percent}% of the limit`} isLabelHidden value={Math.min(f.percent, 100)} variant={variantFor(f.percent)} />
+          <ProgressBar label={`December forecast: ${f.percent}% of the limit`} isLabelHidden value={Math.min(f.percent, 100)} variant={usageVariant(f.percent)} />
           <Text type="supporting" hasTabularNumbers>
             {f.runsOutDay ? `Passes ${b.name} on Dec ${f.runsOutDay} · ${f.percent}%` : `Stays under ${b.name} · ${f.percent}%`}
           </Text>

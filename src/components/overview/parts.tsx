@@ -13,6 +13,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
+import {usageVariant} from '@/lib/status-colors';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // "+12% vs. Oct": the percentage in bold. Red when it got worse, green when it got better, black when it barely moved.
@@ -48,6 +49,8 @@ export function StatTile({label, value, detail, change, children}: {label: strin
             {detail}
           </Text>
         </VStack>
+        {/* Extra content (the provider bar) sits midway between the value and the change (Dave, 2026-12-01). */}
+        {children && <StackItem size="fill" />}
         {children}
         <StackItem size="fill" />
         <Change value={change} />
@@ -98,6 +101,15 @@ export function RankList({title, of, items}: {title: string; of: string; items: 
     <Card height="100%">
       <VStack gap={3}>
         <CardTitle title={title} action={<ViewAll of={of} />} />
+        <RankRows items={items} />
+      </VStack>
+    </Card>
+  );
+}
+
+// The rows of a ranked list, also used on their own in a side panel's tabs.
+export function RankRows({items}: {items: Ranked[]}) {
+  return (
         <VStack gap={3}>
           {items.map((it, i) => (
             <HStack key={it.id} gap={2} vAlign="center">
@@ -121,24 +133,21 @@ export function RankList({title, of, items}: {title: string; of: string; items: 
             </HStack>
           ))}
         </VStack>
-      </VStack>
-    </Card>
   );
 }
+
 
 // One row of Budgets at risk and Top users: the name, its bar, the percentage, then a View button.
 export function BarRow({
   avatar,
   name,
   percent,
-  variant,
   labelWidth,
   onView,
 }: {
   avatar: ReactNode;
   name: string;
   percent: number;
-  variant: 'neutral' | 'success' | 'warning' | 'error';
   labelWidth: number;
   onView: () => void;
 }) {
@@ -151,7 +160,7 @@ export function BarRow({
         </Text>
       </VStack>
       <StackItem size="fill">
-        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={variant} />
+        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={usageVariant(percent)} />
       </StackItem>
       <HStack width={44} hAlign="end">
         <Text hasTabularNumbers textWrap="nowrap">

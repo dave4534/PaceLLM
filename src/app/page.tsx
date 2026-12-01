@@ -19,7 +19,7 @@ import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
-import {barVariant, KindMark} from '@/components/budgets/parts';
+import {KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
 import {CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
@@ -46,7 +46,7 @@ export default function OverviewPage() {
   const change = kpis.consumed_vs_last_month_percent;
   const risky = atRisk(budgets);
   // Highest share of their budget first (Dave, 2026-12-01).
-  const users = topUsers(budgets).sort((a, z) => z.consumedUsd / (z.limitUsd || 1) - a.consumedUsd / (a.limitUsd || 1));
+  const users = topUsers(budgets, 8).sort((a, z) => z.consumedUsd / (z.limitUsd || 1) - a.consumedUsd / (a.limitUsd || 1));
   const last = daily[daily.length - 1];
   const over = exceeded(budgets);
   // Unused spend counts idle budgets only: people who consumed under 10% of theirs (Dave, 2026-12-01).
@@ -86,7 +86,7 @@ export default function OverviewPage() {
     setLoading(true);
     scroller.current?.scrollTo({top: 0});
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setLoading(false), 900);
+    timer.current = window.setTimeout(() => setLoading(false), 1600);
   };
   const people = kpis.people_active.toLocaleString('en-US');
 
@@ -121,14 +121,23 @@ export default function OverviewPage() {
       content={
         <LayoutContent padding={6} ref={scroller}>
           {loading ? (
+            // One shimmering block per section, in the page's own rows, so the layout doesn't jump when it loads.
             <VStack gap={5} aria-busy="true" aria-label="Loading the new date range">
               <Grid columns={{minWidth: 170, max: 4, repeat: 'fit'}} gap={3}>
                 {[0, 1, 2, 3].map(i => (
-                  <Skeleton key={i} height={180} index={i} />
+                  <Skeleton key={i} height={180} radius={4} index={i} />
                 ))}
               </Grid>
-              <Skeleton height={420} index={4} />
-              <Skeleton height={320} index={5} />
+              <Skeleton height={490} radius={4} index={4} />
+              <Grid columns={{minWidth: 460, max: 2, repeat: 'fit'}} gap={3}>
+                <Skeleton height={380} radius={4} index={5} />
+                <Skeleton height={380} radius={4} index={6} />
+              </Grid>
+              <Grid columns={{minWidth: 220, max: 3, repeat: 'fit'}} gap={3}>
+                {[7, 8, 9].map(i => (
+                  <Skeleton key={i} height={360} radius={4} index={i} />
+                ))}
+              </Grid>
             </VStack>
           ) : (
           <VStack gap={5}>
@@ -227,7 +236,6 @@ export default function OverviewPage() {
                       name={b.name}
                       labelWidth={210}
                       percent={b.consumedPercent}
-                      variant={barVariant[b.status]}
                       onView={() => openBudget(b)}
                     />
                   ))}
@@ -246,7 +254,6 @@ export default function OverviewPage() {
                         name={u.name}
                         labelWidth={88}
                         percent={pct}
-                        variant={pct >= 100 ? 'error' : pct >= 80 ? 'warning' : 'success'}
                         onView={() => openPerson(u.id)}
                       />
                     );
