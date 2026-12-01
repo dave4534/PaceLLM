@@ -13,7 +13,7 @@ import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {budgets, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
-import {daily, kpis, limitOverlay, topUsers} from '../src/lib/overview';
+import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, personConsumption, personDecember} from '../src/lib/forecast';
 import {percent} from '../src/lib/format';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
@@ -121,6 +121,9 @@ if (everyone && !near(everyone.consumedUsd, kpis.consumed_this_month_usd, 2)) fa
 if (everyone) {
   const company = limitOverlay(everyone.limitUsd);
   if (company.rows.filter(r => r.cumulative !== undefined).length !== daily.length) fail('Overview', 'the chart does not show every day of November');
+  // Pace Assistant's "What will we consume in December?" card and the Overview give the same December.
+  const chat = budgetDecember(everyone);
+  if (!near(chat.forecastUsd, decemberForecastUsd, 2)) fail('Forecast', `Overview forecasts $${Math.round(decemberForecastUsd)} for December, Pace Assistant $${chat.forecastUsd}`);
 }
 const byStatus = (kpis as unknown as {budgets_by_status: Record<string, number>}).budgets_by_status;
 for (const st of ['Blocked', 'Exceeded', 'Near limit', 'Within budget'] as BudgetStatus[]) {
