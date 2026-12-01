@@ -595,6 +595,7 @@ export function BudgetEditor({
               <FormSection
                 title="Alerts"
                 description="A message sent before the limit is reached."
+                isActionInColumns
                 action={<Button label="Add alert" icon={<Icon icon={PlusIcon} />} onClick={() => openAlert()} />}>
                 {sortedAlerts.length === 0 ? (
                   <Text color="secondary">
