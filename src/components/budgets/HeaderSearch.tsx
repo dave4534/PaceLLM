@@ -1,0 +1,123 @@
+'use client';
+
+// Search (Dave, 2026-12-01): a search field left of Cheat sheet. Clicking it or pressing ⌘K opens a
+// command palette that finds a budget, a person or a group.
+import {useEffect, useMemo, useState} from 'react';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Text} from '@astryxdesign/core/Text';
+import {Icon} from '@astryxdesign/core/Icon';
+import {Kbd} from '@astryxdesign/core/Kbd';
+import {CommandPalette, CommandPaletteInput} from '@astryxdesign/core/CommandPalette';
+import {createStaticSource, type SearchableItem} from '@astryxdesign/core/Typeahead';
+import {groups, people} from '@/lib/data';
+import {usd} from '@/lib/format';
+import {useBudgets} from '@/lib/store';
+import {useUi} from '@/lib/ui';
+import {EntityAvatar} from '@/components/EntityAvatar';
+import {BudgetsIcon} from '../icons';
+
+type Kind = 'budget' | 'person' | 'group';
+type Entry = SearchableItem<{kind: Kind; ref: string; sub: string}>;
+
+export function HeaderSearch() {
+  const ui = useUi();
+  const {budgets} = useBudgets();
+  const [isOpen, setOpen] = useState(false);
+
+  // ⌘K (Ctrl+K on Windows) opens it from anywhere on the page.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const source = useMemo(() => {
+    const entries: Entry[] = [
+      ...budgets.map(b => ({
+        id: `b:${b.id}`,
+        label: b.name,
+        auxiliaryData: {kind: 'budget' as const, ref: b.id, sub: `Budget · ${usd(b.limitUsd)}${b.type === 'Per user' ? ' each' : ''}`},
+      })),
+      ...[...people.values()].map(p => ({
+        id: `p:${p.id}`,
+        label: p.name,
+        auxiliaryData: {kind: 'person' as const, ref: p.id, sub: `Person · ${p.title}`},
+      })),
+      ...[...groups.values()].map(g => ({
+        id: `g:${g.id}`,
+        label: g.name,
+        auxiliaryData: {kind: 'group' as const, ref: g.id, sub: 'Group'},
+      })),
+    ];
+    return createStaticSource(entries);
+  }, [budgets]);
+
+  const choose = (id: string) => {
+    setOpen(false);
+    if (id.startsWith('b:')) ui.openBudget(id.slice(2));
+    else if (id.startsWith('p:')) ui.openPerson(id.slice(2));
+    // A group has no panel of its own: show its budgets and people in the Active list instead.
+    else if (id.startsWith('g:')) {
+      ui.setTab('active');
+      ui.setFilters({query: groups.get(id.slice(2))?.name ?? ''});
+    }
+  };
+
+  return (
+    <>
+      {/* The field only opens the palette: focus or a click on it hands over to the palette's own input. */}
+      {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens. */}
+      <HStack
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        height={32}
+        vAlign="center"
+        style={{
+          border: '1px solid var(--color-border-emphasized)',
+          borderRadius: 'var(--radius-element)',
+          background: 'var(--color-background-surface)',
+          cursor: 'text',
+          overflow: 'hidden',
+        }}
+      >
+        <CommandPaletteInput
+          label="Search budgets, people, groups"
+          placeholder="Search"
+          hasAutoFocus={false}
+          value=""
+          onValueChange={() => setOpen(true)}
+          endContent={<Kbd keys="mod+k" />}
+        />
+      </HStack>
+      <CommandPalette
+        isOpen={isOpen}
+        onOpenChange={setOpen}
+        searchSource={source}
+        label="Search budgets, people, groups"
+        value=""
+        onValueChange={choose}
+        input={<CommandPaletteInput label="Search budgets, people, groups" placeholder="Search budgets, people, groups" />}
+        emptyBootstrapText="Type a budget, person or group"
+        renderItem={(item: Entry) => {
+          const d = item.auxiliaryData!;
+          return (
+            <HStack gap={2} vAlign="center">
+              {d.kind === 'person' || d.kind === 'group' ? (
+                <EntityAvatar id={d.ref} name={item.label} />
+              ) : (
+                <Icon icon={BudgetsIcon} />
+              )}
+              <Text>{item.label}</Text>
+              <Text color="secondary">{d.sub}</Text>
+            </HStack>
+          );
+        }}
+      />
+    </>
+  );
+}
