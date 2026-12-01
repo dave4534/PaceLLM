@@ -93,9 +93,24 @@ export function HeaderSearch() {
           value=""
           onValueChange={() => setOpen(true)}
           endContent={
-            <Text color="secondary" aria-label="Command K">
-              ⌘K
-            </Text>
+            // Two flat key boxes like Dave's reference: a thin border, no raised shadow (Kbd looks raised).
+            <HStack gap={1} aria-label="Command K">
+              {['⌘', 'K'].map(key => (
+                <Text
+                  key={key}
+                  color="secondary"
+                  aria-hidden
+                  style={{
+                    border: '1px solid var(--color-border-emphasized)',
+                    borderRadius: 'var(--radius-inner)',
+                    paddingInline: 'var(--spacing-1)',
+                    lineHeight: 'var(--spacing-5)',
+                  }}
+                >
+                  {key}
+                </Text>
+              ))}
+            </HStack>
           }
         />
       </VStack>
