@@ -24,6 +24,7 @@ import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
+import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {useToast} from '@astryxdesign/core/Toast';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
@@ -32,12 +33,12 @@ import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft, type Version} from '@/lib/draft';
 import type {BriefInfo} from '@/lib/brief';
-import {BellIcon, CheckIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
 import {BudgetImpact} from './BudgetImpact';
 import {AddAlertDialog} from './AddAlertDialog';
-import {DeleteBudgetDialog} from '../budgets/DeleteBudgetDialog';
+import {DeleteRequestDialog} from './DeleteRequestDialog';
 
 const SIGN_OFF_ABOVE = 1000;
 
@@ -75,7 +76,8 @@ export function BudgetEditor({
   // The alert pop-up: closed, adding, or editing one alert. A new key each time gives it a clean start.
   const [alertDialog, setAlertDialog] = useState<{key: number; isOpen: boolean; editing?: AlertDef}>({key: 0, isOpen: false});
   const [previewAt, setPreviewAt] = useState<number | null>(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  // The delete request pop-up. A new key each time gives it a clean start.
+  const [deleteDialog, setDeleteDialog] = useState({key: 0, isOpen: false});
   // Edit budget autosaves the form as a draft a moment after each change, and says so beside Cancel.
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved'>(hasSavedDraft ? 'saved' : 'idle');
   const [edited, setEdited] = useState(false);
@@ -320,6 +322,24 @@ export function BudgetEditor({
                     tooltip={blockedReason ?? undefined}
                     onClick={submit}
                   />
+                  {/* Deleting needs someone's approval, so it lives here as a request, not as a button under the form. */}
+                  {mode === 'edit' && original && !isDefault && (
+                    <MoreMenu
+                      variant="secondary"
+                      label={`More actions for ${original.name}`}
+                      icon={<Icon icon={MoreIcon} />}
+                      alignment="end"
+                      items={[
+                        {
+                          label: 'Delete budget',
+                          description: 'Needs approval',
+                          icon: <Icon icon={DeleteIcon} />,
+                          variant: 'destructive' as const,
+                          onClick: () => setDeleteDialog(d => ({key: d.key + 1, isOpen: true})),
+                        },
+                      ]}
+                    />
+                  )}
                 </HStack>
               </HStack>
             </VStack>
@@ -576,12 +596,9 @@ export function BudgetEditor({
               </FormSection>
 
               {mode === 'edit' && (
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
-                  </Text>
-                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
-                </HStack>
+                <Text type="supporting" color="secondary">
+                  Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
+                </Text>
               )}
             </VStack>
           </LayoutContent>
@@ -618,11 +635,12 @@ export function BudgetEditor({
         standard={standard}
         initial={alertDialog.editing}
       />
-      <DeleteBudgetDialog
+      <DeleteRequestDialog
+        key={`delete-${deleteDialog.key}`}
         budget={original ?? null}
-        isOpen={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        onDeleted={() => router.push('/budgets')}
+        isOpen={deleteDialog.isOpen}
+        onClose={() => setDeleteDialog(d => ({...d, isOpen: false}))}
+        onSent={leave}
       />
     </>
   );
