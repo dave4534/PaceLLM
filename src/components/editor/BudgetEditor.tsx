@@ -386,10 +386,12 @@ export function BudgetEditor({
             <VStack gap={6}>
               {brief && (
                 <Banner
-                  status="info"
-                  icon={<Icon icon={SparkleIcon} />}
+                  status={brief.notFound ? 'warning' : 'info'}
+                  icon={brief.notFound ? undefined : <Icon icon={SparkleIcon} />}
                   title={
-                    brief.via === 'suggestion'
+                    brief.notFound
+                      ? `Couldn't find ${brief.notFound.written}`
+                      : brief.via === 'suggestion'
                       ? 'Suggested by Pace Assistant from recent activity'
                       : brief.source === 'rules'
                       ? `Drafted from your ${brief.via === 'chat' ? 'request' : 'brief'} by simple rules`
@@ -397,8 +399,8 @@ export function BudgetEditor({
                         ? 'Drafted by Pace Assistant from your request in chat'
                         : 'Drafted from your brief by Pace Assistant'
                   }
-                  description={brief.via === 'suggestion' ? `${brief.text} Check every field. Nothing is saved yet.` : `"${brief.text}"${brief.source === 'rules' ? ' Pace Assistant could not be reached, so check every field.' : ' Check every field. Nothing is saved yet.'}`}
-                  endContent={onEditBrief && brief.via !== 'suggestion' ? <Button size="sm" label="Edit brief" onClick={onEditBrief} /> : undefined}
+                  description={brief.notFound ? `${brief.notFound.closest ? `Did you mean ${brief.notFound.closest}? ` : ''}The rest of your brief is filled in. Pick who it applies to, then check every field.` : brief.via === 'suggestion' ? `${brief.text} Check every field. Nothing is saved yet.` : `"${brief.text}"${brief.source === 'rules' ? ' Pace Assistant could not be reached, so check every field.' : ' Check every field. Nothing is saved yet.'}`}
+                  endContent={onEditBrief ? <Button size="sm" label={brief.via === 'suggestion' ? 'Back to brief' : 'Edit brief'} onClick={onEditBrief} /> : undefined}
                 />
               )}
 

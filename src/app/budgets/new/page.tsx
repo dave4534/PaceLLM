@@ -5,9 +5,10 @@ import {useSearchParams} from 'next/navigation';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {useFreshOnReturn} from '@/lib/fresh';
+import {useFoldAssistant} from '@/lib/assistant-dock';
 import {people} from '@/lib/data';
 import {draftFrom, emptyDraft, type Draft} from '@/lib/draft';
-import {briefToDraft, targetReason, type BriefInfo, type BriefResult} from '@/lib/brief';
+import {briefToDraft, closestName, findTarget, targetReason, type BriefInfo, type BriefResult} from '@/lib/brief';
 import {BriefStep} from '@/components/editor/BriefStep';
 import type {BudgetSuggestion} from '@/lib/suggestions';
 import {BudgetEditor} from '@/components/editor/BudgetEditor';
@@ -49,7 +50,15 @@ function NewBudget() {
     setView('form');
   };
   const useResult = (text: string, result: BriefResult) =>
-    open({...emptyDraft(), ...briefToDraft(result.draft)}, {text, source: result.source, via: 'brief', reasons: {...result.draft.reasons, target: targetReason(result.draft)}});
+    open({...emptyDraft(), ...briefToDraft(result.draft)}, {
+        text,
+        source: result.source,
+        via: 'brief',
+        reasons: {...result.draft.reasons, target: targetReason(result.draft)},
+        ...(result.draft.targetName.trim() && !findTarget(result.draft)
+          ? {notFound: {written: result.draft.targetName.trim(), closest: closestName(result.draft.targetName)}}
+          : {}),
+      });
   const useSuggestion = (s: BudgetSuggestion) =>
     open(
       {
@@ -81,22 +90,35 @@ function NewBudget() {
         onDraft={useResult}
         onSuggestion={useSuggestion}
         onManual={() => {
+          // Manual means filling the form by hand: keep any values, drop the brief's note.
+          setBrief(undefined);
           if (!draft) setDraft(emptyDraft());
           setView('form');
         }}
       />
     );
   }
+  // After a brief or a suggestion, the form stays with that AI: Pace Assistant stays folded and the
+  // AI brief / Manual switch gives way to Edit brief in the note (Dave, 2026-12-01).
+  const fromBrief = brief && brief.via !== 'chat';
   return (
-    <BudgetEditor
-      key={version}
-      mode="new"
-      initial={draft}
-      brief={brief}
-      onEditBrief={brief ? () => setView('brief') : undefined}
-      onBrief={() => setView('brief')}
-    />
+    <>
+      {fromBrief && <FoldAssistant />}
+      <BudgetEditor
+        key={version}
+        mode="new"
+        initial={draft}
+        brief={brief}
+        onEditBrief={brief ? () => setView('brief') : undefined}
+        onBrief={fromBrief ? undefined : () => setView('brief')}
+      />
+    </>
   );
+}
+
+function FoldAssistant() {
+  useFoldAssistant();
+  return null;
 }
 
 function Keyed() {
