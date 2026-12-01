@@ -88,13 +88,13 @@ export function BudgetEditor({
   const router = useRouter();
   const toast = useToast();
   // The form and Budget impact sit side by side only when the middle pane has room for both
-  // (a form column of at least 440 px beside the 320 px panel); otherwise the panel goes under the form.
+  // (a form column of at least 440 px beside the 420 px panel); otherwise the panel goes under the form.
   const layoutRef = useRef<HTMLDivElement>(null);
   const [isNarrow, setNarrow] = useState(false);
   useEffect(() => {
     const el = layoutRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 760));
+    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 860));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -701,7 +701,7 @@ export function BudgetEditor({
         // When the middle pane is too narrow for both, Budget impact moves under the form instead.
         end={
           isNarrow ? undefined : (
-            <LayoutPanel label="Budget impact" role="region" width={320} padding={0}>
+            <LayoutPanel label="Budget impact" role="region" width={420} padding={0}>
               <VStack height="100%" paddingBlock={6} paddingInlineEnd={6}>
                 {impactPanel}
               </VStack>
