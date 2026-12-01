@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Grid} from '@astryxdesign/core/Grid';
+import {Grid, GridSpan} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -472,24 +472,31 @@ export function BudgetEditor({
                       <Token size="sm" color="blue" label="Changed" />
                     </HStack>
                   )}
-                  <NumberInput
-                    label="Monthly limit"
-                    value={draft.limit}
-                    onChange={v => set({limit: v})}
-                    onBlur={() => setTouched(t => ({...t, limit: true}))}
-                    formatValue={v => usd(v)}
-                    units="USD"
-                    min={0}
-                    isIntegerOnly
-                    isRequired
-                    description={
-                      draft.limit
-                        ? `${changed('limit') && original ? `Was ${usd(original.limitUsd)} · ` : ''}≈ ${tokens(draft.limit)} tokens`
-                        : 'A whole dollar amount.'
-                    }
-                    status={touched.limit && errors.limit ? {type: 'error', message: errors.limit} : undefined}
-                  />
-                  {fromBrief(brief?.reasons.limit)}
+                  {/* Half width, in the same columns as Name and Applies to above (Dave, 2026-12-01). */}
+                  <Grid columns={{minWidth: 240}} gap={4}>
+                    <GridSpan columns={1}>
+                      <VStack gap={2}>
+                          <NumberInput
+                            label="Monthly limit"
+                            value={draft.limit}
+                            onChange={v => set({limit: v})}
+                            onBlur={() => setTouched(t => ({...t, limit: true}))}
+                            formatValue={v => usd(v)}
+                            units="USD"
+                            min={0}
+                            isIntegerOnly
+                            isRequired
+                            description={
+                              draft.limit
+                                ? `${changed('limit') && original ? `Was ${usd(original.limitUsd)} · ` : ''}≈ ${tokens(draft.limit)} tokens`
+                                : 'A whole dollar amount.'
+                            }
+                            status={touched.limit && errors.limit ? {type: 'error', message: errors.limit} : undefined}
+                          />
+                          {fromBrief(brief?.reasons.limit)}
+                      </VStack>
+                    </GridSpan>
+                  </Grid>
                   {presets.length > 0 && (
                     <VStack gap={2}>
                       <Text type="supporting" color="secondary">
