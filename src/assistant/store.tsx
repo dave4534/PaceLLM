@@ -370,6 +370,19 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         await wait(300);
         return {ok: true};
       }
+      case 'openCheatSheet': {
+        const t = text('tab');
+        if (t === 'closed') {
+          u.setCheatSheet(null);
+          await wait(300);
+          return {ok: true, closed: 'Cheat sheet'};
+        }
+        await onBudgetsPage();
+        u.closePanels();
+        u.setCheatSheet(t === 'limit breakdown' ? 'breakdown' : 'glossary');
+        await wait(450);
+        return {ok: true, opened: `Cheat sheet, ${t === 'limit breakdown' ? 'Limit breakdown' : 'Glossary'} tab`};
+      }
       case 'filterBudgets': {
         await onBudgetsPage();
         u.closePanels();

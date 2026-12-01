@@ -84,6 +84,12 @@ export const tools: ToolDef[] = [
   },
   {name: 'closePanel', description: 'Close the open details and go back to the list.', input_schema: obj({})},
   {
+    name: 'openCheatSheet',
+    description:
+      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, own limit where only one applies, shared budgets that all apply at once). Pass tab \"closed\" to close it.",
+    input_schema: obj({tab: {type: 'string', enum: ['glossary', 'limit breakdown', 'closed']}}, ['tab']),
+  },
+  {
     name: 'filterBudgets',
     description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
     input_schema: obj({
@@ -195,6 +201,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   openPerson: ['Opening the person', 'Opened the person'],
   openBudget: ['Opening the budget', 'Opened the budget'],
   closePanel: ['Closing the panel', 'Closed the panel'],
+  openCheatSheet: ['Opening the cheat sheet', 'Opened the cheat sheet'],
   filterBudgets: ['Filtering budgets', 'Filtered budgets'],
   draftBudget: ['Drafting the budget', 'Drafted the budget'],
   draftEdit: ['Drafting the change', 'Drafted the change'],

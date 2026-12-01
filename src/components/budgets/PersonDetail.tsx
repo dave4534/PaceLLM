@@ -25,7 +25,7 @@ import {Consumed} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The fixed order from Policy logic.md: the first level that has a limit wins.
-const ORDER = ['Override: highest', 'Hard cap: lowest', 'Group: highest', 'Org default'];
+export const ORDER = ['Override: highest', 'Hard cap: lowest', 'Group: highest', 'Org default'];
 
 function levelOf(b: BudgetRow): number {
   if (b.source === 'override') return 1;
