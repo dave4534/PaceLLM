@@ -131,7 +131,6 @@ export default function BlockedPage({params}: {params: Promise<{person: string}>
                   <Consumed
                     name="Your monthly budget"
                     percent={v.consumedPercent}
-                    status={v.status}
                     caption={`Your monthly budget: ${usd(own.limitUsd)} · ${v.consumedPercent}% consumed · Resets Dec 1`}
                   />
                   {v.status === 'Exceeded' && (

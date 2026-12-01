@@ -19,7 +19,6 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {personConsumption} from '@/lib/forecast';
 import {PanelConsumption} from './PanelParts';
-import {variantForPercent} from '@/components/overview/parts';
 import {percent, tokens, usd} from '@/lib/format';
 import {ChevronIcon, InfoIcon, SlackIcon, WarningIcon} from '../icons';
 import {Consumed} from './parts';
@@ -145,7 +144,6 @@ export function PersonDetail({
         <Consumed
           name={r.budget.name}
           percent={percent(r.consumed, r.budget.limitUsd)}
-          variant={variantForPercent(percent(r.consumed, r.budget.limitUsd))}
           caption={`${usd(r.consumed)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
         />
       ),
@@ -180,7 +178,6 @@ export function PersonDetail({
         <Consumed
           name={r.budget.name}
           percent={r.budget.consumedPercent}
-          variant={variantForPercent(r.budget.consumedPercent)}
           caption={`${usd(r.budget.consumedUsd)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
         />
       ),
@@ -226,7 +223,6 @@ export function PersonDetail({
                   <Consumed
                     name={`${name}'s effective budget`}
                     percent={s.consumedPercent}
-                    status={s.status}
                     caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
                   />
                 </VStack>

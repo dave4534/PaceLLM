@@ -96,7 +96,6 @@ function CardView({card}: {card: ChatCard}) {
           <Consumed
             name={`${name}'s effective budget`}
             percent={v.consumedPercent}
-            status={v.status}
             caption={`${v.status} · ${usd(v.consumedUsd)} of ${usd(v.budget.limitUsd)} consumed`}
           />
           <Text>{explain(card.id, v, v.budget)}</Text>
@@ -125,7 +124,6 @@ function CardView({card}: {card: ChatCard}) {
         <Consumed
           name={b.name}
           percent={b.consumedPercent}
-          status={b.status}
           caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
         />
         <HStack>

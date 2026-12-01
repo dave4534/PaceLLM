@@ -129,7 +129,6 @@ export function ActiveTab({
         <Consumed
           name={b.name}
           percent={b.consumedPercent}
-          status={b.status}
           caption={`${b.status} · ${b.type === 'Per user' && b.people > 1 ? 'highest ' : ''}${b.consumedPercent}% consumed`}
         />
       ),

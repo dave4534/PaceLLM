@@ -13,7 +13,7 @@ import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
 import {daily, limitOverlay, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, usd} from '@/lib/format';
-import {statusColor} from '@/lib/status-colors';
+import {colorForPercent, statusColor} from '@/lib/status-colors';
 import {modelMarks} from '@/components/model-marks';
 import {Tooltip as HintTooltip} from '@astryxdesign/core/Tooltip';
 import {ConsumptionChart} from '@/components/ConsumptionChart';
@@ -156,7 +156,7 @@ export function BudgetBulletChart({rows, nameWidth = 210, valueWidth = 150}: {ro
           <ReferenceLine yAxisId="left" x={100} stroke={ink} strokeDasharray="2 3" />
           <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}>
             {data.map(r => (
-              <Cell key={r.id} fill={r.percent >= 100 ? alarm : r.percent >= 80 ? warn : within} />
+              <Cell key={r.id} fill={colorForPercent(r.percent)} />
             ))}
           </Bar>
         </BarChart>

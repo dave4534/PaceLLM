@@ -1,0 +1,141 @@
+// Consistency check (Dave, 2026-12-01): "All the information in the entire product needs to tie in
+// with one another and with the data that was generated and the data model."
+//
+// Runs before every build (npm run build, so every Vercel deploy) and on its own with:
+//   npm run check
+// It fails, and the deploy stops, when a rule below breaks. Add a rule here whenever a screen
+// shows a number, a colour or a status that has to agree with another one.
+//
+// Part 1 reads the code: every usage bar takes its colour from usageVariant (src/lib/status-colors.ts).
+// Part 2 runs the app's own data code (the same functions the screens call) and checks that every
+// budget, person, chart and count agrees with the generated data in data/ and with each other.
+import {readdirSync, readFileSync, statSync} from 'node:fs';
+import {join, relative} from 'node:path';
+import {budgets, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
+import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
+import {daily, kpis, limitOverlay, topUsers} from '../src/lib/overview';
+import {budgetConsumption, budgetDecember, personConsumption, personDecember} from '../src/lib/forecast';
+import {percent} from '../src/lib/format';
+import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
+
+const failures: string[] = [];
+const fail = (rule: string, detail: string) => failures.push(`${rule}: ${detail}`);
+const near = (a: number, b: number, tolerance = 1) => Math.abs(a - b) <= tolerance;
+
+// ---------- Part 1: the code ----------
+const root = join(__dirname, '..');
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap(f => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? files(p) : /\.(tsx?|jsx?)$/.test(f) ? [p] : [];
+  });
+}
+for (const file of files(join(root, 'src'))) {
+  const rel = relative(root, file);
+  const text = readFileSync(file, 'utf8');
+  // Rule 1: a ProgressBar's colour comes from usageVariant, never from a status or a hand-written threshold.
+  for (const m of text.matchAll(/<ProgressBar\b[\s\S]*?\/>/g)) {
+    if (!/variant=\{usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
+  }
+  // Rule 2: the 80% and 100% thresholds live only in status-colors.ts.
+  if (!rel.endsWith('status-colors.ts')) {
+    for (const m of text.matchAll(/[<>]=?\s*(80|100)\s*\?[^:\n]*['"](error|warning|success)['"]/g)) {
+      fail('Bar colour', `${rel}: its own 80%/100% colour rule ("${m[0].trim()}"). Use usageVariant() or colorForPercent()`);
+    }
+  }
+}
+
+// ---------- Part 2: the data ----------
+const bandOfStatus: Record<BudgetStatus, UsageVariant | null> = {
+  'Within budget': 'success',
+  'Near limit': 'warning',
+  Exceeded: 'error',
+  Blocked: 'error',
+  'Applies to no one': null,
+};
+
+// Budgets: the number on the bar, the bar's colour and the status chip agree, and match a fresh recount.
+for (const b of budgets) {
+  const tag = `${b.name} (${b.id})`;
+  const fresh = refreshRow(b, budgets);
+  if (b.status !== 'Applies to no one') {
+    if (fresh.consumedPercent !== b.consumedPercent) fail('Budget percent', `${tag}: data says ${b.consumedPercent}%, the app counts ${fresh.consumedPercent}%`);
+    if (fresh.status !== b.status) fail('Budget status', `${tag}: data says ${b.status}, the app counts ${fresh.status}`);
+  }
+  const band = bandOfStatus[b.status];
+  if (band && band !== usageVariant(b.consumedPercent)) fail('Budget colour', `${tag}: status ${b.status} but its bar at ${b.consumedPercent}% is ${usageVariant(b.consumedPercent)}`);
+  if (b.status === 'Blocked' && b.action !== 'Block') fail('Budget status', `${tag}: Blocked, but its action is ${b.action}`);
+  if (b.status === 'Exceeded' && b.action !== 'Monitor') fail('Budget status', `${tag}: Exceeded, but its action is ${b.action}`);
+  if (b.type === 'Shared') {
+    const last = b.daily[b.daily.length - 1];
+    if (last !== undefined && !near(last, b.consumedUsd, 5)) fail('Budget chart', `${tag}: its chart ends at $${last}, its total is $${b.consumedUsd}`);
+    if (percent(b.consumedUsd, b.limitUsd) !== b.consumedPercent) fail('Budget percent', `${tag}: $${b.consumedUsd} of $${b.limitUsd} is not ${b.consumedPercent}%`);
+  } else if (b.people > 0) {
+    const own = coveredPeople(b).filter(id => resolve(id, budgets).budget?.id === b.id);
+    if (own.length !== b.people) fail('Budget people', `${tag}: shows ${b.people} people, applies to ${own.length}`);
+  }
+  // The side panel's chart and Pace Assistant's forecast give the same December.
+  const series = budgetConsumption(b);
+  const assistant = budgetDecember(b);
+  if (!near(series.decemberUsd, assistant.forecastUsd, 2)) fail('Forecast', `${tag}: chart forecasts $${Math.round(series.decemberUsd)}, Pace Assistant $${assistant.forecastUsd}`);
+}
+
+// People: the side panel, the Budgets search, the Overview and the generated data agree.
+const alertBand = 80;
+for (const [id, s] of personSummaries) {
+  if (s.status === 'Deactivated' || people.get(id)?.status === 'deactivated') continue;
+  const tag = `${people.get(id)?.name ?? id} (${id})`;
+  const v = viewPerson(id, budgets);
+  if (!v.budget) {
+    fail('Person budget', `${tag}: no effective budget`);
+    continue;
+  }
+  if (v.budget.id !== s.effective_budget) fail('Person budget', `${tag}: data says ${s.effective_budget}, the app resolves ${v.budget.id}`);
+  if (v.consumedPercent !== s.consumed_percent) fail('Person percent', `${tag}: data says ${s.consumed_percent}%, the app shows ${v.consumedPercent}%`);
+  if (v.status !== s.status) fail('Person status', `${tag}: data says ${s.status}, the app shows ${v.status}`);
+  // A person's own bar is coloured by their own limit. "Blocked" by a shared budget is told in words.
+  if (v.status === 'Blocked') {
+    for (const b of v.blocking) {
+      const p = b.type === 'Shared' ? b.consumedPercent : v.consumedPercent;
+      if (p < 100) fail('Person blocked', `${tag}: blocked by ${b.name}, which is only at ${p}%`);
+    }
+  } else if (bandOfStatus[v.status] !== usageVariant(v.consumedPercent)) {
+    fail('Person colour', `${tag}: status ${v.status} but own bar at ${v.consumedPercent}% is ${usageVariant(v.consumedPercent)}`);
+  }
+  // "Near limit" means an alert really went out (Dave, 2026-12-01).
+  if (v.status === 'Near limit' && !alertSentTo(id, v.budget.id)) fail('Alert', `${tag}: Near limit, but no alert was sent for ${v.budget.name}`);
+  if (v.consumedPercent >= alertBand && v.budget.alerts.some(a => a.at_percent <= v.consumedPercent) && !alertSentTo(id, v.budget.id)) {
+    fail('Alert', `${tag}: at ${v.consumedPercent}% of ${v.budget.name}, past its alert, but no alert was sent`);
+  }
+  const days = s.daily_cumulative_usd ?? [];
+  if (days.length && !near(days[days.length - 1], s.consumed_usd, 1)) fail('Person chart', `${tag}: chart ends at $${days[days.length - 1]}, total is $${s.consumed_usd}`);
+  const chart = personConsumption(id, budgets);
+  if (!near(chart.decemberUsd, personDecember(id, budgets).forecastUsd, 2)) fail('Forecast', `${tag}: chart and Pace Assistant forecast differ`);
+}
+
+// Overview: the totals, the chart and the Budgets page counts agree.
+const lastDay = daily[daily.length - 1];
+if (!near(lastDay.cumulative, kpis.consumed_this_month_usd, 2)) fail('Overview', `chart ends at $${lastDay.cumulative}, Consumed this month is $${kpis.consumed_this_month_usd}`);
+const everyone = budgets.find(b => b.id === 'b_everyone_shared');
+if (everyone && !near(everyone.consumedUsd, kpis.consumed_this_month_usd, 2)) fail('Overview', `Everyone · Shared is $${everyone.consumedUsd}, Consumed this month is $${kpis.consumed_this_month_usd}`);
+if (everyone) {
+  const company = limitOverlay(everyone.limitUsd);
+  if (company.rows.filter(r => r.cumulative !== undefined).length !== daily.length) fail('Overview', 'the chart does not show every day of November');
+}
+const byStatus = (kpis as unknown as {budgets_by_status: Record<string, number>}).budgets_by_status;
+for (const st of ['Blocked', 'Exceeded', 'Near limit', 'Within budget'] as BudgetStatus[]) {
+  if (byStatus[st] !== countByStatus(budgets, st)) fail('Counts', `${st}: data says ${byStatus[st]}, the Budgets page counts ${countByStatus(budgets, st)}`);
+}
+for (const u of topUsers(budgets, 8)) {
+  const v = viewPerson(u.id, budgets);
+  if (percent(u.consumedUsd, u.limitUsd) !== v.consumedPercent) fail('Top users', `${u.name}: Overview shows ${percent(u.consumedUsd, u.limitUsd)}%, the side panel ${v.consumedPercent}%`);
+}
+
+// ---------- Report ----------
+if (failures.length) {
+  console.error(`Consistency check failed: ${failures.length} problem${failures.length === 1 ? '' : 's'}\n`);
+  for (const f of failures.slice(0, 60)) console.error(`  ✗ ${f}`);
+  if (failures.length > 60) console.error(`  … and ${failures.length - 60} more`);
+  process.exit(1);
+}
+console.log(`Consistency check passed: ${budgets.length} budgets, ${personSummaries.size} people, every bar and count agrees.`);

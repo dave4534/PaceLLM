@@ -1068,6 +1068,16 @@ def build_change_log(world, extra, requests):
     return log
 
 
+def own_status(b, person_row):
+    """A person's status against one per-user budget's own limit, the same bands as every bar."""
+    pct = person_row["consumed_percent"]
+    if pct >= 100:
+        return "Blocked" if b["action"] == "block" else "Exceeded"
+    if pct >= 80:
+        return "Near limit"
+    return "Within budget"
+
+
 def build_summaries(world, people, res, past, budgets):
     mtd = res["mtd"]
     recs = res["records"]
@@ -1099,7 +1109,7 @@ def build_summaries(world, people, res, past, budgets):
             continue
         eff, replaced, step = world.effective(pid, TODAY)
         shared = world.shared_for_person(pid, TODAY)
-        pct = round(100 * mtd[pid] / eff["limit_usd"])
+        pct = math.floor(100 * money(mtd[pid]) / eff["limit_usd"] + 1e-9)  # floored, so a bar never shows 80% before it is at 80%
         blocking = []
         if world.action(eff) == "block" and mtd[pid] >= eff["limit_usd"]:
             blocking.append(eff["id"])
@@ -1143,7 +1153,7 @@ def build_summaries(world, people, res, past, budgets):
         row = {"budget": b["id"], "name": b["name"], "type": b["type"]}
         if b["type"] == "shared":
             c = pool[b["id"]]
-            pct = round(100 * c / b["limit_usd"])
+            pct = math.floor(100 * money(c) / b["limit_usd"] + 1e-9)
             if b["action"] == "block" and c >= b["limit_usd"]:
                 st = "Blocked"
             elif pct > 100:
@@ -1161,7 +1171,9 @@ def build_summaries(world, people, res, past, budgets):
                         "consumed_usd": money(sum(r["consumed_usd"] for r in covered)),
                         "allowance_usd": b["limit_usd"] * len(covered),
                         "highest_person_percent": max([r["consumed_percent"] for r in covered], default=0),
-                        "people_by_status": {s: sum(1 for r in covered if r["status"] == s) for s in ("Blocked", "Exceeded", "Near limit", "Within budget")},
+                        # Each person counted against this budget's own limit (Dave, 2026-12-01): someone stopped by a
+                        # shared budget is not "Blocked" here unless they also reached this limit.
+                        "people_by_status": {s: sum(1 for r in covered if own_status(b, r) == s) for s in ("Blocked", "Exceeded", "Near limit", "Within budget")},
                         "active": active(b, TODAY) and not (b["deleted_at"])})
             hp = row["highest_person_percent"]
             row["status"] = ("Blocked" if row["people_by_status"]["Blocked"] else "Exceeded" if row["people_by_status"]["Exceeded"]

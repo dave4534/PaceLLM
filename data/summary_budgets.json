@@ -6,7 +6,7 @@
     "applies_to_people": 359,
     "consumed_usd": 3622.7,
     "allowance_usd": 17950,
-    "highest_person_percent": 75,
+    "highest_person_percent": 74,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
@@ -96,7 +96,7 @@
     "applies_to_people": 413,
     "consumed_usd": 17005.26,
     "allowance_usd": 61950,
-    "highest_person_percent": 81,
+    "highest_person_percent": 80,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
@@ -192,12 +192,12 @@
     "applies_to_people": 56,
     "consumed_usd": 6970.59,
     "allowance_usd": 14000,
-    "highest_person_percent": 101,
+    "highest_person_percent": 100,
     "people_by_status": {
-      "Blocked": 3,
+      "Blocked": 1,
       "Exceeded": 0,
       "Near limit": 10,
-      "Within budget": 43
+      "Within budget": 45
     },
     "active": true,
     "status": "Blocked",
@@ -239,7 +239,7 @@
     "type": "shared",
     "applies_to_people": 80,
     "consumed_usd": 14399.8,
-    "consumed_percent": 96,
+    "consumed_percent": 95,
     "status": "Near limit",
     "ran_out_on": null,
     "active": true,
@@ -286,8 +286,8 @@
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
-      "Near limit": 9,
-      "Within budget": 200
+      "Near limit": 8,
+      "Within budget": 201
     },
     "active": true,
     "status": "Near limit",
@@ -374,13 +374,13 @@
     "allowance_usd": 6400,
     "highest_person_percent": 86,
     "people_by_status": {
-      "Blocked": 32,
+      "Blocked": 0,
       "Exceeded": 0,
-      "Near limit": 0,
-      "Within budget": 0
+      "Near limit": 1,
+      "Within budget": 31
     },
     "active": true,
-    "status": "Blocked",
+    "status": "Near limit",
     "daily_cumulative_usd": [
       31.4,
       157.48,
@@ -510,7 +510,7 @@
     "applies_to_people": 59,
     "consumed_usd": 680.54,
     "allowance_usd": 1770,
-    "highest_person_percent": 103,
+    "highest_person_percent": 102,
     "people_by_status": {
       "Blocked": 2,
       "Exceeded": 0,
@@ -702,15 +702,15 @@
     "applies_to_people": 1,
     "consumed_usd": 319.0,
     "allowance_usd": 400,
-    "highest_person_percent": 80,
+    "highest_person_percent": 79,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
-      "Near limit": 1,
-      "Within budget": 0
+      "Near limit": 0,
+      "Within budget": 1
     },
     "active": true,
-    "status": "Near limit",
+    "status": "Within budget",
     "daily_cumulative_usd": [
       4.0,
       18.99,
@@ -846,7 +846,7 @@
     "applies_to_people": 1,
     "consumed_usd": 36.5,
     "allowance_usd": 60,
-    "highest_person_percent": 61,
+    "highest_person_percent": 60,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
@@ -942,7 +942,7 @@
     "applies_to_people": 1,
     "consumed_usd": 305.77,
     "allowance_usd": 300,
-    "highest_person_percent": 102,
+    "highest_person_percent": 101,
     "people_by_status": {
       "Blocked": 1,
       "Exceeded": 0,
@@ -990,7 +990,7 @@
     "applies_to_people": 1,
     "consumed_usd": 254.87,
     "allowance_usd": 300,
-    "highest_person_percent": 85,
+    "highest_person_percent": 84,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,
@@ -1086,7 +1086,7 @@
     "applies_to_people": 1,
     "consumed_usd": 302.25,
     "allowance_usd": 300,
-    "highest_person_percent": 101,
+    "highest_person_percent": 100,
     "people_by_status": {
       "Blocked": 1,
       "Exceeded": 0,
@@ -1230,7 +1230,7 @@
     "applies_to_people": 1,
     "consumed_usd": 302.57,
     "allowance_usd": 300,
-    "highest_person_percent": 101,
+    "highest_person_percent": 100,
     "people_by_status": {
       "Blocked": 1,
       "Exceeded": 0,
@@ -1278,7 +1278,7 @@
     "applies_to_people": 1,
     "consumed_usd": 302.54,
     "allowance_usd": 300,
-    "highest_person_percent": 101,
+    "highest_person_percent": 100,
     "people_by_status": {
       "Blocked": 1,
       "Exceeded": 0,
@@ -1662,7 +1662,7 @@
     "applies_to_people": 1,
     "consumed_usd": 302.65,
     "allowance_usd": 300,
-    "highest_person_percent": 101,
+    "highest_person_percent": 100,
     "people_by_status": {
       "Blocked": 1,
       "Exceeded": 0,
@@ -1758,7 +1758,7 @@
     "applies_to_people": 1,
     "consumed_usd": 275.89,
     "allowance_usd": 300,
-    "highest_person_percent": 92,
+    "highest_person_percent": 91,
     "people_by_status": {
       "Blocked": 0,
       "Exceeded": 0,

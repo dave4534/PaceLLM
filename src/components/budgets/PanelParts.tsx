@@ -7,7 +7,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {ConsumptionChart} from '@/components/ConsumptionChart';
-import {BarRow, CardTitle, RankRows, variantForPercent} from '@/components/overview/parts';
+import {BarRow, CardTitle, RankRows} from '@/components/overview/parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {topAgents, topGroups, topModels, topUsers, type ConsumptionSeries} from '@/lib/overview';
 import {personName, topConsumers, type BudgetRow} from '@/lib/data';
@@ -49,7 +49,6 @@ function UserRows({users, onOpenPerson}: {users: User[]; onOpenPerson: (id: stri
             name={u.name}
             labelWidth={140}
             percent={pct}
-            variant={variantForPercent(pct)}
             onView={() => onOpenPerson(u.id)}
           />
         );

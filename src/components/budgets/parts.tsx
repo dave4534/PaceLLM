@@ -3,18 +3,11 @@
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
-import type {BudgetRow, BudgetStatus} from '@/lib/data';
+import type {BudgetRow} from '@/lib/data';
+import {usageVariant} from '@/lib/status-colors';
 import {personName} from '@/lib/data';
 import {EntityAvatar, type AvatarSize} from '../EntityAvatar';
 
-export const barVariant: Record<BudgetStatus | 'Deactivated', 'neutral' | 'success' | 'warning' | 'error'> = {
-  'Within budget': 'success',
-  'Near limit': 'warning',
-  Exceeded: 'error',
-  Blocked: 'error',
-  'Applies to no one': 'neutral',
-  Deactivated: 'neutral',
-};
 
 // The picture at the start of a budget row: the person's photo, or the group's or org's circle.
 // Drawn by the shared EntityAvatar, so it matches every other avatar in the product.
@@ -28,18 +21,14 @@ export function KindMark({budget, size}: {budget: BudgetRow; size?: AvatarSize})
 }
 
 // Usage bar with the status word and the number, so status never relies on colour alone.
+// Its colour comes from the percentage only (usageVariant), never from a status.
 export function Consumed({
   name,
   percent,
-  status,
-  variant,
   caption,
 }: {
   name: string;
   percent: number;
-  status?: BudgetStatus | 'Deactivated';
-  // A colour from the percentage, when the status word doesn't fit (Dave, 2026-12-01).
-  variant?: 'neutral' | 'success' | 'warning' | 'error';
   caption: string;
 }) {
   return (
@@ -48,7 +37,7 @@ export function Consumed({
         label={`${name}: ${percent}% consumed`}
         isLabelHidden
         value={Math.min(percent, 100)}
-        variant={variant ?? barVariant[status ?? 'Within budget']}
+        variant={usageVariant(percent)}
       />
       <Text type="supporting" hasTabularNumbers>
         {caption}

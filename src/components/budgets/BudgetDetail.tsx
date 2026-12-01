@@ -70,7 +70,6 @@ export function BudgetDetail({
                   <Consumed
                     name={b.name}
                     percent={b.consumedPercent}
-                    status={b.status}
                     caption={
                       shared
                         ? `${b.consumedPercent}% consumed · Resets Dec 1`

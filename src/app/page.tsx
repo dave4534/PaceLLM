@@ -19,7 +19,7 @@ import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
-import {barVariant, KindMark} from '@/components/budgets/parts';
+import {KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
 import {CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
@@ -236,7 +236,6 @@ export default function OverviewPage() {
                       name={b.name}
                       labelWidth={210}
                       percent={b.consumedPercent}
-                      variant={barVariant[b.status]}
                       onView={() => openBudget(b)}
                     />
                   ))}
@@ -255,7 +254,6 @@ export default function OverviewPage() {
                         name={u.name}
                         labelWidth={88}
                         percent={pct}
-                        variant={pct >= 100 ? 'error' : pct >= 80 ? 'warning' : 'success'}
                         onView={() => openPerson(u.id)}
                       />
                     );

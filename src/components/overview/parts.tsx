@@ -13,6 +13,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
+import {usageVariant} from '@/lib/status-colors';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // "+12% vs. Oct": the percentage in bold. Red when it got worse, green when it got better, black when it barely moved.
@@ -135,22 +136,18 @@ export function RankRows({items}: {items: Ranked[]}) {
   );
 }
 
-// The bar colour for a percentage of a limit: green within, mustard from 80%, red from 100%.
-export const variantForPercent = (p: number): 'success' | 'warning' | 'error' => (p >= 100 ? 'error' : p >= 80 ? 'warning' : 'success');
 
 // One row of Budgets at risk and Top users: the name, its bar, the percentage, then a View button.
 export function BarRow({
   avatar,
   name,
   percent,
-  variant,
   labelWidth,
   onView,
 }: {
   avatar: ReactNode;
   name: string;
   percent: number;
-  variant: 'neutral' | 'success' | 'warning' | 'error';
   labelWidth: number;
   onView: () => void;
 }) {
@@ -163,7 +160,7 @@ export function BarRow({
         </Text>
       </VStack>
       <StackItem size="fill">
-        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={variant} />
+        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={usageVariant(percent)} />
       </StackItem>
       <HStack width={44} hAlign="end">
         <Text hasTabularNumbers textWrap="nowrap">
