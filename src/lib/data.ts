@@ -7,6 +7,7 @@ import membershipsJson from '../../data/memberships.json';
 import requestsJson from '../../data/requests.json';
 import actionsJson from '../../data/agent_actions.json';
 import orgJson from '../../data/org.json';
+import alertsSentJson from '../../data/alerts_sent.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -292,4 +293,15 @@ export function actionWho(a: AgentAction): {id: string; name: string} {
   const group = a.about.group ?? (a.about.budget ? budgetById.get(a.about.budget)?.groupIds[0] : undefined);
   if (group) return {id: group, name: groups.get(group)?.name ?? group};
   return {id: 'org', name: 'Everyone'};
+}
+
+// Alerts already sent this month, from data/alerts_sent.json.
+type AlertSent = {date: string; budget: string; recipient: {person?: string}; channel: string; at_percent: number};
+const alertsSent = alertsSentJson as AlertSent[];
+
+// The latest alert a person got for one budget, or undefined if none was sent.
+export function alertSentTo(personId: string, budgetId: string): AlertSent | undefined {
+  return alertsSent
+    .filter(a => a.recipient.person === personId && a.budget === budgetId)
+    .sort((a, z) => z.at_percent - a.at_percent || z.date.localeCompare(a.date))[0];
 }
