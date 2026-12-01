@@ -301,7 +301,7 @@ export function BudgetEditor({
       <Layout
         ref={layoutRef}
         header={
-          <LayoutHeader padding={6} paddingBlockEnd={4}>
+          <LayoutHeader padding={6} paddingBlockEnd={2}>
             <VStack gap={3}>
               <Breadcrumbs>
                 <BreadcrumbItem href="/budgets">Budgets</BreadcrumbItem>
@@ -318,14 +318,6 @@ export function BudgetEditor({
                         : `${original.name} · ${usd(original.limitUsd)} each · Resets Dec 1`}
                     </Text>
                   )}
-                  {/* Says what the red asterisk beside a label means. */}
-                  <Text type="supporting" color="secondary">
-                    Fields marked{' '}
-                    <Text type="supporting" color="negative">
-                      *
-                    </Text>{' '}
-                    are required
-                  </Text>
                 </VStack>
                 {onBrief && (
                   <HStack hAlign="center" vAlign="start">
@@ -404,7 +396,6 @@ export function BudgetEditor({
                       items={[
                         {
                           label: 'Delete budget',
-                          description: 'Needs approval',
                           icon: <Icon icon={DeleteIcon} />,
                           variant: 'destructive' as const,
                           onClick: () => setDeleteDialog(d => ({key: d.key + 1, isOpen: true})),
@@ -414,12 +405,20 @@ export function BudgetEditor({
                   )}
                 </HStack>
               </HeaderRow>
+              {/* Says what the red asterisk beside a label means. It sits 8 px above the form (Dave, 2026-12-01). */}
+              <Text type="supporting" color="secondary">
+                Fields marked{' '}
+                <Text type="supporting" color="negative">
+                  *
+                </Text>{' '}
+                are required
+              </Text>
             </VStack>
           </LayoutHeader>
         }
         content={
-          <LayoutContent padding={6} role="region" label="Budget form">
-            <VStack gap={6}>
+          <LayoutContent padding={0} role="region" label="Budget form">
+            <VStack gap={6} padding={6} paddingBlockStart={0}>
               {brief && (
                 <Banner
                   status={brief.notFound ? 'warning' : 'info'}
@@ -702,7 +701,7 @@ export function BudgetEditor({
         end={
           isNarrow ? undefined : (
             <LayoutPanel label="Budget impact" role="region" width={420} padding={0}>
-              <VStack height="100%" paddingBlock={6} paddingInlineEnd={6}>
+              <VStack height="100%" paddingBlockEnd={6} paddingInlineEnd={6}>
                 {impactPanel}
               </VStack>
             </LayoutPanel>
