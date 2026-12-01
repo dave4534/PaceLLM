@@ -110,6 +110,16 @@
     }
   },
   {
+    "group": "g_revops",
+    "name": "Revenue ops",
+    "consumed_usd_by_month": {
+      "2026-08": 0.0,
+      "2026-09": 0.0,
+      "2026-10": 0.0,
+      "2026-11": 2.12
+    }
+  },
+  {
     "group": "g_hackathon",
     "name": "Hackathon",
     "consumed_usd_by_month": {

@@ -7,14 +7,18 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Token} from '@astryxdesign/core/Token';
+import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {ChipIcon} from '../chip';
+import {recommend} from '@/lib/recommend';
+import {useBudgets} from '@/lib/store';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {AmountIcon, DeclineIcon, InfoIcon, MoreIcon, SlackIcon, SnoozeIcon, ViewIcon} from '../icons';
+import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
+import {useState} from 'react';
+import {CallAgentDialog} from './CallAgentDialog';
+import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const kindLabel = {
@@ -53,6 +57,14 @@ export function NeedsReviewTab({
   onOpenPerson: (personId: string) => void;
 }) {
   const toast = useToast();
+  const {budgets} = useBudgets();
+  const [callOpen, setCallOpen] = useState(false);
+  const [callKey, setCallKey] = useState(0);
+  // "Agent suggests" starts where the action buttons start (Dave, 2026-12-01), so it takes their width.
+  const [actionsWidth, setActionsWidth] = useState<number | undefined>(undefined);
+  const measure = (el: HTMLElement | null) => {
+    if (el && el.offsetWidth !== actionsWidth) setActionsWidth(el.offsetWidth);
+  };
 
   if (items.length === 0) {
     return (
@@ -64,8 +76,20 @@ export function NeedsReviewTab({
   }
 
   return (
-    <VStack gap={3}>
-      <Heading level={2}>Needs your decision ({items.length})</Heading>
+    // 24 px from the heading to the first request and between requests (Dave, 2026-12-01).
+    <VStack gap={6}>
+      <HStack hAlign="between" vAlign="center" gap={3}>
+        <Heading level={2}>Needs your decision ({items.length})</Heading>
+        <Button
+          label="Set up call agent"
+          icon={<Icon icon={PhoneIcon} />}
+          onClick={() => {
+            setCallKey(k => k + 1);
+            setCallOpen(true);
+          }}
+        />
+      </HStack>
+      <CallAgentDialog key={callKey} items={items} isOpen={callOpen} onClose={() => setCallOpen(false)} />
       {items.map(r => {
         const name = personName(r.requester);
         const who = firstName(r.requester);
@@ -89,30 +113,19 @@ export function NeedsReviewTab({
                   </Text>
                   <Text color="secondary">{timeAgo(r.created_at)}</Text>
                 </HStack>
-                <HStack gap={2} vAlign="center">
+                <HStack ref={measure} gap={2} vAlign="center">
+                  <Button
+                    label="Follow up on Slack"
+                    icon={<Icon icon={SlackIcon} />}
+                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
+                  />
                   <Button
                     variant="approve"
                     label="Approve"
                     onClick={() => {
                       onDecide(r.id);
-                      toast({
-                        body:
-                          r.type === 'transfer' && r.to
-                            ? `${usd(r.amount_usd)} moved from ${who} to ${firstName(r.to)} until Dec 1.`
-                            : r.type === 'more_for_group'
-                              ? `${groupName(r)} raised by ${usd(r.amount_usd)} until Dec 1.`
-                              : r.type === 'raise_budget'
-                                ? `${groupName(r)} · Shared raised by ${usd(r.amount_usd)} a month from Dec 1.`
-                                : r.type === 'new_budget'
-                                  ? `Added a ${usd(r.amount_usd)} monthly budget for ${groupName(r)} from Dec 1.`
-                                  : `Approved: ${usd(r.amount_usd)} more for ${who} until Dec 1.`,
-                      });
+                      toast({body: approvedText(r)});
                     }}
-                  />
-                  <Button
-                    label="Follow up on Slack"
-                    icon={<Icon icon={SlackIcon} />}
-                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
                   />
                   <MoreMenu
                     label={`More actions for ${who}'s request`}
@@ -129,11 +142,38 @@ export function NeedsReviewTab({
                   />
                 </HStack>
               </HStack>
-              <Heading level={3}>{question(r)}</Heading>
-              <Text color="secondary">&ldquo;{r.reason}&rdquo;</Text>
-              <HStack gap={2} wrap="wrap">
-                <Token size="sm" color="blue" icon={<ChipIcon icon={InfoIcon} />} label={escalationReason(r)} />
-              </HStack>
+              {/* 12 px from the question to the key-value items; each item at most 100 px wide (Dave, 2026-12-01). */}
+              <VStack gap={3}>
+                <Heading level={3}>{question(r)}</Heading>
+                <HStack hAlign="between" vAlign="start" gap={6}>
+                  <HStack gap={6} vAlign="start">
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Reason">
+                        <VStack maxWidth={100}>
+                          <Text>&ldquo;{r.reason}&rdquo;</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Needs you because">
+                        <VStack maxWidth={100}>
+                          <Text>{escalationReason(r)}</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                  </HStack>
+                  {/* Starts under "Follow up on Slack". */}
+                  <VStack width={actionsWidth}>
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Agent suggests" icon={<Icon icon={SparkleIcon} />}>
+                        <VStack maxWidth={100}>
+                          <Text>{recommend(r, budgets).text}</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                  </VStack>
+                </HStack>
+              </VStack>
             </VStack>
           </Card>
         );

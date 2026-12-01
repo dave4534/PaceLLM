@@ -1,11 +1,11 @@
 // The budget form's working copy, and how it becomes a saved budget.
-import {groups, membersOf, personName, type BudgetRow} from './data';
+import {agents, groups, membersOf, personName, type BudgetRow} from './data';
 import {poss, usd} from './format';
 import {consumedBy, refreshRow} from './engine';
 
 // `message` is set only when the admin wrote their own words. Without it the standard message is sent.
 export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'; message?: string};
-export type Target = {kind: 'group' | 'person'; id: string};
+export type Target = {kind: 'group' | 'person' | 'agent'; id: string};
 export type Draft = {
   id: string;
   name: string;
@@ -34,12 +34,15 @@ export function emptyDraft(): Draft {
 
 export function targetName(t: Target | null): string {
   if (!t) return '';
+  if (t.kind === 'agent') return agents.get(t.id)?.name ?? t.id;
   return t.kind === 'group' ? (groups.get(t.id)?.name ?? t.id) : personName(t.id);
 }
 
 // Data model, decision 14: the name fills in from the target and type until the admin types their own.
 export function autoName(d: Draft): string {
   if (!d.target) return '';
+  // An agent's name already says what it is, so its budget is named after it alone.
+  if (d.target.kind === 'agent') return targetName(d.target);
   return `${targetName(d.target)} · ${d.target.kind === 'person' ? 'Override' : d.type}`;
 }
 
@@ -48,7 +51,7 @@ export function draftFrom(b: BudgetRow): Draft {
     id: b.id,
     name: b.name,
     nameEdited: true,
-    target: b.personIds[0] ? {kind: 'person', id: b.personIds[0]} : b.groupIds[0] ? {kind: 'group', id: b.groupIds[0]} : null,
+    target: b.agentIds?.[0] ? {kind: 'agent', id: b.agentIds[0]} : b.personIds[0] ? {kind: 'person', id: b.personIds[0]} : b.groupIds[0] ? {kind: 'group', id: b.groupIds[0]} : null,
     type: b.type,
     limit: b.limitUsd,
     hardCap: b.hardCap,
@@ -89,27 +92,30 @@ export function fillMessage(template: string, percent: number, limit: number): s
 
 export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): BudgetRow {
   const person = d.target?.kind === 'person';
+  // An agent's budget is one amount for that agent's own usage, so it works like a shared budget with no people.
+  const agent = d.target?.kind === 'agent';
   const row: BudgetRow = {
     id: d.id,
     name: d.name.trim() || autoName(d),
     source: original?.source ?? (person ? 'override' : 'group'),
-    kind: original?.kind ?? (person ? 'Person' : d.target?.id === 'g_everyone' ? 'Org-wide' : 'Group'),
+    kind: original?.kind ?? (agent ? 'Agent' : person ? 'Person' : d.target?.id === 'g_everyone' ? 'Org-wide' : 'Group'),
     appliesTo: targetName(d.target),
     groupIds: d.target?.kind === 'group' ? [d.target.id] : [],
     personIds: person && d.target ? [d.target.id] : [],
+    ...(agent && d.target ? {agentIds: [d.target.id]} : {}),
     people: 0,
-    type: person ? 'Per user' : d.type,
+    type: person ? 'Per user' : agent ? 'Shared' : d.type,
     limitUsd: d.limit ?? 0,
     consumedUsd: original?.consumedUsd ?? 0,
     allowanceUsd: 0,
     consumedPercent: 0,
     action: d.action,
-    hardCap: !person && d.type === 'Per user' && d.hardCap,
+    hardCap: !person && !agent && d.type === 'Per user' && d.hardCap,
     status: 'Within budget',
     ranOutOn: original?.ranOutOn ?? null,
     alerts: d.alerts.map(a => ({
       at_percent: a.percent,
-      to: `${alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`,
+      to: `${agent ? "the agent's owner" : alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`,
       ...(a.message ? {message: a.message} : {}),
     })),
     daily: original?.daily ?? [],

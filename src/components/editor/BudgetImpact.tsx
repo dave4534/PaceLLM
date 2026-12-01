@@ -11,7 +11,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
-import {firstName, personName, type BudgetRow} from '@/lib/data';
+import {agentOwnerName, firstName, personName, type BudgetRow} from '@/lib/data';
 import {consumedBy, resolve, type Impact} from '@/lib/engine';
 import {poss, usd} from '@/lib/format';
 import type {Draft} from '@/lib/draft';
@@ -101,13 +101,17 @@ export function BudgetImpact({
   const n = impact.covered.length;
   const shared = row.type === 'Shared';
   const person = draft.target?.kind === 'person';
+  const agent = draft.target?.kind === 'agent';
+  const owner = agent ? agentOwnerName(draft.target!.id) : '';
   const first = person ? firstName(draft.target!.id) : '';
   const alerts = draft.alerts.map(a => a.percent).sort((a, z) => a - z);
   const audience = alertAudience(draft);
   const over = impact.alreadyOver.length;
 
   // Every line below is 10 words or fewer.
-  const what = person
+  const what = agent
+    ? `${target} gets ${usd(row.limitUsd)} a month. ${row.action} at 100%.`
+    : person
     ? `${first} gets ${usd(row.limitUsd)} a month. ${row.action} at 100%.`
     : shared
       ? `${people(n)} share ${usd(row.limitUsd)} a month. ${row.action} at 100%.`
@@ -116,7 +120,9 @@ export function BudgetImpact({
         : `${people(n)} get ${usd(row.limitUsd)} a month each. ${row.action} at 100%.`;
 
   const consumedSoFar = shared ? impact.sharedConsumedUsd : 0;
-  const takes = shared
+  const takes = agent
+    ? `Counts the agent's usage since Nov 1: ${usd(consumedSoFar)}.`
+    : shared
     ? original
       ? `Applies to all of November, including ${usd(consumedSoFar)} already consumed.`
       : `Counts usage from today. ${usd(consumedSoFar)} consumed since Nov 1.`
@@ -125,7 +131,7 @@ export function BudgetImpact({
   const vias = new Set(draft.alerts.map(a => a.via));
   const channel = vias.size > 1 ? 'an alert' : vias.has('Email') ? 'an email' : audience === 'admins' ? 'a Slack message' : 'a Slack DM';
   const points = alerts.length === 1 ? `${alerts[0]}% (${usd((row.limitUsd * alerts[0]) / 100)})` : alerts.map(a => `${a}%`).join(', ');
-  const getter = audience === 'admins' ? 'Alex gets' : person ? `${first} gets` : `${people(n)} get`;
+  const getter = agent ? `${owner || 'The owner'} gets` : audience === 'admins' ? 'Alex gets' : person ? `${first} gets` : `${people(n)} get`;
   const alertLine =
     alerts.length > 3
       ? `${alerts.length} alerts a month can feel like spam.`
@@ -189,7 +195,7 @@ export function BudgetImpact({
                 title="Already over"
                 text={
                   shared
-                    ? `${usd(impact.sharedConsumedUsd)} already consumed. Everyone is blocked until Dec 1.`
+                    ? `${usd(impact.sharedConsumedUsd)} already consumed. ${agent ? 'The agent is' : 'Everyone is'} blocked until Dec 1.`
                     : `${people(over)} ${over === 1 ? 'is' : 'are'} over ${usd(row.limitUsd)}. Blocked until Dec 1.`
                 }
                 actions={

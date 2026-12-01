@@ -22,6 +22,7 @@ import {useResizable} from '@astryxdesign/core/Resizable';
 import {nav, SparkleIcon} from './icons';
 import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
 
 // Menu names follow the wireframes. Only Overview and Budgets open;
 // the rest show a hover state and do nothing (Dave's call).
@@ -43,7 +44,7 @@ export function Shell({children}: {children: ReactNode}) {
       variant="wash"
       sideNav={
         <SideNav
-          header={<SideNavHeading heading="PaceLLM" />}
+          header={<SideNavHeading heading="PaceLLM" headingHref="/" />}
           footer={
             <VStack gap={2}>
               <SideNavItem label="Settings" icon={<Icon icon={nav.settings.icon} />} selectedIcon={<Icon icon={nav.settings.selected} />} onClick={noop} />
@@ -99,6 +100,7 @@ export function Shell({children}: {children: ReactNode}) {
         }
       />
     </AppShell>
+    <WalkthroughHost openAssistant={() => setAssistantOpen(true)} />
     </AssistantProvider>
   );
 }

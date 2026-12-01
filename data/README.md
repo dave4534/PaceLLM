@@ -86,8 +86,13 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 - **Data guild:** $80 per person (Monitor).
 - **Contractors:** $30 per person, hard cap.
 - **AI pilot:** $100 per person, but the group has no members.
+- **Revenue ops:** a new group created Nov 27 from 8 Sales and marketing people, with no budget yet. New budget suggests one.
 - **Product, Customer support:** no budget of their own, so the org default applies. Customer support owns the Ticket triage agent, which no Block budget can stop. Product owns the Meeting notes agent, a steady $11 a weekday.
 - **Overrides:** 18 short exceptions the budget agent approved (+20%, ending Dec 1), plus the named people's overrides above.
+
+## New this week
+
+New budget's "Suggested rules" cards read these: Revenue ops (group, Nov 27), Lea Novak (joined Nov 25), and two agents with no usage yet: Release notes agent (Sam Ortiz, Nov 26) and Lead scoring agent (Revenue ops, Nov 28). Groups and sources carry a `created_at` date.
 
 ## Budget agent
 

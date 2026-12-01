@@ -5,6 +5,7 @@
 // 4. The org default.
 // Shared budgets never compete: every one the person belongs to counts their usage.
 import {
+  agentConsumed,
   budgetById as baseById,
   groupIdsOf,
   membersOf,
@@ -98,6 +99,19 @@ export function viewPerson(personId: string, list: BudgetRow[]): PersonView {
 
 // Recompute a budget's own row after it is created or edited.
 export function refreshRow(b: BudgetRow, list: BudgetRow[]): BudgetRow {
+  // An agent's own budget: the agent's usage since Nov 1 against one amount. It covers no people.
+  if (b.agentIds?.length) {
+    const consumedUsd = b.agentIds.reduce((sum, id) => sum + agentConsumed(id), 0);
+    return {
+      ...b,
+      people: 0,
+      consumedUsd,
+      allowanceUsd: b.limitUsd,
+      consumedPercent: percent(consumedUsd, b.limitUsd),
+      status: statusFor(consumedUsd, b.limitUsd, b.action),
+      ranOutOn: null,
+    };
+  }
   const ids = coveredPeople(b);
   if (b.type === 'Shared') {
     const base = baseById.get(b.id);
@@ -150,7 +164,11 @@ export function impactOf(before: BudgetRow[], after: BudgetRow[], draft: BudgetR
   const old = before.find(b => b.id === draft.id);
 
   if (draft.type === 'Shared') {
-    const consumed = old ? old.consumedUsd : covered.reduce((sum, id) => sum + consumedBy(id), 0);
+    const consumed = old
+      ? old.consumedUsd
+      : draft.agentIds?.length
+        ? draft.agentIds.reduce((sum, id) => sum + agentConsumed(id), 0)
+        : covered.reduce((sum, id) => sum + consumedBy(id), 0);
     return {
       covered,
       up,

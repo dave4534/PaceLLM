@@ -2488,5 +2488,13 @@
 {"person":"p_0551","group":"g_hackathon","joined":"2026-10-05","left":"2026-11-18"},
 {"person":"p_0525","group":"g_hackathon","joined":"2026-10-05","left":"2026-11-18"},
 {"person":"p_0536","group":"g_hackathon","joined":"2026-10-05","left":"2026-11-18"},
-{"person":"p_0559","group":"g_hackathon","joined":"2026-10-05","left":"2026-11-18"}
+{"person":"p_0559","group":"g_hackathon","joined":"2026-10-05","left":"2026-11-18"},
+{"person":"p_0823","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0824","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0825","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0826","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0827","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0828","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0829","group":"g_revops","joined":"2026-11-27","left":null},
+{"person":"p_0830","group":"g_revops","joined":"2026-11-27","left":null}
 ]

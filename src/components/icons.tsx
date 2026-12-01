@@ -16,6 +16,7 @@ import {
   MagnifyingGlass,
   Plus,
   Sparkle,
+  StarFour,
   Buildings,
   User,
   Robot,
@@ -34,6 +35,7 @@ import {
   Check,
   ArrowCounterClockwise,
   Microphone,
+  Phone,
   MicrophoneSlash,
   UserSound,
   Stop,
@@ -51,6 +53,15 @@ import {
   ClockCountdown,
   XCircle,
   CopySimple,
+  BookOpen,
+  Target,
+  ListNumbers,
+  UserFocus,
+  Lock,
+  UserList,
+  ArrowFatLinesUp,
+  HandPalm,
+  Prohibit,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -61,7 +72,7 @@ function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
   return Filled;
 }
 
-function regular(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
+export function regular(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
   const Regular = (props: SVGProps<SVGSVGElement>) => (
     <Glyph weight="regular" {...(props as object)} />
   );
@@ -92,6 +103,8 @@ export const SettingsIcon = regular(GearSix);
 export const SearchIcon = regular(MagnifyingGlass);
 export const PlusIcon = regular(Plus);
 export const SparkleIcon = regular(Sparkle);
+// One solid four-point sparkle, for the why-note on a suggested budget (Dave, 2026-12-01).
+export const SparkleSoloFillIcon = fill(StarFour);
 export const OrgIcon = regular(Buildings);
 export const PersonIcon = regular(User);
 export const AgentIcon = regular(Robot);
@@ -111,6 +124,7 @@ export const CopyIcon = regular(Copy);
 export const CheckIcon = regular(Check);
 export const RetryIcon = regular(ArrowCounterClockwise);
 export const MicIcon = regular(Microphone);
+export const PhoneIcon = regular(Phone);
 export const MicOffIcon = regular(MicrophoneSlash);
 export const WaveIcon = regular(UserSound);
 export const StopIcon = regular(Stop);
@@ -143,3 +157,14 @@ export const AmountIcon = regular(CurrencyDollar);
 export const SnoozeIcon = regular(ClockCountdown);
 export const DeclineIcon = regular(XCircle);
 export const DuplicateIcon = regular(CopySimple);
+
+// Cheat sheet (Dave, 2026-12-01): the open book on its button, and one icon per glossary term.
+export const CheatSheetIcon = regular(BookOpen);
+export const EffectiveIcon = regular(Target);
+export const OrderIcon = regular(ListNumbers);
+export const OverrideIcon = regular(UserFocus);
+export const HardCapIcon = regular(Lock);
+export const PerUserIcon = regular(UserList);
+export const HighestIcon = regular(ArrowFatLinesUp);
+export const ActionIcon = regular(HandPalm);
+export const BlocksFirstIcon = regular(Prohibit);

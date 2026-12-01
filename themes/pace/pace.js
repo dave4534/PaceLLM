@@ -448,7 +448,7 @@ export const paceTheme = {
     },
     "progress-bar-fill": {
       "variant:neutral": {
-        "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
+        "backgroundColor": "#c6c6c6"
       },
       "variant:disabled": {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
@@ -532,7 +532,43 @@ export const paceTheme = {
         "fontSize": "14px",
         "lineHeight": "17px",
         "height": "auto",
-        "padding": "3px 5px 2px 5px"
+        "padding": "5px 7px 4px 7px"
+      },
+      "color:red": {
+        "backgroundColor": "#ffd8d4"
+      },
+      "color:orange": {
+        "backgroundColor": "#ffdac2"
+      },
+      "color:yellow": {
+        "backgroundColor": "#ffe193"
+      },
+      "color:green": {
+        "backgroundColor": "#cbeeca"
+      },
+      "color:teal": {
+        "backgroundColor": "#c1eee4"
+      },
+      "color:cyan": {
+        "backgroundColor": "#afefff"
+      },
+      "color:blue": {
+        "backgroundColor": "#d0e5ff"
+      },
+      "color:purple": {
+        "backgroundColor": "#f7d5ff"
+      },
+      "color:pink": {
+        "backgroundColor": "#ffd5e4"
+      },
+      "color:gray": {
+        "backgroundColor": "#e2e2e2"
+      }
+    },
+    "metadata-list-item": {
+      "base": {
+        "--color-text-secondary": "var(--color-text-primary)",
+        "--font-weight-medium": "var(--font-weight-bold)"
       }
     }
   },

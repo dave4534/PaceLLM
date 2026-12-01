@@ -86,11 +86,16 @@ SOURCES = [
     {"id": "a_meeting_notes", "name": "Meeting notes agent", "type": "agent", "owner": {"group": "g_product"}, "models": ["claude-haiku-5-5"]},
     {"id": "a_ticket_triage", "name": "Ticket triage agent", "type": "agent", "owner": {"group": "g_support"}, "models": ["gpt-5-mini"]},
     {"id": "a_campaign", "name": "Campaign agent", "type": "agent", "owner": {"person": "p_jill"}, "models": ["gpt-5"]},
+    # Created in the last days of November, with no usage yet. New budget suggests a budget for each.
+    {"id": "a_release_notes", "name": "Release notes agent", "type": "agent", "owner": {"person": "p_sam"}, "models": ["claude-sonnet-5-5"], "created_at": "2026-11-26"},
+    {"id": "a_lead_scoring", "name": "Lead scoring agent", "type": "agent", "owner": {"group": "g_revops"}, "models": ["gpt-5"], "created_at": "2026-11-28"},
     {"id": "k_notebook", "name": "Notebook key", "type": "api_key", "owner": {"group": "g_datasci"}, "models": ["claude-sonnet-5-5", "gpt-5"]},
     {"id": "k_ci", "name": "CI test runner", "type": "api_key", "owner": {"group": "g_platform"}, "models": ["gpt-5-mini"]},
     {"id": "k_newsletter", "name": "Newsletter generator", "type": "api_key", "owner": {"group": "g_salesmkt"}, "models": ["gemini-2-5-flash"]},
     {"id": "k_eval", "name": "Eval script", "type": "api_key", "owner": {"person": "p_jonas"}, "models": ["claude-sonnet-5-5"]},
 ]
+for _s in SOURCES:
+    _s.setdefault("created_at", "2026-06-01")
 SOURCE = {s["id"]: s for s in SOURCES}
 
 DEPT_SOURCES = {
@@ -126,9 +131,12 @@ GROUPS = [
     {"id": "g_platform", "name": "Platform squad", "kind_note": "cross-team project"},
     {"id": "g_dataguild", "name": "Data guild", "kind_note": "community"},
     {"id": "g_contractors", "name": "Contractors", "kind_note": "employment type"},
-    {"id": "g_aipilot", "name": "AI pilot", "kind_note": "project (empty)"},
-    {"id": "g_hackathon", "name": "Hackathon", "kind_note": "project (deleted Nov 18)", "deleted_at": "2026-11-18"},
+    {"id": "g_aipilot", "name": "AI pilot", "kind_note": "project (empty)", "created_at": "2026-11-25"},
+    {"id": "g_revops", "name": "Revenue ops", "kind_note": "new team (created Nov 27, no budget yet)", "created_at": "2026-11-27"},
+    {"id": "g_hackathon", "name": "Hackathon", "kind_note": "project (deleted Nov 18)", "created_at": "2026-10-05", "deleted_at": "2026-11-18"},
 ]
+for _g in GROUPS:
+    _g.setdefault("created_at", "2026-03-02")
 DEPT_GROUP = {"Engineering": "g_engineering", "Design": "g_design", "Product": "g_product", "Data science": "g_datasci",
               "Customer support": "g_support", "Sales and marketing": "g_salesmkt", "Operations": None}
 DEPT_SIZE = {"Engineering": 480, "Design": 40, "Product": 60, "Data science": 80,
@@ -252,6 +260,10 @@ def build_memberships(people, rng):
     add("p_lior", "g_hackathon", "2026-10-05", "2026-11-18")
     for pid in gen("Engineering", 15) + gen("Design", 4) + gen("Product", 4):
         add(pid, "g_hackathon", "2026-10-05", "2026-11-18")
+    # Revenue ops: a new team created on Nov 27 from 8 Sales and marketing people. No budget of its own yet.
+    for pid in sorted(p["id"] for p in people if p["department"] == "Sales and marketing" and p["id"] not in NAMED_IDS
+                      and p["employment"] == "employee" and not (p["title"] or "").startswith("Manager"))[:8]:
+        add(pid, "g_revops", "2026-11-27")
     # Remove accidental duplicates (a person sampled twice into one group).
     seen, out = set(), []
     for m in ms:
@@ -1060,6 +1072,9 @@ def build_change_log(world, extra, requests):
         {"date": "2026-11-25", "who": "p_alex", "what": "budget_created", "budget": "b_aipilot_pu", "new": {"limit_usd": 100},
          "note": "AI pilot has no members yet."},
         {"date": "2026-11-25", "who": "p_alex", "what": "person_added", "person": "p_lea", "note": "Lea joined Sales and marketing. Full $30 for November."},
+        {"date": "2026-11-26", "who": "p_sam", "what": "agent_created", "source": "a_release_notes", "note": "Sam's new agent. No budget of its own yet; its usage would count as Sam's."},
+        {"date": "2026-11-27", "who": "p_alex", "what": "group_created", "group": "g_revops", "note": "8 people from Sales and marketing. No budget of its own yet."},
+        {"date": "2026-11-28", "who": "p_alex", "what": "agent_created", "source": "a_lead_scoring", "note": "Owned by Revenue ops. No budget of its own yet."},
     ]
     for b in extra:
         log.append({"date": b["created_at"], "who": "budget_agent", "what": "budget_created", "budget": b["id"],

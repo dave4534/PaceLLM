@@ -57,7 +57,7 @@ export function draftByRules(brief: string): BriefDraft {
 
 // Where a draft came from: the brief box on New budget, or a request typed in Pace Assistant.
 // Both go through readBrief and briefToDraft, so the same words fill the form the same way.
-export type BriefInfo = {text: string; source: 'assistant' | 'rules'; via: 'brief' | 'chat'; reasons: BriefDraft['reasons']};
+export type BriefInfo = {text: string; source: 'assistant' | 'rules'; via: 'brief' | 'chat' | 'suggestion'; reasons: BriefDraft['reasons']};
 
 export async function readBrief(brief: string): Promise<BriefResult> {
   try {

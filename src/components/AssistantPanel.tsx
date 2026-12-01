@@ -310,7 +310,8 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
                   ) : item.role === 'note' ? (
                     <ChatMessage key={item.id} sender="assistant">
                       <Card variant="muted" padding={3}>
-                        <HStack gap={3} hAlign="between" vAlign="center">
+                        {/* Undo sits under the text, so a long note never squeezes the button. */}
+                        <VStack gap={2} hAlign="start">
                           <Text>{item.text}</Text>
                           {item.undoId !== undefined &&
                             (item.undone ? (
@@ -318,7 +319,7 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
                             ) : (
                               <Button size="sm" label="Undo" onClick={() => undo(item.undoId!)} />
                             ))}
-                        </HStack>
+                        </VStack>
                       </Card>
                     </ChatMessage>
                   ) : (

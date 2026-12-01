@@ -42,7 +42,7 @@ export const tools: ToolDef[] = [
   },
   {
     name: 'listRequests',
-    description: 'Requests for more budget that are waiting for the admin, with who asked, how much, why, and why the budget agent could not decide alone.',
+    description: 'Requests for more budget that are waiting for the admin, with who asked, how much, why, and why the budget agent could not decide alone, and what the agent suggests. When asked what to do about a request, follow agentSuggests unless the data says otherwise.',
     input_schema: obj({}),
   },
   {
@@ -84,11 +84,17 @@ export const tools: ToolDef[] = [
   },
   {name: 'closePanel', description: 'Close the open details and go back to the list.', input_schema: obj({})},
   {
+    name: 'openCheatSheet',
+    description:
+      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, per-user limit where only one applies, shared budgets that all apply at once). Pass tab \"closed\" to close it.",
+    input_schema: obj({tab: {type: 'string', enum: ['glossary', 'limit breakdown', 'closed']}}, ['tab']),
+  },
+  {
     name: 'filterBudgets',
     description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
     input_schema: obj({
       status: {type: 'string', enum: ['All', 'Blocked', 'Exceeded', 'Near limit']},
-      kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person']},
+      kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person', 'Agent']},
       type: {type: 'string', enum: ['All', 'Per user', 'Shared']},
       action: {type: 'string', enum: ['All', 'Monitor', 'Block']},
       search: str('Text for the search box'),
@@ -125,6 +131,12 @@ export const tools: ToolDef[] = [
     name: 'decideRequest',
     description: 'Approve or decline a waiting request for more budget. This changes data, and the app posts a note with Undo.',
     input_schema: obj({person: str('Who asked'), decision: {type: 'string', enum: ['approve', 'decline']}}, ['person', 'decision']),
+  },
+  {
+    name: 'callAboutRequest',
+    description:
+      "Have the budget agent phone Alex about a waiting request, so Alex can approve or decline it by voice. This places a real phone call, so use it only when Alex asks for a call. When the call ends, the app posts a note with the decision and Undo.",
+    input_schema: obj({person: str('Who asked')}, ['person']),
   },
   {name: 'undoLast', description: 'Undo the most recent change made through this chat.', input_schema: obj({})},
 
@@ -189,10 +201,12 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   openPerson: ['Opening the person', 'Opened the person'],
   openBudget: ['Opening the budget', 'Opened the budget'],
   closePanel: ['Closing the panel', 'Closed the panel'],
+  openCheatSheet: ['Opening the cheat sheet', 'Opened the cheat sheet'],
   filterBudgets: ['Filtering budgets', 'Filtered budgets'],
   draftBudget: ['Drafting the budget', 'Drafted the budget'],
   draftEdit: ['Drafting the change', 'Drafted the change'],
   decideRequest: ['Deciding the request', 'Decided the request'],
+  callAboutRequest: ['Starting the call', 'Started the call'],
   undoLast: ['Undoing', 'Undone'],
   lookAtScreen: ['Looking at the screen', 'Looked at the screen'],
   pressControl: ['Pressing', 'Pressed'],

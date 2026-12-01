@@ -25,7 +25,7 @@ import {Consumed} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The fixed order from Policy logic.md: the first level that has a limit wins.
-const ORDER = ['Override: highest', 'Hard cap: lowest', 'Group: highest', 'Org default'];
+export const ORDER = ['Override: highest', 'Hard cap: lowest', 'Group: highest', 'Org default'];
 
 function levelOf(b: BudgetRow): number {
   if (b.source === 'override') return 1;
@@ -231,13 +231,13 @@ export function PersonDetail({
               <VStack gap={3}>
                 <VStack gap={1}>
                   <HStack gap={1} vAlign="center">
-                    <Heading level={2}>Own limit</Heading>
+                    <Heading level={2}>Per-user limit</Heading>
                     <Button
                       variant="ghost"
                       size="sm"
                       isIconOnly
                       icon={<Icon icon={InfoIcon} />}
-                      label="About own limit"
+                      label="About per-user limit"
                       tooltip="The first level with a limit wins and replaces the rest."
                     />
                   </HStack>
@@ -270,7 +270,7 @@ export function PersonDetail({
                         isIconOnly
                         icon={<Icon icon={InfoIcon} />}
                         label="About shared budgets"
-                        tooltip={`${who}'s usage counts toward every shared budget of their groups, on top of their own limit.`}
+                        tooltip={`${who}'s usage counts toward every shared budget of their groups, on top of their per-user limit.`}
                       />
                     </HStack>
                     <Text color="secondary">All apply at once</Text>

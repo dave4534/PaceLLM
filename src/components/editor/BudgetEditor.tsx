@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -24,20 +24,22 @@ import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu';
+import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {useToast} from '@astryxdesign/core/Toast';
 import {Spinner} from '@astryxdesign/core/Spinner';
-import {firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
+import {agentOwnerName, agents, firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
 import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft, type Version} from '@/lib/draft';
 import type {BriefInfo} from '@/lib/brief';
-import {BellIcon, CheckIcon, CloseIcon, EditIcon, HistoryIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
+import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
+import {ModeSwitch} from './BriefStep';
 import {BudgetImpact} from './BudgetImpact';
 import {AddAlertDialog} from './AddAlertDialog';
-import {DeleteBudgetDialog} from '../budgets/DeleteBudgetDialog';
+import {DeleteRequestDialog} from './DeleteRequestDialog';
 
 const SIGN_OFF_ABOVE = 1000;
 
@@ -51,12 +53,27 @@ function suggestedPeople(list: BudgetRow[], extra?: string): string[] {
   return [...ids].filter(id => people.has(id));
 }
 
+// New budget puts the AI brief / Manual switch in the middle, so the title, the switch and the buttons
+// sit in three equal columns, as on the brief. Edit budget keeps the title left and the buttons right.
+function HeaderRow({centred, children}: {centred: boolean; children: ReactNode}) {
+  return centred ? (
+    <Grid columns={{minWidth: 200, max: 3}} gap={4}>
+      {children}
+    </Grid>
+  ) : (
+    <HStack hAlign="between" vAlign="start" gap={4} wrap="wrap">
+      {children}
+    </HStack>
+  );
+}
+
 export function BudgetEditor({
   mode,
   initial,
   original,
   brief,
   onEditBrief,
+  onBrief,
   hasSavedDraft = false,
 }: {
   mode: 'new' | 'edit';
@@ -64,6 +81,7 @@ export function BudgetEditor({
   original?: BudgetRow;
   brief?: BriefInfo;
   onEditBrief?: () => void;
+  onBrief?: () => void; // New budget only: the AI brief / Manual switch goes back to the brief
   hasSavedDraft?: boolean; // the form opened on an autosaved draft
 }) {
   const router = useRouter();
@@ -75,7 +93,8 @@ export function BudgetEditor({
   // The alert pop-up: closed, adding, or editing one alert. A new key each time gives it a clean start.
   const [alertDialog, setAlertDialog] = useState<{key: number; isOpen: boolean; editing?: AlertDef}>({key: 0, isOpen: false});
   const [previewAt, setPreviewAt] = useState<number | null>(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  // The delete request pop-up. A new key each time gives it a clean start.
+  const [deleteDialog, setDeleteDialog] = useState({key: 0, isOpen: false});
   // Edit budget autosaves the form as a draft a moment after each change, and says so beside Cancel.
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved'>(hasSavedDraft ? 'saved' : 'idle');
   const [edited, setEdited] = useState(false);
@@ -105,14 +124,16 @@ export function BudgetEditor({
   };
 
   const person = draft.target?.kind === 'person';
+  const agent = draft.target?.kind === 'agent';
   const isDefault = original?.source === 'default';
   const name = draft.nameEdited ? draft.name : autoName(draft);
   const group = draft.target?.kind === 'group' ? draft.target.id : null;
   const presets = useMemo(() => (group && draft.type === 'Per user' ? presetsFor(group) : []), [group, draft.type]);
 
   // A group has one budget of each type (Data model, decision 2).
-  const duplicate =
-    !person && group
+  const duplicate = agent
+    ? (budgets.find(b => b.id !== draft.id && b.agentIds?.includes(draft.target!.id)) ?? null)
+    : !person && group
       ? (budgets.find(
           b => b.id !== draft.id && b.source !== 'override' && b.type === draft.type && b.groupIds.includes(group),
         ) ?? null)
@@ -132,7 +153,7 @@ export function BudgetEditor({
 
   const errors = {
     name: !name.trim() ? 'Enter a budget name.' : null,
-    target: !draft.target ? 'Pick a group or a person.' : null,
+    target: !draft.target ? 'Pick a group, a person or an agent.' : null,
     limit:
       draft.limit === null || draft.limit <= 0
         ? person
@@ -171,6 +192,16 @@ export function BudgetEditor({
           description: `Person · ${people.get(id)!.title}`,
         })),
       },
+      {
+        type: 'section' as const,
+        title: 'Agents',
+        options: [...agents.values()].map(a => ({
+          value: `agent:${a.id}`,
+          label: a.name,
+          icon: <EntityAvatar id={a.id} name={a.name} kind="agent" size={24} />,
+          description: `Agent · ${agentOwnerName(a.id) || 'No owner'}`,
+        })),
+      },
     ],
     [budgets, initial.target],
   );
@@ -193,6 +224,8 @@ export function BudgetEditor({
       body:
         mode === 'edit'
           ? `Changes saved. ${row.type === 'Shared' ? `${who} count toward ${row.name}.` : `Effective budgets updated for ${who}.`}`
+          : agent
+            ? `${row.name} created. Only ${targetName(draft.target)}'s usage counts.`
           : person
             ? `Override set: ${firstName(draft.target!.id)}, ${usd(row.limitUsd)}.`
             : `${row.name} created. ${row.type === 'Shared' ? `${who} share it.` : `Effective budgets updated for ${who}.`}`,
@@ -249,7 +282,7 @@ export function BudgetEditor({
                 {original && <BreadcrumbItem>{original.name}</BreadcrumbItem>}
                 <BreadcrumbItem isCurrent>{mode === 'edit' ? 'Edit' : 'New budget'}</BreadcrumbItem>
               </Breadcrumbs>
-              <HStack hAlign="between" vAlign="start" gap={4} wrap="wrap">
+              <HeaderRow centred={Boolean(onBrief)}>
                 <VStack gap={1}>
                   <Heading level={1}>{mode === 'edit' ? 'Edit budget' : 'New budget'}</Heading>
                   {original && (
@@ -267,7 +300,12 @@ export function BudgetEditor({
                     Required
                   </Text>
                 </VStack>
-                <HStack gap={2} vAlign="center" wrap="wrap">
+                {onBrief && (
+                  <HStack hAlign="center" vAlign="start">
+                    <ModeSwitch value="manual" onChange={m => m === 'brief' && onBrief()} />
+                  </HStack>
+                )}
+                <HStack gap={2} vAlign="start" hAlign="end" wrap="wrap">
                   {mode === 'edit' && saving !== 'idle' && (
                     <HStack gap={1} vAlign="center">
                       {saving === 'saving' ? <Spinner size="sm" /> : <Icon icon={CheckIcon} size="sm" color="secondary" />}
@@ -320,8 +358,26 @@ export function BudgetEditor({
                     tooltip={blockedReason ?? undefined}
                     onClick={submit}
                   />
+                  {/* Deleting needs someone's approval, so it lives here as a request, not as a button under the form. */}
+                  {mode === 'edit' && original && !isDefault && (
+                    <MoreMenu
+                      variant="secondary"
+                      label={`More actions for ${original.name}`}
+                      icon={<Icon icon={MoreIcon} />}
+                      alignment="end"
+                      items={[
+                        {
+                          label: 'Delete budget',
+                          description: 'Needs approval',
+                          icon: <Icon icon={DeleteIcon} />,
+                          variant: 'destructive' as const,
+                          onClick: () => setDeleteDialog(d => ({key: d.key + 1, isOpen: true})),
+                        },
+                      ]}
+                    />
+                  )}
                 </HStack>
-              </HStack>
+              </HeaderRow>
             </VStack>
           </LayoutHeader>
         }
@@ -333,14 +389,16 @@ export function BudgetEditor({
                   status="info"
                   icon={<Icon icon={SparkleIcon} />}
                   title={
-                    brief.source === 'rules'
+                    brief.via === 'suggestion'
+                      ? 'Suggested by Pace Assistant from recent activity'
+                      : brief.source === 'rules'
                       ? `Drafted from your ${brief.via === 'chat' ? 'request' : 'brief'} by simple rules`
                       : brief.via === 'chat'
                         ? 'Drafted by Pace Assistant from your request in chat'
                         : 'Drafted from your brief by Pace Assistant'
                   }
-                  description={`"${brief.text}"${brief.source === 'rules' ? ' Pace Assistant could not be reached, so check every field.' : ' Check every field. Nothing is saved yet.'}`}
-                  endContent={onEditBrief ? <Button size="sm" label="Edit brief" onClick={onEditBrief} /> : undefined}
+                  description={brief.via === 'suggestion' ? `${brief.text} Check every field. Nothing is saved yet.` : `"${brief.text}"${brief.source === 'rules' ? ' Pace Assistant could not be reached, so check every field.' : ' Check every field. Nothing is saved yet.'}`}
+                  endContent={onEditBrief && brief.via !== 'suggestion' ? <Button size="sm" label="Edit brief" onClick={onEditBrief} /> : undefined}
                 />
               )}
 
@@ -369,8 +427,8 @@ export function BudgetEditor({
                       value={draft.target ? `${draft.target.kind}:${draft.target.id}` : undefined}
                       onChange={v => {
                         if (!v) return;
-                        const [kind, id] = v.split(':') as ['group' | 'person', string];
-                        set({target: {kind, id}, ...(kind === 'person' ? {type: 'Per user' as const, hardCap: false} : {})});
+                        const [kind, id] = v.split(':') as ['group' | 'person' | 'agent', string];
+                        set({target: {kind, id}, ...(kind === 'person' ? {type: 'Per user' as const, hardCap: false} : kind === 'agent' ? {hardCap: false} : {})});
                       }}
                     />
                     {fromBrief(brief?.reasons.target)}
@@ -379,6 +437,7 @@ export function BudgetEditor({
               </FormSection>
 
               <FormSection title="Limit" description="How much can be consumed each month, and whether it is split or shared.">
+                {!agent && (
                 <VStack gap={1}>
                   {changed('type') && (
                     <HStack>
@@ -405,6 +464,7 @@ export function BudgetEditor({
                   </RadioList>
                   {fromBrief(brief?.reasons.type)}
                 </VStack>
+                )}
 
                 <VStack gap={2}>
                   {changed('limit') && (
@@ -457,7 +517,7 @@ export function BudgetEditor({
                   )}
                 </VStack>
 
-                {!person && draft.type === 'Per user' && !isDefault && (
+                {!person && !agent && draft.type === 'Per user' && !isDefault && (
                   <CheckboxInput
                     label="Make this a hard cap"
                     description="Only an override can raise it."
@@ -576,12 +636,9 @@ export function BudgetEditor({
               </FormSection>
 
               {mode === 'edit' && (
-                <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                  <Text type="supporting" color="secondary">
-                    Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
-                  </Text>
-                  {!isDefault && <Button variant="destructive" label="Delete budget" onClick={() => setDeleteOpen(true)} />}
-                </HStack>
+                <Text type="supporting" color="secondary">
+                  Changes up to {usd(SIGN_OFF_ABOVE)} a month save right away. Larger ones need finance sign-off.
+                </Text>
               )}
             </VStack>
           </LayoutContent>
@@ -618,11 +675,12 @@ export function BudgetEditor({
         standard={standard}
         initial={alertDialog.editing}
       />
-      <DeleteBudgetDialog
+      <DeleteRequestDialog
+        key={`delete-${deleteDialog.key}`}
         budget={original ?? null}
-        isOpen={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        onDeleted={() => router.push('/budgets')}
+        isOpen={deleteDialog.isOpen}
+        onClose={() => setDeleteDialog(d => ({...d, isOpen: false}))}
+        onSent={leave}
       />
     </>
   );

@@ -8,6 +8,7 @@ import requestsJson from '../../data/requests.json';
 import actionsJson from '../../data/agent_actions.json';
 import orgJson from '../../data/org.json';
 import alertsSentJson from '../../data/alerts_sent.json';
+import summaryKpisJson from '../../data/summary_kpis.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -21,10 +22,11 @@ export type BudgetRow = {
   id: string;
   name: string;
   source: 'default' | 'group' | 'override';
-  kind: 'Org-wide' | 'Group' | 'Person';
+  kind: 'Org-wide' | 'Group' | 'Person' | 'Agent';
   appliesTo: string;
   groupIds: string[];
   personIds: string[];
+  agentIds?: string[]; // a budget on an agent's own usage
   people: number;
   type: 'Per user' | 'Shared';
   limitUsd: number;
@@ -261,23 +263,24 @@ export const agentActions = (actionsJson as unknown as AgentAction[])
   .sort((a, z) => z.date.localeCompare(a.date));
 
 // Why the agent could not decide alone, in plain words (Agent policy in data/org.json).
+// Why the agent could not decide alone: the value under "Needs you because" on Needs review.
 export function escalationReason(r: Request): string {
   const who = firstName(r.requester);
   const cap = personSummaries.get(r.type === 'transfer' && r.to ? r.to : r.requester);
-  if (r.type === 'raise_budget') return 'Needs your approval: a lasting change, not just this month';
-  if (r.type === 'new_budget') return 'Needs your approval: only you can add a budget';
+  if (r.type === 'raise_budget') return 'It is a lasting change, not just this month.';
+  if (r.type === 'new_budget') return 'Only you can add a budget.';
   if (r.status === 'waiting_for_owner') {
-    return `Waiting for ${personName(r.approver)}, the group owner. You can decide now instead.`;
+    return `It waits for ${personName(r.approver)}, the group owner. You can decide now.`;
   }
   if (cap?.why === 'hard_cap') {
     const name = r.type === 'transfer' && r.to ? firstName(r.to) : who;
-    return `Needs your approval: ${name} is under a hard cap`;
+    return `${name} is under a hard cap.`;
   }
   const limit = personSummaries.get(r.requester)?.effective_limit_usd ?? 0;
   if (limit && r.amount_usd > limit * 0.25) {
-    return 'Needs your approval: above the 25% the agent may approve alone';
+    return 'It is over the 25% the agent may approve alone.';
   }
-  return 'Needs your approval: outside what the agent may approve alone';
+  return 'It is outside what the agent may approve alone.';
 }
 
 // Who an agent action is about, for the Resolved by agent tab (Dave, 2026-12-01): the person who
@@ -286,6 +289,20 @@ const sourceNames = new Map(
   // Agents drop the word "agent", as in the Overview's Top agents: the avatar already says it.
   (orgJson as unknown as {sources: {id: string; name: string}[]}).sources.map(x => [x.id, x.name.replace(/ agent$/, '')]),
 );
+// Agents a budget can apply to (Dave, 2026-12-01): an agent's own budget counts only that agent's usage.
+type RawSource = {id: string; name: string; type: string; owner?: {group?: string; person?: string}};
+export const agents = new Map(
+  (orgJson as unknown as {sources: RawSource[]}).sources.filter(s => s.type === 'agent').map(s => [s.id, s]),
+);
+const bySourceUsd = (summaryKpisJson as unknown as {consumed_by_source_usd: Record<string, number>}).consumed_by_source_usd;
+export function agentConsumed(agentId: string): number {
+  return bySourceUsd[agentId] ?? 0;
+}
+export function agentOwnerName(agentId: string): string {
+  const o = agents.get(agentId)?.owner;
+  return o?.group ? (groups.get(o.group)?.name ?? '') : o?.person ? personName(o.person) : '';
+}
+
 export function actionWho(a: AgentAction): {id: string; name: string} {
   const asked = a.request ? requests.find(r => r.id === a.request)?.requester : undefined;
   const person = asked ?? a.about.person;

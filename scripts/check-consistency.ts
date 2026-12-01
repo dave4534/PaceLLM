@@ -11,12 +11,14 @@
 // budget, person, chart and count agrees with the generated data in data/ and with each other.
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
-import {budgets, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
+import {budgets, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
-import {daily, kpis, limitOverlay, topUsers} from '../src/lib/overview';
+import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, personConsumption, personDecember} from '../src/lib/forecast';
-import {percent} from '../src/lib/format';
+import {percent, usd} from '../src/lib/format';
+import {recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageVariant, type UsageVariant} from '../src/lib/status-colors';
+import {budgetSuggestions} from '../src/lib/suggestions';
 
 const failures: string[] = [];
 const fail = (rule: string, detail: string) => failures.push(`${rule}: ${detail}`);
@@ -35,7 +37,8 @@ for (const file of files(join(root, 'src'))) {
   const text = readFileSync(file, 'utf8');
   // Rule 1: a ProgressBar's colour comes from usageVariant, never from a status or a hand-written threshold.
   for (const m of text.matchAll(/<ProgressBar\b[\s\S]*?\/>/g)) {
-    if (!/variant=\{usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
+    // The cheat sheet's replaced per-user limits are light gray (Dave, 2026-12-01): `isReplaced ? 'neutral' : usageVariant(`.
+    if (!/variant=\{(isReplaced \? 'neutral' : )?usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
   }
   // Rule 2: the 80% and 100% thresholds live only in status-colors.ts.
   if (!rel.endsWith('status-colors.ts')) {
@@ -43,6 +46,17 @@ for (const file of files(join(root, 'src'))) {
       fail('Bar colour', `${rel}: its own 80%/100% colour rule ("${m[0].trim()}"). Use usageVariant() or colorForPercent()`);
     }
   }
+  // Rule 3: every chip is Astryx's Token, sized and coloured only by the theme (Dave, 2026-12-01),
+  // so a change to the chip in themes/pace/pace.theme.ts reaches every one. An icon goes through ChipIcon,
+  // and a Badge only ever holds a count.
+  for (const m of text.matchAll(/<Token\b[\s\S]*?\/>/g)) {
+    if (/\b(xstyle|style|className)=/.test(m[0])) fail('Chip', `${rel}: a Token styles itself. Change the chip in the theme instead`);
+    if (/\bicon=\{(?!CHIP)/.test(m[0].replace(/<ChipIcon\b[^>]*>?/g, 'CHIP'))) fail('Chip', `${rel}: a Token's icon skips ChipIcon`);
+  }
+  for (const m of text.matchAll(/<Badge\b[^>]*label=(["'][^"']*["']|\{[^}]*\})/g)) {
+    if (/^["']/.test(m[1]) && !/^["']\d+["']$/.test(m[1])) fail('Chip', `${rel}: a Badge holds words (${m[1]}). Use a Token for a chip`);
+  }
+  if (/from '@astryxdesign\/core\/(Tag|Chip|Pill|Lozenge)'/.test(text)) fail('Chip', `${rel}: a chip that is not Astryx's Token`);
 }
 
 // ---------- Part 2: the data ----------
@@ -121,6 +135,9 @@ if (everyone && !near(everyone.consumedUsd, kpis.consumed_this_month_usd, 2)) fa
 if (everyone) {
   const company = limitOverlay(everyone.limitUsd);
   if (company.rows.filter(r => r.cumulative !== undefined).length !== daily.length) fail('Overview', 'the chart does not show every day of November');
+  // Pace Assistant's "What will we consume in December?" card and the Overview give the same December.
+  const chat = budgetDecember(everyone);
+  if (!near(chat.forecastUsd, decemberForecastUsd, 2)) fail('Forecast', `Overview forecasts $${Math.round(decemberForecastUsd)} for December, Pace Assistant $${chat.forecastUsd}`);
 }
 const byStatus = (kpis as unknown as {budgets_by_status: Record<string, number>}).budgets_by_status;
 for (const st of ['Blocked', 'Exceeded', 'Near limit', 'Within budget'] as BudgetStatus[]) {
@@ -129,6 +146,51 @@ for (const st of ['Blocked', 'Exceeded', 'Near limit', 'Within budget'] as Budge
 for (const u of topUsers(budgets, 8)) {
   const v = viewPerson(u.id, budgets);
   if (percent(u.consumedUsd, u.limitUsd) !== v.consumedPercent) fail('Top users', `${u.name}: Overview shows ${percent(u.consumedUsd, u.limitUsd)}%, the side panel ${v.consumedPercent}%`);
+}
+
+// Agent suggestions on Needs review (Dave, 2026-12-01): every waiting request has one, it is 10 words
+// at most, and any percent or forecast it quotes matches what the person or budget shows elsewhere.
+for (const r of openRequests) {
+  const rec = recommend(r, budgets);
+  const words = rec.text.split(/\s+/).filter(w => /[A-Za-z0-9$]/.test(w)).length;
+  if (words > RECOMMENDATION_MAX_WORDS) fail('Agent suggestion', `${r.id}: "${rec.text}" has ${words} words (10 at most)`);
+  const pct = rec.text.match(/(\d+)%/);
+  if (pct) {
+    const who = r.type === 'transfer' && r.to ? r.to : r.requester;
+    const s = personSummaries.get(who);
+    if (s?.effective_limit_usd && Number(pct[1]) !== percent(s.consumed_usd, s.effective_limit_usd)) {
+      fail('Agent suggestion', `${r.id}: says ${pct[1]}%, the person shows ${percent(s.consumed_usd, s.effective_limit_usd)}%`);
+    }
+  }
+  const b = r.type === 'raise_budget' ? budgets.find(x => x.id === (r as {budget?: string}).budget) : undefined;
+  if (b && !rec.text.includes(usd(budgetDecember(b).forecastUsd))) {
+    fail('Agent suggestion', `${r.id}: does not quote ${b.name}'s December forecast of ${usd(budgetDecember(b).forecastUsd)}`);
+  }
+}
+
+// Cheat sheet glossary (Dave, 2026-12-01): each term is one or two words, its line 10 words at most.
+{
+  const sheet = readFileSync(join(root, 'src/components/budgets/CheatSheet.tsx'), 'utf8');
+  for (const m of sheet.matchAll(/term: '([^']+)', text: (['"])(.+?)\2\}/g)) {
+    const words = m[3].split(/\s+/).filter(Boolean).length;
+    if (words > 10) fail('Cheat sheet', `"${m[1]}" has ${words} words of supporting text, 10 at most`);
+    if (m[1].split(' ').filter(w => w !== 'or').length > 2) fail('Cheat sheet', `"${m[1]}" is longer than two words`);
+  }
+}
+
+// Suggested rules on New budget (Dave, 2026-12-01): a mix of a group, a person and an agent, each read from
+// data/, none of them already budgeted, and the amount on the card is the amount the form opens with.
+{
+  const list = budgetSuggestions(budgets);
+  const kinds = new Set(list.map(x => x.target.kind));
+  for (const k of ['group', 'person', 'agent']) if (!kinds.has(k as 'group')) fail('Suggestions', `no ${k} card: the data has no new ${k} without a budget`);
+  for (const x of list) {
+    if (!(x.limit > 0)) fail('Suggestions', `${x.name}: suggests ${usd(x.limit)}`);
+    const taken = budgets.some(b => (x.target.kind === 'group' && b.source === 'group' && b.groupIds.includes(x.target.id))
+      || (x.target.kind === 'person' && b.source === 'override' && b.personIds.includes(x.target.id))
+      || (x.target.kind === 'agent' && b.agentIds?.includes(x.target.id)));
+    if (taken) fail('Suggestions', `${x.name} already has a budget, so it should not be suggested`);
+  }
 }
 
 // ---------- Report ----------

@@ -9,6 +9,7 @@ import {people} from '@/lib/data';
 import {draftFrom, emptyDraft, type Draft} from '@/lib/draft';
 import {briefToDraft, type BriefInfo, type BriefResult} from '@/lib/brief';
 import {BriefStep} from '@/components/editor/BriefStep';
+import type {BudgetSuggestion} from '@/lib/suggestions';
 import {BudgetEditor} from '@/components/editor/BudgetEditor';
 
 function NewBudget() {
@@ -36,17 +37,54 @@ function NewBudget() {
     if (pendingDraft) handDraft(null);
   }, [pendingDraft, handDraft]);
   const [draft, setDraft] = useState<Draft | null>(seed);
+  const [view, setView] = useState<'brief' | 'form'>(seed ? 'form' : 'brief');
   const [brief, setBrief] = useState<BriefInfo | undefined>(() => ui.pendingDraft?.brief);
   const [version, setVersion] = useState(0);
 
-  const useResult = (text: string, result: BriefResult) => {
-    setBrief({text, source: result.source, via: 'brief', reasons: result.draft.reasons});
-    setDraft({...emptyDraft(), ...briefToDraft(result.draft)});
+  const open = (d: Draft, info?: BriefInfo) => {
+    setBrief(info);
+    setDraft(d);
     setVersion(v => v + 1);
+    setView('form');
   };
+  const useResult = (text: string, result: BriefResult) =>
+    open({...emptyDraft(), ...briefToDraft(result.draft)}, {text, source: result.source, via: 'brief', reasons: result.draft.reasons});
+  const useSuggestion = (s: BudgetSuggestion) =>
+    open(
+      {
+        ...emptyDraft(),
+        target: s.target,
+        type: s.target.kind === 'group' ? s.type : 'Per user',
+        limit: s.limit,
+        action: s.action,
+        alerts: [{percent: s.alertPercent, via: 'Slack DM'}],
+      },
+      {
+        text: s.why,
+        source: 'assistant',
+        via: 'suggestion',
+        reasons: {
+          target: s.detail,
+          type: 'Each one gets their own amount',
+          limit: 'Typical consumption, rounded up',
+          action: s.action === 'Block' ? 'Stops spend at the limit' : 'Logs only, never stops anyone',
+          alerts: 'The usual alert at 80%',
+        },
+      },
+    );
 
-  if (!draft) {
-    return <BriefStep initialText={brief?.text ?? ''} onDraft={useResult} onManual={() => setDraft(emptyDraft())} />;
+  if (view === 'brief' || !draft) {
+    return (
+      <BriefStep
+        initialText={brief?.via === 'suggestion' ? '' : (brief?.text ?? '')}
+        onDraft={useResult}
+        onSuggestion={useSuggestion}
+        onManual={() => {
+          if (!draft) setDraft(emptyDraft());
+          setView('form');
+        }}
+      />
+    );
   }
   return (
     <BudgetEditor
@@ -54,7 +92,8 @@ function NewBudget() {
       mode="new"
       initial={draft}
       brief={brief}
-      onEditBrief={brief ? () => setDraft(null) : undefined}
+      onEditBrief={brief ? () => setView('brief') : undefined}
+      onBrief={() => setView('brief')}
     />
   );
 }
