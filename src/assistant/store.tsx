@@ -30,7 +30,7 @@ import {countByStatus} from '@/lib/data';
 import {briefToDraft, closestName, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
-import {approvedText, type CallDecisions, type CallStatus} from '@/lib/phone-call';
+import {approvedText, type CallDecisions, type CallExtras, type CallStatus} from '@/lib/phone-call';
 
 export type Step = {id: string; name: string; target?: string; status: 'running' | 'complete' | 'error'; error?: string};
 export type ForecastView = 'people' | 'budgets' | 'budget' | 'company' | 'limit';
@@ -126,6 +126,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     } catch {}
   }, []);
   const calling = useRef(false);
+  const callBack = useRef<((phone: string) => Promise<unknown>) | null>(null);
   const callForDecisions = useCallback(
     async (phone: string): Promise<{ok: boolean; error?: string}> => {
       const waiting = openRequests.filter(r => !live.current.ui.decided.includes(r.id));
@@ -148,7 +149,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         for (let i = 0; i < 200; i++) {
           await wait(3000);
           const s = (await fetch(`/api/call?id=${body.conversationId}&requests=${ids.join(',')}`).then(x => x.json()).catch(() => null)) as
-            | {status: CallStatus; answered?: boolean; decisions?: CallDecisions}
+            | {status: CallStatus; answered?: boolean; decisions?: CallDecisions; extras?: CallExtras}
             | null;
           if (!s) continue;
           if (s.status === 'talking' && !heard) {
@@ -161,23 +162,37 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           }
           if (s.status !== 'done') continue;
           let decidedCount = 0;
+          const x = s.extras;
           for (const r of waiting) {
             const d = s.decisions?.[r.id];
             if (d !== 'approve' && d !== 'decline' && d !== 'snooze') continue;
             decidedCount++;
             live.current.ui.decide(r.id);
+            const amount = x?.amounts?.[r.id];
+            const days = x?.snoozeDays?.[r.id] ?? 1;
             note(
               d === 'approve'
-                ? `Approved by phone. ${approvedText(r)}`
+                ? `Approved by phone. ${approvedText(amount ? {...r, amount_usd: amount} : r)}${amount ? ` ${firstName(r.requester)} asked for ${usd(r.amount_usd)}.` : ''}`
                 : d === 'snooze'
-                  ? `Snoozed by phone until tomorrow: ${firstName(r.requester)}'s request.`
+                  ? `Snoozed by phone ${days === 1 ? 'until tomorrow' : `for ${days} days`}: ${firstName(r.requester)}'s request.`
                   : `Declined by phone. ${firstName(r.requester)} was told in Slack.`,
               () => live.current.ui.undecide(r.id),
             );
           }
+          for (const m of x?.slack ?? []) note(`Sent in Slack to ${m.to}, from you: "${m.text}"`);
+          for (const f of x?.followUps ?? []) note(`To do, from the call: ${f}. The agent left it for you here.`);
           const left = waiting.length - decidedCount;
           if (!s.answered) note("Alex didn't answer. Everything stays in Needs review.");
-          else if (left) note(`${left === 1 ? '1 request stays' : `${left} requests stay`} in Needs review.`);
+          else if (left && !x?.callbackMinutes) note(`${left === 1 ? '1 request stays' : `${left} requests stay`} in Needs review.`);
+          // "Call me back in 10 minutes" (Dave, 2026-12-01): ring again from this tab, with Undo to cancel.
+          if (s.answered && x?.callbackMinutes && left) {
+            const at = new Date(Date.now() + x.callbackMinutes * 60_000);
+            const timer = setTimeout(() => void callBack.current?.(phone), x.callbackMinutes * 60_000);
+            note(
+              `The budget agent will call back at ${at.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})} about ${left === 1 ? '1 request' : `${left} requests`}. Keep this tab open.`,
+              () => clearTimeout(timer),
+            );
+          }
           break;
         }
         calling.current = false;
@@ -186,6 +201,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     },
     [note],
   );
+  useEffect(() => {
+    callBack.current = callForDecisions;
+  }, [callForDecisions]);
 
   // ---- Finding things by the name a person would say ----
   const findPerson = (name: string): {id?: string; close: string[]} => {
