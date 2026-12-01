@@ -297,8 +297,8 @@ export function PersonDetail({
             </VStack>
           </LayoutContent>
         }
-        // Only someone with their own budget gets a footer button. No "Add override" (Dave, 2026-12-01).
         footer={
+          // No Add override in side panels (Dave, 2026-12-01). A footer only when the person has an override to edit.
           eff.source === 'override' ? (
             <LayoutFooter hasDivider padding={4}>
               <HStack hAlign="end" gap={2} wrap="wrap">

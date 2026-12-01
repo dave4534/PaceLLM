@@ -61,6 +61,20 @@ async function layoutProblems(page: Page): Promise<string[]> {
     const buttons = [...panel.querySelectorAll('button')].map(b => b.textContent?.trim());
     if (buttons.includes('Delete budget')) problems.push('has a Delete budget button (removed, Dave 2026-12-01)');
     if (buttons.includes('Duplicate')) problems.push('has a Duplicate button (removed, Dave 2026-12-01)');
+    if (buttons.includes('Add override')) problems.push('has an Add override button (removed, Dave 2026-12-01)');
+    // No two words in the chart sit on top of each other (Dave, 2026-12-01: "+$30 for Dec" over "Budgets reset").
+    const words = [...panel.querySelectorAll<SVGTextElement>('svg.recharts-surface text')]
+      .filter(t => t.textContent?.trim())
+      .map(t => ({text: t.textContent!.trim(), box: t.getBoundingClientRect()}));
+    for (let i = 0; i < words.length; i++) {
+      for (let j = i + 1; j < words.length; j++) {
+        const a = words[i].box;
+        const z = words[j].box;
+        if (a.left < z.right - 2 && z.left < a.right - 2 && a.top < z.bottom - 2 && z.top < a.bottom - 2) {
+          problems.push(`chart text "${words[i].text}" overlaps "${words[j].text}"`);
+        }
+      }
+    }
     // The left menu is dimmed too (Dave, 2026-12-01).
     const nav = document.querySelector('.astryx-side-nav')?.getBoundingClientRect();
     const dim = document.querySelector('.astryx-side-nav .pace-nav-scrim')?.getBoundingClientRect();
