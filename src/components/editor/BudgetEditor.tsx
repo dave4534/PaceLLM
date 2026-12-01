@@ -504,8 +504,7 @@ export function BudgetEditor({
                     </HStack>
                   )}
                   {/* Spans the Name and Applies to columns, so its right edge lines up with Applies to (Dave, 2026-12-01). */}
-                  <Grid columns={{minWidth: 240}} gap={4}>
-                    <GridSpan columns={2}>
+                  <TwoColumns>
                       <VStack gap={2}>
                           <NumberInput
                             label="Monthly limit"
@@ -526,8 +525,7 @@ export function BudgetEditor({
                           />
                           {fromBrief(brief?.reasons.limit)}
                       </VStack>
-                    </GridSpan>
-                  </Grid>
+                  </TwoColumns>
                   {presets.length > 0 && (
                     <VStack gap={2}>
                       <Text type="supporting" color="secondary">
@@ -599,8 +597,9 @@ export function BudgetEditor({
                       : 'Without one, nobody is told when the limit is passed.'}
                   </Text>
                 ) : (
-                  <VStack gap={2}>
-                    {sortedAlerts.map(a => (
+                  <TwoColumns>
+                    <VStack gap={2}>
+                      {sortedAlerts.map(a => (
                       <Card key={a.percent} variant="muted" padding={2}>
                         <Item
                           startContent={<Icon icon={BellIcon} color="secondary" />}
@@ -629,10 +628,12 @@ export function BudgetEditor({
                         />
                       </Card>
                     ))}
-                  </VStack>
+                    </VStack>
+                  </TwoColumns>
                 )}
                 {fromBrief(brief?.reasons.alerts)}
                 {shownAlert && draft.limit && draft.target && (
+                  <TwoColumns>
                   <Card padding={3}>
                     <VStack gap={3}>
                       <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
@@ -670,6 +671,7 @@ export function BudgetEditor({
                       </HStack>
                     </VStack>
                   </Card>
+                  </TwoColumns>
                 )}
               </FormSection>
 
@@ -717,5 +719,14 @@ export function BudgetEditor({
         onSent={leave}
       />
     </>
+  );
+}
+
+// Two of the form's columns wide, so the right edge lines up with Applies to. Used by Monthly limit and the alerts (Dave, 2026-12-01).
+function TwoColumns({children}: {children: ReactNode}) {
+  return (
+    <Grid columns={{minWidth: 240}} gap={4}>
+      <GridSpan columns={2}>{children}</GridSpan>
+    </Grid>
   );
 }
