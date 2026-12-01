@@ -70,10 +70,10 @@ export function HeaderSearch() {
 
   return (
     <>
-      {/* The field only opens the palette: focus or a click on it hands over to the palette's own input. */}
+      {/* The field only opens the palette: a click, typing or ⌘K hands over to the palette's own input. Not on focus:
+          closing the palette puts focus back here, which would open it again (Dave, 2026-12-01). */}
       {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens. */}
       <VStack
-        onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         height={32}
         width={200}
@@ -103,8 +103,13 @@ export function HeaderSearch() {
                   style={{
                     border: '1px solid var(--color-border-emphasized)',
                     borderRadius: 'var(--radius-inner)',
-                    paddingInline: 'var(--spacing-1)',
-                    lineHeight: 'var(--spacing-5)',
+                    // A fixed square so ⌘ and K are exactly the same size.
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxSizing: 'border-box',
+                    width: 'var(--spacing-5)',
+                    height: 'var(--spacing-5)',
                   }}
                 >
                   {key}
