@@ -41,6 +41,7 @@ import {stepLabels} from '@/assistant/tools';
 import {Consumed, KindMark, usageCaption} from './budgets/parts';
 import {AssistantIcon, BudgetsIcon, CheckIcon, CloseIcon, CopyIcon, FlagIcon, PersonIcon, RetryIcon, VoiceIcon} from './icons';
 import {VoiceBar} from './VoiceBar';
+import {AssistantFlower} from './AssistantFlower';
 import {ForecastCard} from './ForecastCard';
 import {getRecognitionCtor} from '@/assistant/speech/speech';
 import {EntityAvatar} from '@/components/EntityAvatar';
@@ -259,7 +260,7 @@ export function AssistantPanel({onClose}: {onClose: () => void}) {
             emptyState={
               <EmptyState
                 isCompact
-                icon={<Icon icon={AssistantIcon} size="lg" color="accent" />}
+                icon={<AssistantFlower />}
                 title="How can I help?"
                 actions={
                   <VStack gap={2} width="100%">
