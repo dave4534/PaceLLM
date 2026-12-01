@@ -404,7 +404,6 @@ export function BudgetEditor({
                       items={[
                         {
                           label: 'Delete budget',
-                          description: 'Needs approval',
                           icon: <Icon icon={DeleteIcon} />,
                           variant: 'destructive' as const,
                           onClick: () => setDeleteDialog(d => ({key: d.key + 1, isOpen: true})),
