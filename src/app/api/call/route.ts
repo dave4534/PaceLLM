@@ -1,8 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import {z} from 'zod';
-import {callPrompt, requestById, toE164, type CallDecisions, type CallStatus} from '@/lib/phone-call';
+import {askFor, callPrompt, requestById, toE164, type CallDecisions, type CallExtras, type CallStatus} from '@/lib/phone-call';
 import type {Request as BudgetRequest} from '@/lib/data';
+import {recommend} from '@/lib/recommend';
 
 // The budget agent's phone call: one call that goes through every request waiting for Alex.
 // ElevenLabs runs the voice conversation over a phone number; Pace only starts the call and reads
@@ -65,30 +66,64 @@ export async function POST(req: Request) {
 type Line = {role: string; message?: string | null};
 type Conversation = {status?: string; transcript?: Line[]};
 
-const Verdicts = z.object({decisions: z.array(z.object({id: z.string(), decision: z.enum(['approve', 'decline', 'snooze', 'none'])}))});
+const Verdicts = z.object({
+  decisions: z.array(
+    z.object({
+      id: z.string(),
+      decision: z.enum(['approve', 'decline', 'snooze', 'none']),
+      approvedAmountUsd: z.number().nullable(),
+      snoozeDays: z.number().nullable(),
+    }),
+  ),
+  callbackMinutes: z.number().nullable(),
+  slack: z.array(z.object({to: z.string(), text: z.string()})),
+  followUps: z.array(z.string()),
+});
 
-/** What the admin decided for each request, read from the transcript. */
-async function decide(lines: Line[], ids: string[]): Promise<CallDecisions> {
+type Read = {decisions: CallDecisions; extras: CallExtras};
+
+/** What the admin decided for each request, and anything else they asked for, read from the transcript. */
+async function decide(lines: Line[], ids: string[]): Promise<Read> {
   const none = Object.fromEntries(ids.map(id => [id, 'none'])) as CallDecisions;
+  const extras: CallExtras = {amounts: {}, snoozeDays: {}, callbackMinutes: null, slack: [], followUps: []};
   const list = ids.map(requestById).filter((r): r is BudgetRequest => Boolean(r));
-  if (!lines.some(l => l.role === 'user' && l.message) || !process.env.ANTHROPIC_API_KEY || !list.length) return none;
+  if (!lines.some(l => l.role === 'user' && l.message) || !process.env.ANTHROPIC_API_KEY || !list.length) return {decisions: none, extras};
   try {
     const client = new Anthropic();
     const transcript = lines.filter(l => l.message).map(l => `${l.role === 'agent' ? 'Agent' : 'Admin'}: ${l.message}`).join('\n');
     const response = await client.messages.parse({
       model: 'claude-opus-5-5',
-      max_tokens: 2000,
-      system: `You read the transcript of a phone call where a budget agent goes through waiting requests with an admin, one at a time, asking to approve or decline each. The requests, in the order the agent was told to take them:
-${callPrompt(list).split('\n').filter(l => /^\d+\. \[/.test(l)).join('\n')}
-For each request id, return "approve", "decline" or "snooze" only when the admin clearly gave that final answer for it (including "do what you suggest for the rest", which means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise return "none".`,
+      max_tokens: 3000,
+      system: `You read the transcript of a phone call where a budget agent goes through waiting requests with an admin, one at a time. The requests, in the order the agent was told to take them (amounts in USD):
+${list.map(r => `[${r.id}] ${askFor(r)} Agent's suggestion: ${recommend(r).text}`).join('\n')}
+
+For each request id return:
+- decision: "approve", "decline" or "snooze" only when the admin clearly gave that as their final answer (a later change of mind wins; "do what you suggest for the rest" means the agent's suggestion for each remaining one, as the agent confirmed it). Otherwise "none".
+- approvedAmountUsd: only when approved for a smaller amount than asked, that amount; otherwise null. Never more than asked.
+- snoozeDays: for a snooze, the days they named (a week is 7), else 1; null when not snoozed.
+Also return:
+- callbackMinutes: if the admin asked to be called back later, minutes from the end of the call (1 to 120); otherwise null.
+- slack: Slack messages the admin confirmed sending, each with the recipient's name as said and the final text.
+- followUps: short to-dos, in a few plain words each, for things the admin asked for that the agent said it can't do on the phone (like "Pause the ticket triage agent"). Empty when none.`,
       messages: [{role: 'user', content: transcript}],
       output_config: {effort: 'low', format: zodOutputFormat(Verdicts)},
     });
-    for (const d of response.parsed_output?.decisions ?? []) if (d.id in none) none[d.id] = d.decision;
-    return none;
+    const out = response.parsed_output;
+    for (const d of out?.decisions ?? []) {
+      if (!(d.id in none)) continue;
+      none[d.id] = d.decision;
+      const asked = requestById(d.id)?.amount_usd ?? 0;
+      if (d.decision === 'approve' && d.approvedAmountUsd && d.approvedAmountUsd > 0 && d.approvedAmountUsd < asked) extras.amounts[d.id] = Math.round(d.approvedAmountUsd);
+      if (d.decision === 'snooze') extras.snoozeDays[d.id] = Math.min(30, Math.max(1, Math.round(d.snoozeDays ?? 1)));
+    }
+    const m = out?.callbackMinutes;
+    extras.callbackMinutes = m && m > 0 ? Math.min(120, Math.max(1, Math.round(m))) : null;
+    extras.slack = (out?.slack ?? []).filter(x => x.to && x.text).slice(0, 5);
+    extras.followUps = (out?.followUps ?? []).filter(Boolean).slice(0, 5);
+    return {decisions: none, extras};
   } catch (error) {
     console.error('call decide', error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
-    return none;
+    return {decisions: none, extras};
   }
 }
 
@@ -117,5 +152,6 @@ export async function GET(req: Request) {
           : 'ringing';
   if (status !== 'done') return Response.json({status});
   const answered = lines.some(l => l.role === 'user' && l.message);
-  return Response.json({status, answered, decisions: await decide(lines, ids)});
+  const read = await decide(lines, ids);
+  return Response.json({status, answered, ...read});
 }
