@@ -298,16 +298,14 @@ export function PersonDetail({
           </LayoutContent>
         }
         footer={
-          <LayoutFooter hasDivider padding={4}>
-            <HStack hAlign="end" gap={2} wrap="wrap">
-              {/* Add override is shown but does nothing yet in this prototype (Dave, 2026-12-01). */}
-              <Button
-                variant="primary"
-                label={eff.source === 'override' ? 'Edit budget' : 'Add override'}
-                onClick={() => (eff.source === 'override' ? router.push(`/budgets/${eff.id}/edit`) : undefined)}
-              />
-            </HStack>
-          </LayoutFooter>
+          // No Add override in side panels (Dave, 2026-12-01). A footer only when the person has an override to edit.
+          eff.source === 'override' ? (
+            <LayoutFooter hasDivider padding={4}>
+              <HStack hAlign="end" gap={2} wrap="wrap">
+                <Button variant="primary" label="Edit budget" onClick={() => router.push(`/budgets/${eff.id}/edit`)} />
+              </HStack>
+            </LayoutFooter>
+          ) : undefined
         }
       />
   );
