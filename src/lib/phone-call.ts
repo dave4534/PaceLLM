@@ -32,6 +32,7 @@ export function approvedText(r: Request): string {
 
 export const requestById = (id: string) => openRequests.find(r => r.id === id);
 
+/** The agent's greeting. It is typed into the agent in ElevenLabs; keep the two the same. */
 export const FIRST_MESSAGE =
   "Hi, this is the Pace budget agent. Something needs your decision, and it can't wait. Do you have thirty seconds?";
 
