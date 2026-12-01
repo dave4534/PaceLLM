@@ -12,22 +12,20 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Badge} from '@astryxdesign/core/Badge';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useRouter} from 'next/navigation';
-import {agentActions, openRequests, personName, type BudgetRow} from '@/lib/data';
-import {SidePanel} from '@/components/SidePanel';
+import {agentActions, openRequests, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
 import {useUi, type Tab as BudgetTab} from '@/lib/ui';
 import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
+import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {PlusIcon} from '@/components/icons';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
 import {ResolvedTab} from '@/components/budgets/ResolvedTab';
-import {BudgetDetail} from '@/components/budgets/BudgetDetail';
-import {PersonDetail} from '@/components/budgets/PersonDetail';
 
 export default function BudgetsPage() {
   const router = useRouter();
-  const {budgets, byId} = useBudgets();
+  const {budgets} = useBudgets();
   const ui = useUi();
   const {tab, decided} = ui;
   const [doomed, setDoomed] = useState<BudgetRow | null>(null);
@@ -46,27 +44,11 @@ export default function BudgetsPage() {
     const onScroll = () => setScrolled(was => (was ? el.scrollTop > 2 : el.scrollTop > 16));
     el.addEventListener('scroll', onScroll, {passive: true});
     return () => el.removeEventListener('scroll', onScroll);
-  }, [tab, ui.budgetOpen]);
+  }, [tab]);
 
   const review = openRequests.filter(r => !decided.includes(r.id));
   const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
   const openPerson = ui.openPerson;
-  // Keep the last item mounted while its panel slides out.
-  const budget = ui.budgetId ? (byId.get(ui.budgetId) ?? null) : null;
-
-  const dialogs = (
-    <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
-  );
-
-  // A budget's details open in place of the list, so Pace Assistant stays in view beside them.
-  if (ui.budgetOpen && budget) {
-    return (
-      <>
-        <BudgetDetail budget={budget} isOpen onClose={ui.closePanels} onOpenPerson={openPerson} onDelete={askDelete} />
-        {dialogs}
-      </>
-    );
-  }
 
   return (
     <VStack height="100%" style={{position: 'relative'}}>
@@ -118,13 +100,9 @@ export default function BudgetsPage() {
           </LayoutContent>
         }
       />
-      {/* A person's details: a side panel over the list, 60% of this pane, the rest dimmed. */}
-      {ui.personOpen && ui.personId && (
-        <SidePanel label={`${personName(ui.personId)}'s budgets`} onClose={ui.closePanels}>
-          <PersonDetail personId={ui.personId} isOpen onClose={ui.closePanels} variant="panel" />
-        </SidePanel>
-      )}
-      {dialogs}
+      {/* A budget's or a person's details: a side panel over the list, 60% of this pane, the rest dimmed. */}
+      <DetailPanels />
+      <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
     </VStack>
   );
 }

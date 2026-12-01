@@ -36,9 +36,12 @@ export const paceTheme = defineTheme({
       selected: {fontWeight: '600'},
     },
     // The change on a stat, e.g. "+12%" (Dave, 2026-11-30): red for worse, green for better.
-    // Chips and badges (Dave, 2026-11-30): Figtree's lowercase sits low in its line, so the words looked
-    // pushed down. Two pixels under the text lifts it one pixel, to the optical centre. Applies to every chip and badge.
-    token: {base: {paddingBlockEnd: '2px'}},
+    // Chips (Dave, 2026-12-01): 14 px text, and the same 6 px of visible space on all four sides.
+    // Figtree at 14 px: a 17 px line holds 3 px above the capitals and 4 px under the baseline,
+    // and each letter carries 1 px of its own space at the sides. So the padding is 6 minus those.
+    // Height 6 + 10 (capitals) + 6 = 22 px. Applies to every chip.
+    token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '3px 5px 2px 5px'}},
+    // Badges (counts) keep their size. Figtree's lowercase sits low, so 2 px under the text lifts it to the optical centre.
     badge: {base: {paddingBlockEnd: '2px'}},
     text: {
       // The big number on an Overview stat: display-3 plus 4 px (33 px), bold.

@@ -48,6 +48,8 @@ export function StatTile({label, value, detail, change, children}: {label: strin
             {detail}
           </Text>
         </VStack>
+        {/* Extra content (the provider bar) sits midway between the value and the change (Dave, 2026-12-01). */}
+        {children && <StackItem size="fill" />}
         {children}
         <StackItem size="fill" />
         <Change value={change} />

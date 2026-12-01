@@ -12,8 +12,8 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {CloseIcon} from '../icons';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 
-// A budget's details open in place of the list ("page"). A person's details open in a side panel
-// over the list ("panel"), which gets a close button in place of the breadcrumbs.
+// A budget's or a person's details open in a side panel over the list ("panel"), with a close
+// button. The "page" form, with breadcrumbs, is kept for a full-page view.
 export function DetailHeader({
   title,
   subtitle,

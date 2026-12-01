@@ -13,8 +13,9 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
 import {ChipIcon} from '../chip';
-import {agentActions, shortDate, timeAgo, type AgentAction} from '@/lib/data';
-import {MoreIcon, SparkleIcon} from '../icons';
+import {actionWho, agentActions, shortDate, timeAgo, type AgentAction} from '@/lib/data';
+import {MoreIcon, SparkleIcon, UndoIcon, ViewIcon} from '../icons';
+import {EntityAvatar} from '@/components/EntityAvatar';
 
 const statuses = ['All', 'Approved', 'Escalated', 'Alerted'];
 
@@ -28,20 +29,35 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
   const rows = agentActions.filter(
     a =>
       (status === 'All' || a.status === status) &&
-      (!q || `${a.type} ${a.what_happened} ${a.agent_did_short}`.toLowerCase().includes(q)),
+      (!q || `${actionWho(a).name} ${a.type} ${a.what_happened} ${a.agent_did_short}`.toLowerCase().includes(q)),
   );
 
   const columns: TableColumn<AgentAction>[] = [
     {
+      // Who asked, or, with no request, the person, agent or group it is about (Dave, 2026-12-01).
+      key: 'who',
+      header: 'Who',
+      width: proportional(1.3, {minWidth: 140}),
+      renderCell: a => {
+        const w = actionWho(a);
+        return (
+          <HStack gap={2} vAlign="center">
+            <EntityAvatar id={w.id} name={w.name} />
+            <Text>{w.name}</Text>
+          </HStack>
+        );
+      },
+    },
+    {
       key: 'type',
       header: 'Type',
-      width: proportional(1.1, {minWidth: 130}),
+      width: proportional(1.1, {minWidth: 120}),
       renderCell: a => <Text weight="semibold">{a.type}</Text>,
     },
     {
       key: 'what_the_agent_did',
       header: 'What the agent did',
-      width: proportional(1.7, {minWidth: 190}),
+      width: proportional(1.7, {minWidth: 150}),
       // Six words at most (agent_did_short in the data).
       renderCell: a => <Text>{undone.includes(a.id) ? 'Undone by you' : a.agent_did_short}</Text>,
     },
@@ -54,7 +70,7 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'basis',
       header: 'Basis',
-      width: proportional(1.4, {minWidth: 160}),
+      width: proportional(1.4, {minWidth: 140}),
       renderCell: a => <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label={a.basis} />,
     },
     {
@@ -66,8 +82,8 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
     {
       key: 'id',
       header: '',
-      width: proportional(0.4, {minWidth: 48}),
-      // The row's menu sits in the top-right corner of the row.
+      width: proportional(0.4, {minWidth: 40}),
+      // The row's menu sits at the right, centred on the row like the rest of its content.
       renderCell: a => (
         <HStack hAlign="end">
         <MoreMenu
@@ -77,11 +93,13 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
           items={[
             {
               label: 'View',
+              icon: <Icon icon={ViewIcon} />,
               isDisabled: !a.about.person,
               onClick: () => a.about.person && onOpenPerson(a.about.person),
             },
             {
               label: 'Undo',
+              icon: <Icon icon={UndoIcon} />,
               isDisabled: a.status !== 'Approved' || undone.includes(a.id),
               onClick: () => {
                 setUndone([...undone, a.id]);
@@ -113,7 +131,7 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
         columns={columns}
         idKey="id"
         hasHover
-        verticalAlign="top"
+        verticalAlign="middle"
         emptyState={<EmptyState isCompact title="Nothing matches" description="Clear the search or the status filter." />}
       />
     </VStack>

@@ -104,3 +104,30 @@
 .astryx-layout-panel[aria-label='Budget impact'] {
   scrollbar-width: none !important;
 }
+
+/* Skeleton shimmer (Dave, 2026-12-01): a soft light band sweeps left to right across every loading block,
+   like most skeleton screens. Astryx's Skeleton only pulses, and only after 1 s, so this replaces its
+   animation through the documented skeleton class. The band is fixed to the window, so all blocks
+   share one sweep. People who ask for less motion get a still block. */
+.astryx-skeleton {
+  opacity: 1 !important;
+  background-color: color-mix(in srgb, var(--color-skeleton) 60%, var(--color-background-card));
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--color-background-card) 75%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200vw 100%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: pace-shimmer 1.4s ease-in-out infinite !important;
+  animation-delay: 0s !important;
+}
+@keyframes pace-shimmer {
+  from { background-position: -150vw 0; }
+  to { background-position: 50vw 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astryx-skeleton { animation: none !important; background-image: none; }
+}

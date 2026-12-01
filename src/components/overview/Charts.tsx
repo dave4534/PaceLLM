@@ -10,7 +10,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
-import {daily, DAYS, NOW_DAY, limitOverlay, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
+import {daily, DAYS, DEC_1, NOW_DAY, limitOverlay, dayLabel, decemberForecastUsd, forecastSeries, weekdayPaceUsd, weekendPaceUsd, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, usd} from '@/lib/format';
 import {statusColor} from '@/lib/status-colors';
@@ -82,15 +82,15 @@ export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'cen
 const wideTicks = [1, 8, 15, 22, 31, 38, 45, 52, 61];
 export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limitUsd: number}) {
   const last = daily[daily.length - 1];
-  const {rows, crossing, novPassed} = limitOverlay(limitUsd);
+  const {rows, crossing, novPassed, decLimit} = limitOverlay(limitUsd);
   const cumulative = mode === 'cumulative';
-  const peak = Math.max(limitUsd, ...rows.map(r => r.forecastCumulative ?? r.cumulative ?? 0));
+  const peak = Math.max(decLimit, ...rows.map(r => r.forecastCumulative ?? r.cumulative ?? 0));
   const top = cumulative ? Math.ceil((peak * 1.05) / 20000) * 20000 : ('auto' as const);
   return (
     <VStack gap={2}>
       <VisuallyHidden as="p">
         {cumulative
-          ? `Line chart against the ${usd(limitUsd)} monthly limit. November reached ${usd(last.cumulative)} by ${last.label}${novPassed ? `, passing the limit on ${novPassed.label}` : ''}. Budgets reset on Dec 1. The forecast for December is ${usd(decemberForecastUsd)}. ${crossing ? `It passes the limit on ${crossing.label}.` : 'It stays under the limit.'}`
+          ? `Line chart against the ${usd(limitUsd)} monthly limit. November reached ${usd(last.cumulative)} by ${last.label}${novPassed ? `, passing the limit on ${novPassed.label}` : ''}. Budgets reset on Dec 1, so the limit line steps up by another ${usd(limitUsd)} there. The forecast adds ${usd(decemberForecastUsd)} in December. ${crossing ? `It passes December's limit on ${crossing.label}.` : 'It stays under the limit.'}`
           : `Line chart of consumption per day. The latest day, ${last.label}, was ${usd(last.daily)}. The forecast is ${usd(weekdayPaceUsd)} a weekday and ${usd(weekendPaceUsd)} a weekend day.`}
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={280} initialDimension={{width: 720, height: 280}}>
@@ -107,18 +107,12 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
           <Tooltip content={<ForecastTip mode={mode} />} cursor={{stroke: grid}} />
           <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          {cumulative && <ReferenceLine y={limitUsd} stroke={ink} strokeDasharray="2 3" />}
-          {/* Budgets reset on Dec 1: November's forecast runs to Nov 30, December's starts again at $0.
-              Dashed blue while under the limit, red once past it. */}
-          {cumulative ? (
-            <>
-              <Line type="linear" dataKey="novForecast" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-              <Line type="linear" dataKey="decUnder" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-              {crossing && <Line type="linear" dataKey="decOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
-            </>
-          ) : (
-            <Line type="linear" dataKey="forecastDaily" stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
-          )}
+          {cumulative && <ReferenceLine x={DEC_1} stroke="none" label={{value: 'Budgets reset', position: 'insideTopLeft', ...labelStyle}} />}
+          {/* The monthly limit, stepping up when budgets reset on Dec 1. */}
+          {cumulative && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
+          {/* One dashed line: blue until the forecast passes December's limit, red from there on. */}
+          <Line type="linear" dataKey={cumulative ? 'forecastUnder' : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
+          {cumulative && crossing && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
         </ComposedChart>
       </ResponsiveContainer>
       <Legend
@@ -170,9 +164,9 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
           ))}
         </BarChart>
       </ResponsiveContainer>
-      {/* One line, centred (Dave, 2026-12-01): each provider's logo in its segment's colour, then its share.
+      {/* One line, on the left like the rest of the stat (Dave, 2026-12-01): each provider's logo in its segment's colour, then its share.
           The names are in the tooltip and the screen reader summary, so the row fits a narrow stat card. */}
-      <HStack gap={3} wrap="nowrap" hAlign="center">
+      <HStack gap={3} wrap="nowrap" hAlign="start">
         {parts.map((p, i) => (
           <HintTooltip key={p.name} content={`${p.name} ${p.share}%`} hasHoverIndication={false}>
             <HStack gap={1} vAlign="center">

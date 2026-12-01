@@ -529,7 +529,10 @@ export const paceTheme = {
     },
     "token": {
       "base": {
-        "paddingBlockEnd": "2px"
+        "fontSize": "14px",
+        "lineHeight": "17px",
+        "height": "auto",
+        "padding": "3px 5px 2px 5px"
       }
     }
   },

@@ -13,12 +13,11 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useRouter} from 'next/navigation';
-import {firstName, groupNamesOf, people, personName, type BudgetRow} from '@/lib/data';
+import {alertSentTo, firstName, groupNamesOf, people, personName, type BudgetRow} from '@/lib/data';
 import {viewPerson} from '@/lib/engine';
 import {useBudgets} from '@/lib/store';
-import {explain} from '@/lib/explain';
 import {percent, tokens, usd} from '@/lib/format';
-import {ChevronIcon} from '../icons';
+import {ChevronIcon, InfoIcon, WarningIcon} from '../icons';
 import {Consumed} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -89,6 +88,16 @@ export function PersonDetail({
   const consumed = s.consumedUsd;
   const left = Math.max(eff.limitUsd - consumed, 0);
   const action = eff.action;
+  // "Near limit" is only shown once an alert was really sent to this person.
+  const alertSent = alertSentTo(personId, eff.id);
+  const banner =
+    s.status === 'Blocked'
+      ? {variant: 'red' as const, icon: WarningIcon, text: `Blocked by ${s.blocking.map(b => b.name).join(' and ') || eff.name}. Access resumes Dec 1.`}
+      : s.status === 'Exceeded'
+        ? {variant: 'red' as const, icon: WarningIcon, text: `Over the limit at ${s.consumedPercent}%. Monitor only, so access continues.`}
+        : s.status === 'Near limit' && alertSent
+          ? {variant: 'orange' as const, icon: WarningIcon, text: `Near the limit at ${s.consumedPercent}%. ${who} got the ${alertSent.at_percent}% alert.`}
+          : null;
 
   const own: OwnRow[] = [
     {id: eff.id, level: levelOf(eff), budget: eff, applies: true, consumed},
@@ -98,7 +107,7 @@ export function PersonDetail({
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
-    {key: 'level', header: 'Priority', width: proportional(0.75, {minWidth: 74})},
+    {key: 'level', header: 'Priority', width: proportional(0.9, {minWidth: 104})},
     {
       key: 'name',
       header: 'Name',
@@ -190,13 +199,19 @@ export function PersonDetail({
             <VStack gap={6} maxWidth={880}>
               <Card>
                 <VStack gap={3}>
+                  <Text type="label" color="secondary">
+                    Effective budget
+                  </Text>
+                  {/* Same inline banner as Overall consumption on Overview, in the status colour. */}
+                  {banner && (
+                    <Card variant={banner.variant} padding={3}>
+                      <HStack gap={2} vAlign="center">
+                        <Icon icon={banner.icon} />
+                        <Text weight="medium">{banner.text}</Text>
+                      </HStack>
+                    </Card>
+                  )}
                   <HStack gap={2} vAlign="center" wrap="wrap">
-                    <Text type="label" color="secondary">
-                      Effective budget
-                    </Text>
-                    <Token size="sm" label={s.status} color={s.status === 'Blocked' ? 'red' : 'default'} />
-                  </HStack>
-                  <HStack gap={2} vAlign="end" wrap="wrap">
                     <Text type="display-3" hasTabularNumbers>
                       {usd(eff.limitUsd)}
                     </Text>
@@ -210,20 +225,23 @@ export function PersonDetail({
                     status={s.status}
                     caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
                   />
-                  <Text>{explain(personId, s, eff)}</Text>
-                  {s.blocking.length > 0 && (
-                    <Text weight="semibold">
-                      Blocked by {s.blocking.map(b => b.name).join(' and ')}. Access
-                      resumes Dec 1.
-                    </Text>
-                  )}
                 </VStack>
               </Card>
 
               <VStack gap={3}>
                 <VStack gap={1}>
-                  <Heading level={2}>Own limit: only one applies</Heading>
-                  <Text color="secondary">The first level with a limit wins and replaces the rest.</Text>
+                  <HStack gap={1} vAlign="center">
+                    <Heading level={2}>Own limit</Heading>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      isIconOnly
+                      icon={<Icon icon={InfoIcon} />}
+                      label="About own limit"
+                      tooltip="The first level with a limit wins and replaces the rest."
+                    />
+                  </HStack>
+                  <Text color="secondary">Only one applies</Text>
                 </VStack>
                 <HStack gap={1} vAlign="center" wrap="wrap">
                   {ORDER.map((label, i) => (
@@ -244,10 +262,18 @@ export function PersonDetail({
               {shared.length > 0 && (
                 <VStack gap={3}>
                   <VStack gap={1}>
-                    <Heading level={2}>Shared budgets: all apply at once</Heading>
-                    <Text color="secondary">
-                      {who}&apos;s usage counts toward every shared budget of their groups, on top of their own limit.
-                    </Text>
+                    <HStack gap={1} vAlign="center">
+                      <Heading level={2}>Shared budgets</Heading>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        isIconOnly
+                        icon={<Icon icon={InfoIcon} />}
+                        label="About shared budgets"
+                        tooltip={`${who}'s usage counts toward every shared budget of their groups, on top of their own limit.`}
+                      />
+                    </HStack>
+                    <Text color="secondary">All apply at once</Text>
                   </VStack>
                   <Table data={shared} columns={sharedColumns} idKey="id" />
                 </VStack>

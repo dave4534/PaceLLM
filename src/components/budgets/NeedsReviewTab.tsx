@@ -14,7 +14,7 @@ import {useToast} from '@astryxdesign/core/Toast';
 import {ChipIcon} from '../chip';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
-import {InfoIcon, MoreIcon, SlackIcon} from '../icons';
+import {AmountIcon, DeclineIcon, InfoIcon, MoreIcon, SlackIcon, SnoozeIcon, ViewIcon} from '../icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 const kindLabel = {
@@ -71,8 +71,9 @@ export function NeedsReviewTab({
         const who = firstName(r.requester);
         return (
           <Card key={r.id}>
-            <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
-              <VStack gap={2}>
+            <VStack gap={2}>
+              {/* Top line: who, what kind, when on the left; the actions on the right, centred on this line (Dave, 2026-12-01). */}
+              <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
                 {/* Who, what kind, when: three items split by a large bullet. */}
                 <HStack gap={2} vAlign="center" wrap="wrap">
                   <EntityAvatar id={r.requester} name={name} />
@@ -88,53 +89,52 @@ export function NeedsReviewTab({
                   </Text>
                   <Text color="secondary">{timeAgo(r.created_at)}</Text>
                 </HStack>
-                <Heading level={3}>{question(r)}</Heading>
-                <Text color="secondary">&ldquo;{r.reason}&rdquo;</Text>
-                <HStack gap={2} wrap="wrap">
-                  <Token size="sm" color="blue" icon={<ChipIcon icon={InfoIcon} />} label={escalationReason(r)} />
+                <HStack gap={2} vAlign="center">
+                  <Button
+                    variant="approve"
+                    label="Approve"
+                    onClick={() => {
+                      onDecide(r.id);
+                      toast({
+                        body:
+                          r.type === 'transfer' && r.to
+                            ? `${usd(r.amount_usd)} moved from ${who} to ${firstName(r.to)} until Dec 1.`
+                            : r.type === 'more_for_group'
+                              ? `${groupName(r)} raised by ${usd(r.amount_usd)} until Dec 1.`
+                              : r.type === 'raise_budget'
+                                ? `${groupName(r)} · Shared raised by ${usd(r.amount_usd)} a month from Dec 1.`
+                                : r.type === 'new_budget'
+                                  ? `Added a ${usd(r.amount_usd)} monthly budget for ${groupName(r)} from Dec 1.`
+                                  : `Approved: ${usd(r.amount_usd)} more for ${who} until Dec 1.`,
+                      });
+                    }}
+                  />
+                  <Button
+                    label="Follow up on Slack"
+                    icon={<Icon icon={SlackIcon} />}
+                    onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
+                  />
+                  <MoreMenu
+                    label={`More actions for ${who}'s request`}
+                    icon={<Icon icon={MoreIcon} />}
+                    variant="secondary"
+                    alignment="end"
+                    items={[
+                      {label: 'Approve a different amount', icon: <Icon icon={AmountIcon} />, onClick: () => toast({body: 'This step comes with the edit budget screens.'})},
+                      {label: `View ${who}'s budgets`, icon: <Icon icon={ViewIcon} />, onClick: () => onOpenPerson(r.requester)},
+                      {label: 'Snooze 1 day', icon: <Icon icon={SnoozeIcon} />, onClick: () => { onDecide(r.id); toast({body: `Snoozed until tomorrow.`}); }},
+                      {type: 'divider'},
+                      {label: 'Decline', icon: <Icon icon={DeclineIcon} />, variant: 'destructive', onClick: () => { onDecide(r.id); toast({body: `Declined. ${who} was told in Slack.`}); }},
+                    ]}
+                  />
                 </HStack>
-              </VStack>
-              <HStack gap={2} vAlign="center">
-                <Button
-                  variant="approve"
-                  label="Approve"
-                  onClick={() => {
-                    onDecide(r.id);
-                    toast({
-                      body:
-                        r.type === 'transfer' && r.to
-                          ? `${usd(r.amount_usd)} moved from ${who} to ${firstName(r.to)} until Dec 1.`
-                          : r.type === 'more_for_group'
-                            ? `${groupName(r)} raised by ${usd(r.amount_usd)} until Dec 1.`
-                            : r.type === 'raise_budget'
-                              ? `${groupName(r)} · Shared raised by ${usd(r.amount_usd)} a month from Dec 1.`
-                              : r.type === 'new_budget'
-                                ? `Added a ${usd(r.amount_usd)} monthly budget for ${groupName(r)} from Dec 1.`
-                                : `Approved: ${usd(r.amount_usd)} more for ${who} until Dec 1.`,
-                    });
-                  }}
-                />
-                <Button
-                  label="Follow up on Slack"
-                  icon={<Icon icon={SlackIcon} />}
-                  onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
-                />
-                <MoreMenu
-                  label={`More actions for ${who}'s request`}
-                  icon={<Icon icon={MoreIcon} />}
-                  variant="secondary"
-                  alignment="end"
-                  items={[
-                    {label: 'Approve a different amount', onClick: () => toast({body: 'This step comes with the edit budget screens.'})},
-                    {label: 'Ask the manager', onClick: () => toast({body: `Asked ${personName(r.approver)} in Slack.`})},
-                    {label: `View ${who}'s budgets`, onClick: () => onOpenPerson(r.requester)},
-                    {label: 'Snooze 1 day', onClick: () => { onDecide(r.id); toast({body: `Snoozed until tomorrow.`}); }},
-                    {type: 'divider'},
-                    {label: 'Decline', variant: 'destructive', onClick: () => { onDecide(r.id); toast({body: `Declined. ${who} was told in Slack.`}); }},
-                  ]}
-                />
               </HStack>
-            </HStack>
+              <Heading level={3}>{question(r)}</Heading>
+              <Text color="secondary">&ldquo;{r.reason}&rdquo;</Text>
+              <HStack gap={2} wrap="wrap">
+                <Token size="sm" color="blue" icon={<ChipIcon icon={InfoIcon} />} label={escalationReason(r)} />
+              </HStack>
+            </VStack>
           </Card>
         );
       })}
