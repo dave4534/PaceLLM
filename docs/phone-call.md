@@ -19,7 +19,7 @@ The budget agent can phone the admin and go through every request in Needs revie
 | `CALL_KEY` | A made-up password. Calls only start from a browser that opened the site once with `?call=<CALL_KEY>` (secret) |
 | `ANTHROPIC_API_KEY` | Already used by Pace Assistant; also reads the call transcript |
 
-No phone number or key lives in this repo. A change to these settings needs a redeploy.
+No phone number or key lives in this repo. A change to these settings needs a redeploy. Paste the key with ElevenLabs' "Copy to Clipboard": a key copied from the masked list arrives as dots and the call fails.
 
 ## Safety
 
