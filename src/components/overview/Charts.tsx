@@ -84,8 +84,14 @@ export function UsageChart({mode, limitUsd}: {mode: 'cumulative' | 'daily'; limi
   return <ConsumptionChart name="the company" series={limitOverlay(limitUsd)} mode={mode} />;
 }
 
-// One bar split into parts, for the Consumed this month stat: providers in a fixed colour order.
-export const splitColors = [line, 'var(--color-data-categorical-orange, #EB6E00)', 'var(--color-data-categorical-purple, #6B1EFD)'];
+// One bar split into parts, for the Consumed this month stat. Each provider keeps its logo's colour
+// (Dave, 2026-12-01): Claude orange, ChatGPT purple, Gemini dark blue. Any other part falls back to gray.
+export const providerColors: Record<string, string> = {
+  Anthropic: 'var(--color-data-categorical-orange, #EB6E00)',
+  OpenAI: 'var(--color-data-categorical-purple, #6B1EFD)',
+  Google: 'var(--color-data-blue-4, #004CBC)',
+};
+const colorOfPart = (name: string) => providerColors[name] ?? ink;
 export function SplitBar({parts, label}: {parts: {name: string; share: number}[]; label: string}) {
   const row = Object.fromEntries(parts.map(p => [p.name, p.share]));
   return (
@@ -96,7 +102,7 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
           <XAxis type="number" hide domain={[0, parts.reduce((s, p) => s + p.share, 0)]} />
           <YAxis type="category" hide />
           {parts.map((p, i) => (
-            <Bar key={p.name} dataKey={p.name} stackId="split" fill={splitColors[i % splitColors.length]} stroke="var(--color-background-card, #fff)" strokeWidth={2} isAnimationActive={false} radius={i === 0 ? [4, 0, 0, 4] : i === parts.length - 1 ? [0, 4, 4, 0] : 0} />
+            <Bar key={p.name} dataKey={p.name} stackId="split" fill={colorOfPart(p.name)} stroke="var(--color-background-card, #fff)" strokeWidth={2} isAnimationActive={false} radius={i === 0 ? [4, 0, 0, 4] : i === parts.length - 1 ? [0, 4, 4, 0] : 0} />
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -106,7 +112,7 @@ export function SplitBar({parts, label}: {parts: {name: string; share: number}[]
         {parts.map((p, i) => (
           <HintTooltip key={p.name} content={`${p.name} ${p.share}%`} hasHoverIndication={false}>
             <HStack gap={1} vAlign="center">
-              <ProviderMark name={p.name} color={splitColors[i % splitColors.length]} />
+              <ProviderMark name={p.name} color={colorOfPart(p.name)} />
               <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">
                 {p.share}%
               </Text>
