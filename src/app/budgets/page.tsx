@@ -20,6 +20,7 @@ import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {CheatSheetIcon, PlusIcon} from '@/components/icons';
 import {CheatSheet} from '@/components/budgets/CheatSheet';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
+import {HeaderSearch} from '@/components/budgets/HeaderSearch';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
 import {ResolvedTab} from '@/components/budgets/ResolvedTab';
@@ -60,6 +61,7 @@ export default function BudgetsPage() {
                 <Text color="secondary">All budgets reset Dec 1 · Amounts in USD</Text>
               </VStack>
               <HStack gap={2} vAlign="center">
+                <HeaderSearch />
                 {/* The cheat sheet: a glossary of terms and how to read a person's limits (Dave, 2026-12-01). */}
                 <Button
                   label="Cheat sheet"
