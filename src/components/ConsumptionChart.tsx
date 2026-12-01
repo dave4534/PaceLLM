@@ -5,10 +5,10 @@
 // parts off (the Now line, the reset label, the limit, the legend) but never draws its own chart.
 //
 // One continuous line from Nov 1: solid to now, then dashed for the forecast. The dotted limit steps up when
-// budgets reset on Dec 1. Each step is labelled with its own month's limit ("$2,000 for Nov", "+$2,000 for Dec"),
-// so the step never reads as a bigger limit (Dave, 2026-12-01: "$5,000 on Dec 1?"). The forecast is blue until it passes December's limit and red from there on.
+// budgets reset on Dec 1. No words sit on the limit line and no "Budgets reset" label (Dave, 2026-12-01):
+// the sentence above the chart and the December tooltip say what the step means. The forecast is blue until it passes December's limit and red from there on.
 // Recharts with Astryx data tokens, as in Astryx's dashboard template (its chart package is not released yet).
-import {Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
+import {Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -35,7 +35,7 @@ function niceTop(peak: number): number {
   return Math.ceil(peak / step) * step;
 }
 
-export type ConsumptionChartParts = {now?: boolean; reset?: boolean; limit?: boolean; legend?: boolean};
+export type ConsumptionChartParts = {now?: boolean; limit?: boolean; legend?: boolean};
 
 export function ConsumptionChart({
   name,
@@ -51,7 +51,7 @@ export function ConsumptionChart({
   height?: number;
   show?: ConsumptionChartParts;
 }) {
-  const parts = {now: true, reset: true, limit: true, legend: true, ...show};
+  const parts = {now: true, limit: true, legend: true, ...show};
   const {rows, crossing, novPassed, decLimit, limitUsd, decemberUsd} = series;
   const cumulative = mode === 'cumulative';
   const withLimit = cumulative && parts.limit && limitUsd > 0;
@@ -82,15 +82,8 @@ export function ConsumptionChart({
           <Tooltip content={<ConsumptionTip rows={rows} mode={mode} series={series} />} cursor={{stroke: grid}} />
           {parts.now && <ReferenceLine x={NOW_DAY} stroke={ink} strokeDasharray="2 3" label={{value: 'Now', position: 'top', ...labelStyle}} />}
           <Area type="linear" dataKey={mode} stroke={line} strokeWidth={2} fill="url(#consumed-fill)" dot={false} isAnimationActive={false} connectNulls={false} />
-          {cumulative && parts.reset && <ReferenceLine x={DEC_1} stroke="none" label={{value: 'Budgets reset', position: 'insideBottomLeft', ...labelStyle}} />}
           {/* The monthly limit, stepping up when budgets reset on Dec 1. */}
           {withLimit && <Line type="stepAfter" dataKey="limit" stroke={ink} strokeWidth={1.5} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />}
-          {withLimit && (
-            <ReferenceDot x={12} y={limitUsd} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).nov, position: 'top', ...labelStyle}} />
-          )}
-          {withLimit && (
-            <ReferenceDot x={DEC_1 + 10} y={decLimit} r={0} fill="none" stroke="none" label={{value: limitLabels(limitUsd).dec, position: 'top', ...labelStyle}} />
-          )}
           {/* One dashed line: blue until the forecast passes December's limit, red from there on. */}
           <Line type="linear" dataKey={cumulative ? (withLimit ? 'forecastUnder' : 'forecastCumulative') : 'forecastDaily'} stroke={line} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
           {over && <Line type="linear" dataKey="forecastOver" stroke={alarm} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />}
@@ -109,9 +102,6 @@ export function ConsumptionChart({
     </VStack>
   );
 }
-
-// The words on the limit's two steps. scripts/check-consistency.ts checks both name the same monthly limit.
-export const limitLabels = (limitUsd: number) => ({nov: `${usd(limitUsd)} for Nov`, dec: `+${usd(limitUsd)} for Dec`});
 
 function ConsumptionTip({active, label, rows, mode, series}: {active?: boolean; payload?: unknown[]; label?: number; rows: ConsumptionRow[]; mode: 'cumulative' | 'daily'; series: ConsumptionSeries}) {
   if (!active) return null;

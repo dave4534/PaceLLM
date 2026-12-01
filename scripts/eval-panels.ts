@@ -18,7 +18,6 @@ import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
 import {limitSuggestion} from '../src/lib/recommend';
 import {budgetConsumption, personConsumption} from '../src/lib/forecast';
-import {limitLabels} from '../src/components/ConsumptionChart';
 import type {ConsumptionSeries} from '../src/lib/overview';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
@@ -147,15 +146,14 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
 }
 
 // ---- the consumption chart (Dave, 2026-12-01: "passes $2,000, but the limit adjusts to $5,000?") ----
-// Both steps of the dotted limit are labelled with the same monthly limit, and the sentence above the chart
-// names that limit and the day December passes it, as the line does.
+// The sentence above the chart names the monthly limit and the day December passes it, as the line does.
 async function chartProblems(page: Page, series: ConsumptionSeries): Promise<string[]> {
   if (!(series.limitUsd > 0)) return [];
   const problems: string[] = [];
   const svg = await page.evaluate(() => document.querySelector('.pace-side-panel svg.recharts-surface')?.textContent ?? '');
-  const labels = limitLabels(series.limitUsd);
-  if (!svg.includes(labels.nov)) problems.push(`chart has no "${labels.nov}" label on the limit`);
-  if (!svg.includes(labels.dec)) problems.push(`chart has no "${labels.dec}" label on December's step`);
+  // No words on the limit line and no "Budgets reset" (Dave, 2026-12-01: "it just creates a lot of problems").
+  if (/ for (Nov|Dec)\b/.test(svg)) problems.push('chart has words on the limit line (removed, Dave 2026-12-01)');
+  if (/Budgets reset/.test(svg)) problems.push('chart shows "Budgets reset" (removed, Dave 2026-12-01)');
   const text = await panelText(page);
   if (!text.includes(`The ${usd(series.limitUsd)} limit starts again Dec 1`)) problems.push(`chart sentence does not name the ${usd(series.limitUsd)} limit`);
   if (series.crossing && !text.includes(`pass it on ${series.crossing.label}`)) problems.push(`chart sentence should say December passes it on ${series.crossing.label}`);
