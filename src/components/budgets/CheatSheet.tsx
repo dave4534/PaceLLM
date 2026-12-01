@@ -11,20 +11,18 @@ import {StackItem} from '@astryxdesign/core/Stack';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
-import {Token} from '@astryxdesign/core/Token';
 import {Icon} from '@astryxdesign/core/Icon';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useUi, type CheatTab} from '@/lib/ui';
 import {percent, usd} from '@/lib/format';
 import {EntityAvatar} from '@/components/EntityAvatar';
-import {Consumed} from './parts';
-import {ORDER} from './PersonDetail';
+import {ProgressBar} from '@astryxdesign/core/ProgressBar';
+import {usageVariant} from '@/lib/status-colors';
 import {
   ActionIcon,
   AllAtOnceIcon,
   BlocksFirstIcon,
-  ChevronIcon,
   EffectiveIcon,
   HardCapIcon,
   HighestIcon,
@@ -74,159 +72,84 @@ function Glossary() {
   );
 }
 
-// ---- Limit breakdown: an abstract person, laid out like the person page ----
+// ---- Limit breakdown: an abstract person, laid out like the person page (Dave, 2026-12-01) ----
+// Only avatars and bars, with one blue note per section. Illustration only, not product data.
 
-// One example person in Group A and Group B. Illustration only, not product data.
 const USED = 200;
-type Own = {id: string; name: string; tag: string; limit: number; action: 'Monitor' | 'Block'; kind: 'group' | 'org'; applies: boolean};
-const OWN: Own[] = [
-  {id: 'cheat-group-a', name: 'Group A', tag: 'Group', limit: 500, action: 'Monitor', kind: 'group', applies: true},
-  {id: 'cheat-group-b', name: 'Group B', tag: 'Group', limit: 300, action: 'Block', kind: 'group', applies: false},
-  {id: 'org', name: 'Org default', tag: 'Default', limit: 400, action: 'Block', kind: 'org', applies: false},
+// Own limits: the same usage against each limit. The first row is the one that applies.
+const OWN: {id: string; kind: 'group' | 'org'; limit: number}[] = [
+  {id: 'cheat-group-a', kind: 'group', limit: 500},
+  {id: 'cheat-group-b', kind: 'group', limit: 300},
+  {id: 'org', kind: 'org', limit: 400},
 ];
-type Shared = {id: string; name: string; consumed: number; limit: number; action: 'Monitor' | 'Block'; first: boolean};
-const SHARED: Shared[] = [
-  {id: 'cheat-group-a', name: 'Group A · Shared', consumed: 2200, limit: 4000, action: 'Monitor', first: false},
-  {id: 'cheat-group-b', name: 'Group B · Shared', consumed: 1700, limit: 2000, action: 'Block', first: true},
+const SHARED: {id: string; consumed: number; limit: number}[] = [
+  {id: 'cheat-group-a', consumed: 2200, limit: 4000},
+  {id: 'cheat-group-b', consumed: 1700, limit: 2000},
 ];
-const WINNER = OWN.find(o => o.applies)!;
 
-function Section({title, subtitle, how, children}: {title: string; subtitle: string; how: string; children: ReactNode}) {
+function Section({title, note, children}: {title: string; note: string; children: ReactNode}) {
   return (
     <VStack gap={3}>
-      <VStack gap={1}>
-        <Heading level={3}>{title}</Heading>
-        <Text color="secondary">{subtitle}</Text>
-      </VStack>
-      {children}
+      <Heading level={3}>{title}</Heading>
       <Card variant="blue" padding={3}>
-        <Text>{how}</Text>
+        <Text>{note}</Text>
       </Card>
+      {children}
     </VStack>
   );
 }
 
-function Row({avatar, name, tags, bar}: {avatar: ReactNode; name: ReactNode; tags?: ReactNode; bar: ReactNode}) {
+function Bar({label, value}: {label: string; value: number}) {
+  return <ProgressBar label={`${label}: ${value}% consumed`} isLabelHidden value={Math.min(value, 100)} variant={usageVariant(value)} />;
+}
+
+function BarRow({avatar, label, value}: {avatar: ReactNode; label: string; value: number}) {
   return (
-    <HStack gap={3} vAlign="start">
+    <HStack gap={3} vAlign="center">
       {avatar}
       <StackItem size="fill">
-        <VStack gap={1}>
-          <HStack gap={2} vAlign="center" wrap="wrap">
-            {name}
-            {tags}
-          </HStack>
-          {bar}
-        </VStack>
+        <Bar label={label} value={value} />
       </StackItem>
     </HStack>
   );
 }
 
 function Breakdown() {
-  const winnerPercent = percent(USED, WINNER.limit);
+  const winner = OWN[0];
   return (
     <VStack gap={6}>
-      <Text color="secondary">
-        How to read a person&apos;s details. An example person in Group A and Group B, both with their own and a shared budget.
-      </Text>
-
-      <Section
-        title="Effective budget"
-        subtitle="What limits this person now"
-        how="The amount comes from the one own limit that applies. Here, Group A's."
-      >
+      <Section title="Effective budget" note="What limits this person now. The amount comes from the own limit that applies.">
         <Card>
           <VStack gap={3}>
-            <HStack gap={2} vAlign="center" wrap="wrap">
-              <Text type="display-3" hasTabularNumbers>
-                {usd(WINNER.limit)}
-              </Text>
-              <Text color="secondary">per month · {WINNER.action}</Text>
-            </HStack>
-            <Consumed
-              name="Example effective budget"
-              percent={winnerPercent}
-              caption={`${usd(USED)} of ${usd(WINNER.limit)} consumed · From ${WINNER.name}`}
-            />
+            <Text type="display-3" hasTabularNumbers>
+              {usd(winner.limit)}
+            </Text>
+            <Bar label="Example effective budget" value={percent(USED, winner.limit)} />
           </VStack>
         </Card>
       </Section>
 
-      <Section
-        title="Own limit"
-        subtitle="Only one applies"
-        how="The priority order picks one. Group limits come third, so the highest group, Group A, wins. The rest are replaced."
-      >
-        <HStack gap={1} vAlign="center" wrap="wrap">
-          {ORDER.map((label, i) => (
-            <HStack key={label} gap={1} vAlign="center">
-              <Token
-                size="sm"
-                color={i === 2 ? 'blue' : 'default'}
-                label={`${i + 1} ${label}`}
-                description={i === 2 ? 'This level applies' : undefined}
-              />
-              {i < ORDER.length - 1 && <Icon icon={ChevronIcon} size="xsm" color="tertiary" />}
-            </HStack>
-          ))}
-        </HStack>
+      <Section title="Own limit" note="Only one applies. The priority order picks it, here the top one. The rest are replaced.">
         <VStack gap={4}>
-          {OWN.map(o => (
-            <Row
-              key={o.name}
-              avatar={<EntityAvatar id={o.id} kind={o.kind} name={o.name} />}
-              name={
-                <Text weight={o.applies ? 'semibold' : 'normal'} color={o.applies ? 'primary' : 'secondary'}>
-                  {o.name}
-                </Text>
-              }
-              tags={
-                <>
-                  <Token size="sm" label={o.tag} />
-                  {!o.applies && (
-                    <Text type="supporting" color="secondary">
-                      Replaced by {WINNER.name}
-                    </Text>
-                  )}
-                </>
-              }
-              bar={
-                <Consumed
-                  name={o.name}
-                  percent={percent(USED, o.limit)}
-                  caption={`${usd(USED)} / ${usd(o.limit)} · ${o.action} at limit`}
-                />
-              }
+          {OWN.map((o, i) => (
+            <BarRow
+              key={o.id}
+              avatar={<EntityAvatar id={o.id} kind={o.kind} name={`Own limit ${i + 1}`} />}
+              label={`Own limit ${i + 1}`}
+              value={percent(USED, o.limit)}
             />
           ))}
         </VStack>
       </Section>
 
-      <Section
-        title="Shared budgets"
-        subtitle="All apply at once"
-        how="This person's usage counts toward both, on top of the own limit. Each stops at its own limit, so Group B's may block first."
-      >
+      <Section title="Shared budgets" note="All apply at once. Usage counts toward each, and each stops at its own limit.">
         <VStack gap={4}>
-          {SHARED.map(s => (
-            <Row
-              key={s.name}
-              avatar={<EntityAvatar id={s.id} kind="group" name={s.name} />}
-              name={<Text weight="semibold">{s.name}</Text>}
-              tags={
-                <>
-                  <Token size="sm" label="Shared" />
-                  {s.first && <Token size="sm" color="red" label="Blocks first" />}
-                </>
-              }
-              bar={
-                <Consumed
-                  name={s.name}
-                  percent={percent(s.consumed, s.limit)}
-                  caption={`${usd(s.consumed)} / ${usd(s.limit)} · ${s.action} at limit`}
-                />
-              }
+          {SHARED.map((s, i) => (
+            <BarRow
+              key={s.id}
+              avatar={<EntityAvatar id={s.id} kind="group" name={`Shared budget ${i + 1}`} />}
+              label={`Shared budget ${i + 1}`}
+              value={percent(s.consumed, s.limit)}
             />
           ))}
         </VStack>
