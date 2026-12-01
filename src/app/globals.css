@@ -130,3 +130,105 @@
 @media (prefers-reduced-motion: reduce) {
   .astryx-skeleton { animation: none !important; background-image: none; }
 }
+
+/* Designer's walkthrough (src/components/walkthrough). Astryx has no floating, draggable guide,
+   so only its frame lives here: where it sits, the ring around the face, the step dashes and the
+   scrolling text. Everything inside is Astryx. Listed in docs/composed-parts.md. */
+.pace-wt {
+  position: fixed;
+  z-index: 60;
+  left: 32px;
+  bottom: 32px;
+}
+.pace-wt-face {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-background-surface);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.pace-wt-face:active { cursor: grabbing; }
+.pace-wt-face img { pointer-events: none; }
+.pace-wt-face:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+/* A rainbow ring runs around the face until the guide is opened. */
+.pace-wt-face[data-attention='true'] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-background-surface), var(--color-background-surface)) padding-box,
+    conic-gradient(from var(--pace-wt-angle), #ff5f6d, #ffc371, #47e891, #3ec9ff, #8b6cff, #ff5f6d) border-box;
+  animation: pace-wt-spin 3s linear infinite;
+}
+@property --pace-wt-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes pace-wt-spin {
+  to { --pace-wt-angle: 360deg; }
+}
+.pace-wt-panel {
+  position: absolute;
+  bottom: 74px;
+  left: 0;
+  display: flex;
+  width: 360px;
+  max-width: calc(100vw - 16px);
+}
+.pace-wt-panel[data-below='true'] { top: 74px; bottom: auto; }
+.pace-wt-panel[data-align='right'] { right: 0; left: auto; }
+.pace-wt-panel > * {
+  /* The card fits the room beside the face; only its text scrolls. */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: inherit;
+  min-height: 0;
+}
+.pace-wt-panel > * > * { flex: 1 1 auto; min-height: 0; }
+.pace-wt-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.pace-wt-steps {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pace-wt-steps li { flex: 1; display: flex; }
+.pace-wt-dash {
+  flex: 1;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--color-border-emphasized), var(--color-border-emphasized)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+.pace-wt-dash[data-active='true'] {
+  /* Pace yellow 85, the same as the primary button (themes/pace/pace.theme.ts). Thicker too,
+     so the current step doesn't rely on colour alone. */
+  background-image: linear-gradient(#f8d36a, #f8d36a);
+  background-size: 100% 6px;
+  border-radius: 3px;
+}
+.pace-wt-dash:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pace-wt-face[data-attention='true'] { animation: none; }
+}
