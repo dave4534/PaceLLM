@@ -202,6 +202,16 @@ export const walkthroughSteps: WalkthroughStep<PlaceId>[] = [
         icon: regular(Lightbulb),
         text: 'Understand user needs around the conflict resolution model and the budget form more thoroughly. The form is very specific to each company, and could offer a much wider range of options than it does now.',
       },
+      {
+        icon: regular(MagnifyingGlass),
+        text: 'Get a deeper view of the user’s biggest challenges with usage, and iterate on different ways to solve them at scale.',
+      },
+    ],
+  },
+  {
+    title: 'Thank you',
+    body: [
+      'Thanks for joining me on this journey! I hope you have a great {timeOfDay}, and I really look forward to hearing any thoughts or feedback :)',
     ],
   },
 ];

@@ -210,19 +210,32 @@
 }
 .pace-wt-steps li { flex: 1; display: flex; }
 .pace-wt-dash {
+  position: relative;
   flex: 1;
   height: 16px;
   padding: 0;
   border: 0;
-  background: linear-gradient(var(--color-border-emphasized), var(--color-border-emphasized)) center / 100% 3px no-repeat;
+  background: none;
   cursor: pointer;
 }
-.pace-wt-dash[data-active='true'] {
-  /* Pace yellow 85, the same as the primary button (themes/pace/pace.theme.ts). Thicker too,
-     so the current step doesn't rely on colour alone. */
-  background-image: linear-gradient(#f8d36a, #f8d36a);
-  background-size: 100% 6px;
-  border-radius: 3px;
+/* Each step is a rounded 3 px line, centred in a 16 px tall target. */
+.pace-wt-dash::before {
+  content: '';
+  position: absolute;
+  inset: 6.5px 0;
+  border-radius: 999px;
+  background: var(--color-border-emphasized);
+}
+.pace-wt-dash[data-active='true']::before {
+  /* Pace yellow 85, the same as the primary button (themes/pace/pace.theme.ts). */
+  background: #f8d36a;
+}
+/* A bullet's icon: 2 px more room before its text, and 1 px lower to sit on the first line (Dave, 2026-12-01). */
+.pace-wt-bullet-icon {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+  margin-right: 2px;
 }
 .pace-wt-dash:focus-visible {
   outline: 2px solid var(--color-text-primary);
