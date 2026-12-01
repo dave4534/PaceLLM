@@ -2,7 +2,6 @@
 
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Grid} from '@astryxdesign/core/Grid';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -17,7 +16,8 @@ import {useBudgets} from '@/lib/store';
 import {escalationReason, firstName, groups, personName, timeAgo, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {AmountIcon, DeclineIcon, MoreIcon, PhoneIcon, SlackIcon, SnoozeIcon, SparkleIcon, ViewIcon} from '../icons';
-import {useAssistant} from '@/assistant/store';
+import {useState} from 'react';
+import {CallAgentDialog} from './CallAgentDialog';
 import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -58,7 +58,13 @@ export function NeedsReviewTab({
 }) {
   const toast = useToast();
   const {budgets} = useBudgets();
-  const {callAbout} = useAssistant();
+  const [callOpen, setCallOpen] = useState(false);
+  const [callKey, setCallKey] = useState(0);
+  // "Agent suggests" starts where the action buttons start (Dave, 2026-12-01), so it takes their width.
+  const [actionsWidth, setActionsWidth] = useState<number | undefined>(undefined);
+  const measure = (el: HTMLElement | null) => {
+    if (el && el.offsetWidth !== actionsWidth) setActionsWidth(el.offsetWidth);
+  };
 
   if (items.length === 0) {
     return (
@@ -70,8 +76,20 @@ export function NeedsReviewTab({
   }
 
   return (
-    <VStack gap={3}>
-      <Heading level={2}>Needs your decision ({items.length})</Heading>
+    // 24 px from the heading to the first request and between requests (Dave, 2026-12-01).
+    <VStack gap={6}>
+      <HStack hAlign="between" vAlign="center" gap={3}>
+        <Heading level={2}>Needs your decision ({items.length})</Heading>
+        <Button
+          label="Set up call agent"
+          icon={<Icon icon={PhoneIcon} />}
+          onClick={() => {
+            setCallKey(k => k + 1);
+            setCallOpen(true);
+          }}
+        />
+      </HStack>
+      <CallAgentDialog key={callKey} items={items} isOpen={callOpen} onClose={() => setCallOpen(false)} />
       {items.map(r => {
         const name = personName(r.requester);
         const who = firstName(r.requester);
@@ -95,7 +113,7 @@ export function NeedsReviewTab({
                   </Text>
                   <Text color="secondary">{timeAgo(r.created_at)}</Text>
                 </HStack>
-                <HStack gap={2} vAlign="center">
+                <HStack ref={measure} gap={2} vAlign="center">
                   <Button
                     label="Follow up on Slack"
                     icon={<Icon icon={SlackIcon} />}
@@ -117,15 +135,6 @@ export function NeedsReviewTab({
                     items={[
                       {label: 'Approve a different amount', icon: <Icon icon={AmountIcon} />, onClick: () => toast({body: 'This step comes with the edit budget screens.'})},
                       {label: `View ${who}'s budgets`, icon: <Icon icon={ViewIcon} />, onClick: () => onOpenPerson(r.requester)},
-                      {
-                        label: 'Call me about this',
-                        icon: <Icon icon={PhoneIcon} />,
-                        onClick: () => {
-                          void callAbout(r.id).then(res =>
-                            toast({body: res.ok ? 'The budget agent is calling you now.' : (res.error ?? "The call didn't start.")}),
-                          );
-                        },
-                      },
                       {label: 'Snooze 1 day', icon: <Icon icon={SnoozeIcon} />, onClick: () => { onDecide(r.id); toast({body: `Snoozed until tomorrow.`}); }},
                       {type: 'divider'},
                       {label: 'Decline', icon: <Icon icon={DeclineIcon} />, variant: 'destructive', onClick: () => { onDecide(r.id); toast({body: `Declined. ${who} was told in Slack.`}); }},
@@ -133,26 +142,38 @@ export function NeedsReviewTab({
                   />
                 </HStack>
               </HStack>
-              <Heading level={3}>{question(r)}</Heading>
-              {/* Three key-value items (Dave, 2026-12-01): the reason, why it needs Alex, and the agent's suggestion. */}
-              {/* One row of three equal columns, 24 px apart. */}
-              <Grid columns={3} gap={6}>
-                <MetadataList label={{position: 'top'}}>
-                  <MetadataListItem label="Reason">
-                    <Text>&ldquo;{r.reason}&rdquo;</Text>
-                  </MetadataListItem>
-                </MetadataList>
-                <MetadataList label={{position: 'top'}}>
-                  <MetadataListItem label="Needs you because">
-                    <Text>{escalationReason(r)}</Text>
-                  </MetadataListItem>
-                </MetadataList>
-                <MetadataList label={{position: 'top'}}>
-                  <MetadataListItem label="Agent suggests" icon={<Icon icon={SparkleIcon} />}>
-                    <Text>{recommend(r, budgets).text}</Text>
-                  </MetadataListItem>
-                </MetadataList>
-              </Grid>
+              {/* 12 px from the question to the key-value items; each item at most 100 px wide (Dave, 2026-12-01). */}
+              <VStack gap={3}>
+                <Heading level={3}>{question(r)}</Heading>
+                <HStack hAlign="between" vAlign="start" gap={6}>
+                  <HStack gap={6} vAlign="start">
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Reason">
+                        <VStack maxWidth={100}>
+                          <Text>&ldquo;{r.reason}&rdquo;</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Needs you because">
+                        <VStack maxWidth={100}>
+                          <Text>{escalationReason(r)}</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                  </HStack>
+                  {/* Starts under "Follow up on Slack". */}
+                  <VStack width={actionsWidth}>
+                    <MetadataList label={{position: 'top'}}>
+                      <MetadataListItem label="Agent suggests" icon={<Icon icon={SparkleIcon} />}>
+                        <VStack maxWidth={100}>
+                          <Text>{recommend(r, budgets).text}</Text>
+                        </VStack>
+                      </MetadataListItem>
+                    </MetadataList>
+                  </VStack>
+                </HStack>
+              </VStack>
             </VStack>
           </Card>
         );

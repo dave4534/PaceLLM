@@ -83,8 +83,15 @@ async function decide(lines: {role: string; message?: string | null}[]): Promise
 
 /** How the call is going, and once it ends, what the admin decided. */
 export async function GET(req: Request) {
-  const id = new URL(req.url).searchParams.get('id') ?? '';
+  const params = new URL(req.url).searchParams;
   const e = env();
+  // The setup dialog asks whether calls are connected and which number rings, shown masked.
+  if (params.has('info')) {
+    const ready = Boolean(e.apiKey && e.agentId && e.numberId && e.to && e.key);
+    const to = (e.to ?? '').replace(/\s/g, '');
+    return Response.json({ready, number: to.length > 4 ? `${to.slice(0, 4)} ••• ${to.slice(-4)}` : null});
+  }
+  const id = params.get('id') ?? '';
   if (!e.apiKey || !/^[\w-]+$/.test(id)) return Response.json({error: 'Unknown call.'}, {status: 400});
   const res = await fetch(`${XI}/conversations/${id}`, {headers: {'xi-api-key': e.apiKey}, cache: 'no-store'});
   if (!res.ok) return Response.json({status: 'ringing' satisfies CallStatus});
