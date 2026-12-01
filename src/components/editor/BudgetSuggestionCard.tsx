@@ -3,7 +3,7 @@
 // One suggested budget under "Suggested rules" on New budget. Every card there is this component,
 // fed by budgetSuggestions() in src/lib/suggestions.ts, so they all look and read the same.
 // Composed from Astryx parts (listed in docs/composed-parts.md): who it is for, the amount in large type,
-// a chip for each setting, then a light gray note with one solid blue sparkle saying why it is suggested.
+// a chip for each setting, then a light gray note with a dark gray light bulb saying why it is suggested.
 import {ClickableCard} from '@astryxdesign/core/ClickableCard';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -15,7 +15,7 @@ import {usd} from '@/lib/format';
 import type {BudgetSuggestion} from '@/lib/suggestions';
 import {EntityAvatar} from '../EntityAvatar';
 import {ChipIcon} from '../chip';
-import {ActionIcon, BellIcon, PerUserIcon, SparkleSoloFillIcon} from '../icons';
+import {ActionIcon, BellIcon, PerUserIcon, SuggestedIcon} from '../icons';
 
 export function BudgetSuggestionCard({suggestion: s, onUse}: {suggestion: BudgetSuggestion; onUse: (s: BudgetSuggestion) => void}) {
   return (
@@ -47,7 +47,7 @@ export function BudgetSuggestionCard({suggestion: s, onUse}: {suggestion: Budget
         </VStack>
         <Card variant="muted" padding={3}>
           <HStack gap={2} vAlign="start">
-            <Icon icon={SparkleSoloFillIcon} size="sm" color="blue" />
+            <Icon icon={SuggestedIcon} size="sm" color="secondary" />
             <Text>{s.why}</Text>
           </HStack>
         </Card>
