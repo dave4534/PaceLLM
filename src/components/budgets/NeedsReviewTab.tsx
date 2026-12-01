@@ -217,7 +217,7 @@ export function NeedsReviewTab({
           }}
         />
       </HStack>
-      <CallAgentDialog key={callKey} items={items} isOpen={callOpen} onClose={() => setCallOpen(false)} />
+      <CallAgentDialog key={callKey} count={items.length} isOpen={callOpen} onClose={() => setCallOpen(false)} />
       <Table data={items} columns={columns} idKey="id" hasHover verticalAlign="middle" />
     </VStack>
   );
