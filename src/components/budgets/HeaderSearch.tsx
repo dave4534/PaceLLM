@@ -74,6 +74,8 @@ export function HeaderSearch() {
           closing the palette puts focus back here, which would open it again (Dave, 2026-12-01). */}
       {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens. */}
       <VStack
+        // A click opens the palette without focusing the field first, so its keyboard focus ring never flashes.
+        onMouseDown={e => e.preventDefault()}
         onClick={() => setOpen(true)}
         height={32}
         width={200}
