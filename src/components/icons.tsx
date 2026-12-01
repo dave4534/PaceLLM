@@ -72,7 +72,7 @@ function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
   return Filled;
 }
 
-function regular(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
+export function regular(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
   const Regular = (props: SVGProps<SVGSVGElement>) => (
     <Glyph weight="regular" {...(props as object)} />
   );

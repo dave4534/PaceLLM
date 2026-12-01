@@ -22,6 +22,7 @@ import {useResizable} from '@astryxdesign/core/Resizable';
 import {nav, SparkleIcon} from './icons';
 import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
 
 // Menu names follow the wireframes. Only Overview and Budgets open;
 // the rest show a hover state and do nothing (Dave's call).
@@ -99,6 +100,7 @@ export function Shell({children}: {children: ReactNode}) {
         }
       />
     </AppShell>
+    <WalkthroughHost openAssistant={() => setAssistantOpen(true)} />
     </AssistantProvider>
   );
 }
