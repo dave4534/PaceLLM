@@ -6,7 +6,7 @@ Regenerate everything with `python3 data/generate.py` (Python 3, no packages). N
 
 ## The story the data tells
 
-Many employees belong to several groups, like their department and a cross-team project, each with its own budget, and FinOps needs every group's true monthly usage. Thanksgiving week, 40% of the company is out and limits go unused, while Jill's campaign agent loops unattended until her own budget blocks it. Back on Monday, Alex must explain to FinOps why Jill was stopped and others weren't, which groups ran hot or cold, and set December's limits without surprising anyone.
+Many employees belong to several groups, like their department and a cross-team project, each with its own budget, and FinOps needs every group's true monthly usage. Thanksgiving week, 40% of the company is out and limits go unused, while Jill's campaign agent loops unattended until her own budget blocks it. Meanwhile, nobody ever set a company default model for Claude Code, so its Nov 24 update quietly moved 140 engineers from Sonnet 5.5 to Opus 5.5: the same work, 33% more per request, and no budget or model rule notices (based on the real Claude Code 2.1.280 update of Sep 23, 2026). Back on Monday, Alex must explain to FinOps why Jill was stopped and others weren't, which groups ran hot or cold, and set December's limits without surprising anyone.
 
 ## Today
 
@@ -77,7 +77,7 @@ Ids tell you what something is: `p_` a person, `g_` a group, `b_` a budget, `a_`
 
 ## Budgets at a glance
 
-- **Everyone:** Org default $50 per person (Block). Everyone · Shared $40,000 (Monitor), Exceeded at 111%. It went over in November's last week, and December is forecast to go over around Dec 18.
+- **Everyone:** Org default $50 per person (Block). Everyone · Shared $40,000 (Monitor), Exceeded at 118%. It went over on Nov 23, and December is forecast to go over around Dec 16 (Claude Code on Opus included).
 - **Engineering:** $150 per person.
 - **Design:** $80 per person.
 - **Data science:** $250 per person, plus a $15,000 shared pool (Block), Near limit at 96%.

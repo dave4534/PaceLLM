@@ -262,6 +262,23 @@ for (const b of budgets) {
   if (Math.abs(sum - leftCompany.limits_usd) > 0.01) fail('Left the company', `limits add up to ${sum}, not ${leftCompany.limits_usd}`);
 }
 
+// Overview banner: "Claude Code switched N people to Opus. Each request costs X% more, which would pass the limit on D."
+{
+  const ts = kpis.tool_default_switch;
+  const org = JSON.parse(readFileSync(join(root, 'data/org.json'), 'utf8')) as {models: {id: string; price_per_million: {input: number}}[]};
+  const price = (id: string) => org.models.find(m => m.id === id)?.price_per_million.input ?? 0;
+  const pct = Math.floor(100 * (price(ts.to_model) / price(ts.from_model) - 1));
+  if (pct !== ts.cost_per_request_change_percent) fail('Opus banner', `prices say +${pct}% a request, the banner says +${ts.cost_per_request_change_percent}%`);
+  const moved = new Set<string>();
+  for (const f of readdirSync(join(root, 'data')).filter(f => f.startsWith('usage_daily_'))) {
+    const rows = JSON.parse(readFileSync(join(root, 'data', f), 'utf8')) as {records?: unknown[]} | unknown[];
+    for (const r of (Array.isArray(rows) ? rows : rows.records ?? []) as {date: string; owner: string; source: string; model: string; cost_usd: number}[])
+      if (r.source === ts.source && r.model === ts.to_model && r.date >= ts.since && r.cost_usd > 0 && r.owner.startsWith('p_')) moved.add(r.owner);
+  }
+  if (moved.size !== ts.people) fail('Opus banner', `the usage shows ${moved.size} people on ${ts.to_model} in Claude Code, the banner says ${ts.people}`);
+  if (!limitOverlay(40000).crossing) fail('Opus banner', 'the banner says December passes the limit, the forecast says it stays under');
+}
+
 if (failures.length) {
   console.error(`Consistency check failed: ${failures.length} problem${failures.length === 1 ? '' : 's'}\n`);
   for (const f of failures.slice(0, 60)) console.error(`  ✗ ${f}`);

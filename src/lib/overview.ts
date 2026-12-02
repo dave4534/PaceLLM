@@ -20,6 +20,19 @@ type Kpis = {
   idle_people: number;
   people_blocked_by_day: {date: string; people_blocked: number}[];
   consumed_by_day_usd: {date: string; usd: number}[];
+  tool_default_switch: ToolSwitch;
+};
+// Claude Code's own default moved from Sonnet to Opus on Nov 24 (Dave, 2026-12-02): nobody had set a company
+// default, so the same work now costs a third more per request. `data/generate.py` tells the story.
+export type ToolSwitch = {
+  source: string;
+  from_model: string;
+  to_model: string;
+  since: string;
+  people: number;
+  cost_per_request_change_percent: number;
+  weekday_usd_before: number;
+  extra_usd_since: number;
 };
 
 export const kpis = kpisJson as unknown as Kpis;
@@ -27,6 +40,7 @@ export const kpis = kpisJson as unknown as Kpis;
 const providerNames: Record<string, string> = {anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google'};
 const modelNames: Record<string, string> = {
   'claude-sonnet-5-5': 'Claude Sonnet 5.5',
+  'claude-opus-5-5': 'Claude Opus 5.5',
   'claude-haiku-5-5': 'Claude Haiku 5.5',
   'gpt-5': 'GPT-5',
   'gpt-5-mini': 'GPT-5 mini',
@@ -133,8 +147,16 @@ const novWeekend = avg(normal.filter(d => isWeekend(d.day)));
 const octTotal = (groupsSummary as {group: string; consumed_usd_by_month: Record<string, number>}[]).find(g => g.group === 'g_everyone')?.consumed_usd_by_month['2026-10'] ?? 0;
 const octWeekday = octTotal / (22 + 9 * (novWeekend / novWeekday));
 export const growthPercent = octWeekday > 0 ? Math.round((novWeekday / octWeekday - 1) * 100) : 0;
-export const weekdayPaceUsd = Math.round(novWeekday * (1 + growthPercent / 100));
-export const weekendPaceUsd = Math.round(novWeekend * (1 + growthPercent / 100));
+// The normal week above is from before Nov 24, so it still has Claude Code on Sonnet. From Nov 24 the same
+// Claude Code work costs more on Opus, and the forecast adds that (weekends at a quarter, like the data's week).
+export const toolSwitch = kpis.tool_default_switch;
+export const modelName = (id: string) => modelNames[id] ?? id;
+const switchWeekday = toolSwitch.weekday_usd_before * (toolSwitch.cost_per_request_change_percent / 100);
+const withGrowth = (base: number, extra: number) => Math.round((base + extra) * (1 + growthPercent / 100));
+export const weekdayPaceUsd = withGrowth(novWeekday, switchWeekday);
+export const weekendPaceUsd = withGrowth(novWeekend, switchWeekday / 4);
+// What a weekday would cost with Claude Code back on Sonnet, for the banner's "Switch to Sonnet".
+export const switchWeekdayUsd = weekdayPaceUsd - withGrowth(novWeekday, 0);
 export const paceUsd = weekdayPaceUsd;
 type SeriesRow = {day: number; label: string; cumulative?: number; daily?: number; forecastCumulative?: number; forecastDaily?: number};
 // One continuous line (Dave, 2026-11-30, again 2026-12-01): the dashed forecast picks up exactly where the solid
@@ -208,6 +230,7 @@ export const topGroups: Ranked[] = (groupsSummary as {group: string; name: strin
 
 const providerOf: Record<string, string> = {
   'claude-sonnet-5-5': 'Anthropic',
+  'claude-opus-5-5': 'Anthropic',
   'claude-haiku-5-5': 'Anthropic',
   'gpt-5': 'OpenAI',
   'gpt-5-mini': 'OpenAI',

@@ -62,6 +62,7 @@ MODELS = [
     {"id": "gpt-5", "name": "GPT-5", "provider": "openai", "price_per_million": {"input": 1.25, "cached_input": 0.125, "output": 10.0}},
     {"id": "gpt-5-mini", "name": "GPT-5 mini", "provider": "openai", "price_per_million": {"input": 0.25, "cached_input": 0.025, "output": 2.0}},
     {"id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5", "provider": "anthropic", "price_per_million": {"input": 3.0, "cached_input": 0.3, "output": 15.0}},
+    {"id": "claude-opus-5-5", "name": "Claude Opus 5.5", "provider": "anthropic", "price_per_million": {"input": 4.0, "cached_input": 0.4, "output": 20.0}},
     {"id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "provider": "anthropic", "price_per_million": {"input": 1.0, "cached_input": 0.1, "output": 5.0}},
     {"id": "gemini-2-5-pro", "name": "Gemini 2.5 Pro", "provider": "google", "price_per_million": {"input": 1.25, "cached_input": 0.31, "output": 10.0}},
     {"id": "gemini-2-5-flash", "name": "Gemini 2.5 Flash", "provider": "google", "price_per_million": {"input": 0.3, "cached_input": 0.075, "output": 2.5}},
@@ -70,7 +71,7 @@ MODELS = [
 ]
 MODEL = {m["id"]: m for m in MODELS}
 # Average cost of one request, used to turn dollars into request counts.
-COST_PER_REQUEST = {"gpt-5": 0.03, "gpt-5-mini": 0.006, "claude-sonnet-5-5": 0.05, "claude-haiku-5-5": 0.015,
+COST_PER_REQUEST = {"gpt-5": 0.03, "gpt-5-mini": 0.006, "claude-sonnet-5-5": 0.05, "claude-opus-5-5": 0.0667, "claude-haiku-5-5": 0.015,
                     "gemini-2-5-pro": 0.03, "gemini-2-5-flash": 0.006, "mistral-medium-3": 0.008, "mistral-small-3": 0.002}
 
 # Sources: everything a usage record can come from. Tools are used by people through their login.
@@ -80,6 +81,7 @@ SOURCES = [
     {"id": "claude", "name": "Claude", "type": "chatbot", "models": ["claude-sonnet-5-5", "claude-haiku-5-5"]},
     {"id": "gemini", "name": "Gemini", "type": "chatbot", "models": ["gemini-2-5-pro", "gemini-2-5-flash"]},
     {"id": "cursor", "name": "Cursor", "type": "copilot", "models": ["claude-sonnet-5-5", "gpt-5"]},
+    {"id": "claude_code", "name": "Claude Code", "type": "copilot", "models": ["claude-sonnet-5-5", "claude-opus-5-5"]},
     {"id": "copilot", "name": "GitHub Copilot", "type": "copilot", "models": ["gpt-5-mini", "claude-haiku-5-5"]},
     {"id": "a_log_summarizer", "name": "Log summarizer agent", "type": "agent", "owner": {"group": "g_platform"}, "models": ["claude-sonnet-5-5"]},
     {"id": "a_code_review", "name": "Code review agent", "type": "agent", "owner": {"person": "p_ava"}, "models": ["claude-sonnet-5-5"]},
@@ -97,6 +99,28 @@ SOURCES = [
 for _s in SOURCES:
     _s.setdefault("created_at", "2026-06-01")
 SOURCE = {s["id"]: s for s in SOURCES}
+
+# The Opus story (Dave, 2026-12-02): nobody set a company default model for Claude Code, so each person got
+# the tool's own default. Its Nov 24 update made that default Opus 5.5 instead of Sonnet 5.5. The same work
+# now costs a third more per request ($4 vs $3 per million input tokens), and no model rule saw it coming.
+# Based on the real Claude Code 2.1.280 update (Sep 23, 2026), moved to Nov 24 for this story.
+TOOL_SWITCH = {"source": "claude_code", "from_model": "claude-sonnet-5-5", "to_model": "claude-opus-5-5",
+               "since": dt.date(2026, 11, 24), "people": 140}
+CLAUDE_CODE_USERS = set()   # filled in main(): 140 engineers who code with Claude Code every day
+
+
+def tool_model(src_id, day):
+    """Claude Code's own default: Sonnet until the update, Opus after it."""
+    if src_id != TOOL_SWITCH["source"]:
+        return None
+    return TOOL_SWITCH["to_model"] if day >= TOOL_SWITCH["since"] else TOOL_SWITCH["from_model"]
+
+
+def tool_uplift(src_id, day):
+    """The same work costs more on the new default model."""
+    m = tool_model(src_id, day)
+    return COST_PER_REQUEST[m] / COST_PER_REQUEST[TOOL_SWITCH["from_model"]] if m else 1.0
+
 
 DEPT_SOURCES = {
     "Engineering": [("cursor", 0.6), ("claude", 0.4)],
@@ -488,6 +512,8 @@ def source_split(pid, dept, rng):
         return [("cursor", 0.35), ("claude", 0.25)]  # plus her code review agent, planned separately
     if pid == "p_jonas":
         return [("claude", 0.6), ("chatgpt", 0.4)]
+    if pid in CLAUDE_CODE_USERS:
+        return [("claude_code", 0.75), ("cursor", 0.15), ("claude", 0.1)]
     return DEPT_SOURCES[dept]
 
 
@@ -582,7 +608,7 @@ def simulate(world, people, vacationers, plans_people, plans_sources, extra_budg
             pool[b["id"]] += allowed
             if b["action"] == "block" and active(b, day) and pool[b["id"]] >= b["limit_usd"] and b["id"] not in pool_ran_out:
                 pool_ran_out[b["id"]] = iso(day)
-        model = model_for(src_id, "%s|%s|%s" % (owner, src_id, iso(day)))
+        model = tool_model(src_id, day) or model_for(src_id, "%s|%s|%s" % (owner, src_id, iso(day)))
         cpr = COST_PER_REQUEST[model]
         tin, tcache, tout = tokens_for(allowed, model)
         rec = {"date": iso(day), "owner": owner, "source": src_id, "model": model,
@@ -696,6 +722,16 @@ def main():
     leave_days = [3, 5, 6, 9, 10, 12, 13, 16, 17, 19, 23, 24, 26, 27]
     LEAVERS = {pid: dt.date(2026, 11, d) for pid, d in zip(sorted(lrng.sample(pool, len(leave_days))), leave_days)}
 
+    # 140 engineers code with Claude Code every day: people who work all month, outside the shared pools.
+    crng = random.Random(SEED + 11)
+    cc_pool = sorted(pid for pid in gen_ids if world.people[pid]["department"] == "Engineering"
+                     and world.people[pid]["employment"] == "employee" and pid not in LEAVERS and pid not in vacationers
+                     and world.groups_on(pid, DAYS[0]) and not world.member(pid, "g_platform", DAYS[0]))
+    CLAUDE_CODE_USERS.update(crng.sample(cc_pool, TOOL_SWITCH["people"]))
+    # They code with it all day, so they use most of their $150 (about $4 a working day on Claude Code before the update).
+    for pid in sorted(CLAUDE_CODE_USERS):
+        f_of[pid] = crng.uniform(0.5, 0.7)
+
     # Requests approved by the agent become expiring overrides (decided before the run from planned spend).
     def build_plans(scale):
         plans = {}
@@ -706,16 +742,16 @@ def main():
                 daily = named_plan(pid, vacationers)
             else:
                 eff, _, _ = world.effective(pid, DAYS[0])
-                grp = "ds" if world.member(pid, "g_datasci", DAYS[0]) else (
+                grp = "cc" if pid in CLAUDE_CODE_USERS else "ds" if world.member(pid, "g_datasci", DAYS[0]) else (
                     "platform" if world.member(pid, "g_platform", DAYS[0]) else (
                         "sales" if world.member(pid, "g_salesmkt", DAYS[0]) else "rest"))
                 daily = spread(f_of[pid] * eff["limit_usd"] * scale[grp], pid, vacationers, end=LEAVERS.get(pid))
-            plans[pid] = [[(s, amt * w) for s, w in split] for amt in daily]
+            plans[pid] = [[(s, amt * w * tool_uplift(s, DAYS[i])) for s, w in split] for i, amt in enumerate(daily)]
         # Ava's code review agent counts as hers; Jonas's eval key counts as his (planned with the sources).
         return plans
 
-    scale = {"ds": 0.75, "platform": 0.55, "sales": 0.9, "rest": 0.55}
-    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 44400.0}  # 111% of the $40,000 Everyone · Shared limit
+    scale = {"ds": 0.75, "platform": 0.55, "sales": 0.9, "rest": 0.55, "cc": 1.0}
+    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 47000.0}  # 118% of the $40,000 Everyone · Shared limit (raised from 111% for Claude Code's 140 heavy users, Dave 2026-12-02)
     world_people = people
     src_plans = source_plans(rng, vacationers)
     extra = []
@@ -1121,6 +1157,22 @@ def own_status(b, person_row):
     return "Within budget"
 
 
+def tool_switch_summary(recs):
+    t = TOOL_SWITCH
+    since = iso(t["since"])
+    moved = sorted({r["owner"]["person"] for r in recs if r["source"] == t["source"] and r["model"] == t["to_model"]
+                    and r["date"] >= since and r["cost_usd"] > 0 and "person" in r["owner"]})
+    after = [r for r in recs if r["source"] == t["source"] and r["date"] >= since]
+    # Claude Code's cost on a normal working day before the update (no Thanksgiving), for the forecast.
+    normal = [d for d in DAYS if d.weekday() < 5 and d < t["since"] and d not in THANKSGIVING]
+    before = sum(r["cost_usd"] for r in recs if r["source"] == t["source"] and dt.date.fromisoformat(r["date"]) in normal)
+    return {"source": t["source"], "from_model": t["from_model"], "to_model": t["to_model"], "since": since,
+            "people": len(moved),
+            "cost_per_request_change_percent": int(100 * (COST_PER_REQUEST[t["to_model"]] / COST_PER_REQUEST[t["from_model"]] - 1)),
+            "weekday_usd_before": money(before / len(normal)),
+            "extra_usd_since": money(sum(r["cost_usd"] for r in after) * (1 - COST_PER_REQUEST[t["from_model"]] / COST_PER_REQUEST[t["to_model"]]))}
+
+
 def build_summaries(world, people, res, past, budgets):
     mtd = res["mtd"]
     recs = res["records"]
@@ -1298,6 +1350,8 @@ def build_summaries(world, people, res, past, budgets):
         "people_blocked_by_day": res["blocked_people_by_day"],
         "consumed_by_day_usd": [{"date": iso(d), "usd": money(sum(r["cost_usd"] for r in recs if r["date"] == iso(d)))} for d in DAYS],
         # People who left this month: each one's monthly limit at the time, still held because they stay in groups.
+        # Claude Code's default moved to Opus on Nov 24: who it moved, and what each request costs now.
+        "tool_default_switch": tool_switch_summary(recs),
         "left_company": {"people": world.leavers, "count": len(world.leavers),
                          "limits_usd": money(sum(x["limit_usd"] for x in world.leavers))},
     }
@@ -1399,6 +1453,9 @@ def verify(world, people, res, summaries, budgets, requests):
     c.append(("Data science pool near limit", ds["status"] == "Near limit", "%s%%" % ds["consumed_percent"]))
     c.append(("Needs your decision = 6", sum(1 for r in requests if r["status"] == "needs_your_decision") == 6, ""))
     k = summaries["kpis"]
+    ts = k["tool_default_switch"]
+    c.append(("Story: Claude Code moved 140 people to Opus on Nov 24", ts["people"] == TOOL_SWITCH["people"]
+              and ts["cost_per_request_change_percent"] == 33, "%s people, +%s%% a request, +$%d since" % (ts["people"], ts["cost_per_request_change_percent"], ts["extra_usd_since"])))
     c.append(("KPIs", k["blocked_requests"] > 0, "$%d this month, %s%% vs Oct, %s blocked requests, %s%% hit a limit"
               % (k["consumed_this_month_usd"], k["consumed_vs_last_month_percent"], k["blocked_requests"], k["hit_a_limit_percent"])))
     return c

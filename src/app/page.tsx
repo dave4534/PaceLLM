@@ -24,6 +24,7 @@ import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} 
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
 import {ArrowRightIcon, CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
+import {ToolSwitchBanner} from '@/components/overview/ToolSwitchBanner';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The date ranges on offer. Only "This month" has real mock data behind it.
@@ -40,6 +41,8 @@ export default function OverviewPage() {
   const {budgets, byId} = useBudgets();
   const ui = useUi();
   const [mode, setMode] = useState<'cumulative' | 'daily'>('cumulative');
+  // Whether Alex pressed "Switch to Sonnet" on the banner this session.
+  const [isSwitched, setSwitched] = useState(false);
 
   const everyone = byId.get('b_everyone_shared');
   const consumed = kpis.consumed_this_month_usd;
@@ -141,6 +144,9 @@ export default function OverviewPage() {
             </VStack>
           ) : (
           <VStack gap={5}>
+            {/* 1 column: the one thing the system caught that no budget rule could (Dave, 2026-12-02). */}
+            <ToolSwitchBanner crossingLabel={crossing?.label ?? null} limitUsd={limit} isSwitched={isSwitched} onSwitch={setSwitched} />
+
             {/* Stats: one shared tile, four equal columns across the page. */}
             <Grid columns={{minWidth: 170, max: 4, repeat: 'fit'}} gap={3}>
               <StatTile label="Consumed this month" value={usd(consumed)} detail={`≈ ${tokens(consumed)} tokens`} change={change}>
