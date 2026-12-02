@@ -25,7 +25,7 @@ import {usd} from '@/lib/format';
 import {draftFrom, emptyDraft, targetName, toRow, type Draft} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
-import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, modelName, projectedUsd, switchWeekdayUsd, toolSwitch, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
+import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, modelName, projectedUsd, switchDecemberUsd, switchWeekdayUsd, toolSwitch, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
 import {briefToDraft, closestName, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
@@ -370,7 +370,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
           exceeded: usd(exceeded(s.budgets).usd),
           decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared limit`,
-          claudeCodeSwitch: `Nobody set a company default model for Claude Code, so each person gets the tool's own default. Its ${toolSwitch.since} update made that ${modelName(toolSwitch.to_model)} instead of ${modelName(toolSwitch.from_model)} for ${toolSwitch.people} engineers. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request: ${usd(toolSwitch.extra_usd_since)} extra since then, about ${usd(switchWeekdayUsd)} a working day, already in the December forecast. No budget or model rule caught it, because the model is allowed and each person is still within their limit. The fix is the Overview banner's "Switch to Sonnet" (press it with pressControl), which sends Claude Code's requests to ${modelName(toolSwitch.from_model)} again.`,
+          claudeCodeSwitch: `Nobody set a company default model for Claude Code, so each person gets the tool's own default. Its ${toolSwitch.since} update made that ${modelName(toolSwitch.to_model)} instead of ${modelName(toolSwitch.from_model)} for ${toolSwitch.people} engineers. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request: ${usd(toolSwitch.extra_usd_since)} extra since then, about ${usd(switchWeekdayUsd)} a working day and ${usd(switchDecemberUsd)} more in December, already in the December forecast. No budget or model rule caught it, because the model is allowed and each person is still within their limit. The fix is the Overview banner's "Switch to Sonnet" (press it with pressControl), which sends Claude Code's requests to ${modelName(toolSwitch.from_model)} again.`,
           topGroups: topGroups.slice(0, 5).map(r => `${r.name} ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
           topAgents: topAgents.map(r => `${r.name} agent, owned by ${r.detail}: ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
         };

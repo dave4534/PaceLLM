@@ -11,7 +11,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {useToast} from '@astryxdesign/core/Toast';
 import {usd} from '@/lib/format';
-import {modelName, toolSwitch} from '@/lib/overview';
+import {modelName, switchDecemberUsd, toolSwitch} from '@/lib/overview';
 import {useAssistantDock} from '@/lib/assistant-dock';
 import {useAssistant} from '@/assistant/store';
 import {CheckCircleIcon, FlagIcon, SparkleIcon} from '@/components/icons';
@@ -22,8 +22,8 @@ const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('
 // Supporting text for someone who has never heard of this: 30 words at most (Dave, 2026-12-02).
 export const BANNER_MAX_WORDS = 30;
 export function bannerText(crossingLabel: string | null, limitUsd: number): string {
-  const head = `Claude Code had no company default, so its ${dayOf(toolSwitch.since)} update moved ${toolSwitch.people} engineers to ${short(toolSwitch.to_model)}. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request`;
-  return crossingLabel ? `${head}: December passes the ${usd(limitUsd)} limit on ${crossingLabel}.` : `${head}.`;
+  const head = `Claude Code had no company default, so its ${dayOf(toolSwitch.since)} update moved ${toolSwitch.people} engineers to ${short(toolSwitch.to_model)}. Same work, ${usd(switchDecemberUsd)} more in December`;
+  return crossingLabel ? `${head}, which passes the ${usd(limitUsd)} limit on ${crossingLabel}.` : `${head}.`;
 }
 
 export const SWITCH_LABEL = `Switch to ${short(toolSwitch.from_model)}`;

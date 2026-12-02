@@ -176,6 +176,12 @@ export const forecastSeries: SeriesRow[] = (() => {
 })();
 // December on its own, against the monthly limit.
 export const decemberForecastUsd = forecastSeries.filter(r => r.day >= DEC_1).reduce((t, r) => t + (r.forecastDaily ?? 0), 0);
+// What Claude Code on Opus adds to December: each forecast day's extra over the same day on Sonnet,
+// rounded to $100 for the banner ("$4,600 more in December").
+const switchWeekendUsd = weekendPaceUsd - withGrowth(novWeekend, 0);
+export const switchDecemberUsd = Math.round(
+  forecastSeries.filter(r => r.day >= DEC_1).reduce((t, r) => t + (isWeekend(r.day) ? switchWeekendUsd : switchWeekdayUsd), 0) / 100,
+) * 100;
 
 // Each group or org budget against its limit. Per-user budgets compare everyone's consumption with everyone's allowance.
 export type BudgetBar = {id: string; name: string; consumedUsd: number; limitUsd: number; percent: number; unusedUsd: number; overUsd: number; status: BudgetRow['status']; budget: BudgetRow};

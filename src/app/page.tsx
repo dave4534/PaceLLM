@@ -16,11 +16,11 @@ import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {percent, tokens, usd} from '@/lib/format';
-import {atRisk, budgetBars, byProvider, daily, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
+import {atRisk, budgetBars, byProvider, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {KindMark} from '@/components/budgets/parts';
-import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
+import {BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
 import {ArrowRightIcon, CalendarIcon, CustomizeIcon} from '@/components/icons';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
@@ -50,7 +50,6 @@ export default function OverviewPage() {
   const risky = atRisk(budgets);
   // Highest share of their budget first (Dave, 2026-12-01).
   const users = topUsers(budgets, 8).sort((a, z) => z.consumedUsd / (z.limitUsd || 1) - a.consumedUsd / (a.limitUsd || 1));
-  const last = daily[daily.length - 1];
   const over = exceeded(budgets);
   // Unused spend counts idle budgets only: people who consumed under 10% of theirs (Dave, 2026-12-01).
   const unused = kpis.idle_unused_usd;
@@ -251,14 +250,6 @@ export default function OverviewPage() {
                 </VStack>
               </Card>
             </Grid>
-
-            {/* 1 column: who was stopped, day by day. Click a day to open the blocked budgets. */}
-            <Card>
-              <VStack gap={3}>
-                <CardTitle title="People blocked per day" detail={`${last.blocked} on ${last.label}`} />
-                <BlockedChart onOpen={() => showStatus('Blocked')} />
-              </VStack>
-            </Card>
           </VStack>
           )}
         </LayoutContent>
