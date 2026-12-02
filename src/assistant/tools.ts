@@ -166,9 +166,9 @@ export const tools: ToolDef[] = [
     input_schema: obj(
       {
         label: str('The button text'),
-        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'filtered budgets']},
+        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'edit budget', 'filtered budgets']},
         person: str('For go "person": the person\'s name'),
-        budget: str('For go "budget": the budget name'),
+        budget: str('For go "budget" or "edit budget": the budget name'),
         status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit'], description: 'For go "filtered budgets"'},
       },
       ['label', 'go'],

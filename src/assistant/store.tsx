@@ -541,6 +541,10 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           const {budget: b, close} = findBudget(text('budget'));
           if (!b) return noBudget(text('budget'), close);
           next = {label, name: 'openBudget', input: {budget: b.name}};
+        } else if (go === 'edit budget') {
+          const {budget: b, close} = findBudget(text('budget'));
+          if (!b) return noBudget(text('budget'), close);
+          next = {label, name: 'draftEdit', input: {budget: b.name}};
         } else if (go === 'filtered budgets') {
           next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
         } else if (['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget'].includes(go)) {
