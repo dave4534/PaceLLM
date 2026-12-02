@@ -162,11 +162,12 @@ export const tools: ToolDef[] = [
   {
     name: 'suggestNext',
     description:
-      'Put a "take me there" button under your answer. Pressing it opens the place where Alex can act on or see what you talked about, without asking you again. Label: a short action, verb first, 30 characters at most, for example "Review 7 requests", "See 16 blocked budgets", "Open Maya\'s details", "Open Platform squad · Shared".',
+      'Put a "take me there" button under your answer. Pressing it opens the place where Alex can act on or see what you talked about, without asking you again. Call it twice (two buttons) only when Alex has a real choice between two ways forward. Label: a short action, verb first, 30 characters at most, for example "Review 7 requests", "See 16 blocked budgets", "Open Maya\'s details", "Open Platform squad · Shared".',
     input_schema: obj(
       {
         label: str('The button text'),
-        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'edit budget', 'filtered budgets']},
+        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'edit budget', 'draft new budget', 'filtered budgets']},
+        request: str('For go "draft new budget": what the new budget should be, in plain words, for example "a shared budget of $100 a month for Design"'),
         person: str('For go "person": the person\'s name'),
         budget: str('For go "budget" or "edit budget": the budget name'),
         status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit'], description: 'For go "filtered budgets"'},

@@ -45,7 +45,7 @@ export type Item =
       cards: Card[];
       suggestion?: string;
       // A "take me there" button: runs one navigation tool when pressed, with no model call.
-      next?: Next;
+      next?: Next[];
       state: 'working' | 'done' | 'stopped' | 'error';
       startedAt: number;
       offline?: boolean;
@@ -452,7 +452,8 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         if (!d.limit) return {ok: false, error: 'The request has no monthly amount. Ask Alex how much.'};
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
         const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
-        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own: tell Alex in one sentence that this budget already exists and ask whether to change it to the new amount instead, offering that as a suggestNext "edit budget" button.`, existing: existing.name};
+        const other = g ? s.budgets.find(b => b.source !== 'override' && b.type !== d.type && b.groupIds.includes(g.id)) : undefined;
+        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared' : 'per-user'} budget is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
         u.closePanels();
         u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
@@ -553,6 +554,10 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           const {budget: b, close} = findBudget(text('budget'));
           if (!b) return noBudget(text('budget'), close);
           next = {label, name: 'draftEdit', input: {budget: b.name}};
+        } else if (go === 'draft new budget') {
+          const request = text('request').trim();
+          if (!request) return {ok: false, error: 'Give the request for the new budget, in Alex\'s words with the change that makes it possible (for example "a shared budget of $100 for Design").'};
+          next = {label, name: 'draftBudget', input: {request}};
         } else if (go === 'filtered budgets') {
           next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
         } else if (['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget'].includes(go)) {
@@ -681,6 +686,8 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     setWorking(true);
     setActivity('Thinking');
     let state: 'done' | 'stopped' | 'error' = 'done';
+    let wrote = false;
+    let nudged = false;
     try {
       for (let round = 0; round < MAX_ROUNDS; round++) {
         const res = await fetch('/api/chat', {
@@ -716,6 +723,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
               setActivity('Writing');
               const delta = ev.delta;
               roundText += delta;
+              if (delta.trim()) wrote = true;
               const lead = !started;
               started = true;
               // A reply that continues after tools starts a new paragraph.
@@ -734,7 +742,15 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         replyListener.current?.(roundText);
         history.current.push({role: 'assistant', content: content as Anthropic.ContentBlockParam[]});
         const calls = content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
-        if (calls.length === 0) break;
+        if (calls.length === 0) {
+          // Never a button or card with no words (Dave, 2026-12-02): if the turn ended silent, ask once for the sentence.
+          if (!wrote && !nudged && round < MAX_ROUNDS - 1) {
+            nudged = true;
+            history.current.push({role: 'user', content: '(App: your answer shows no text. Write it now: one short sentence that answers Alex and, if you offered a button, says why. Call no tools.)'});
+            continue;
+          }
+          break;
+        }
 
         const results: Anthropic.ToolResultBlockParam[] = [];
         for (const call of calls) {
@@ -755,7 +771,8 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           }
           if (!quiet) patch(itemId, it => ({steps: it.steps.map(s => (s.id === call.id ? {...s, status: out.ok ? 'complete' : 'error', error: out.ok ? undefined : String(out.error ?? '')} : s))}));
           if (out.ok && call.name === 'suggestAction') patch(itemId, () => ({suggestion: String(input.label)}));
-          if (out.ok && out.next) patch(itemId, () => ({next: out.next as Next}));
+          // Up to two "take me there" buttons, for when Alex has a real choice to make.
+          if (out.ok && out.next) patch(itemId, it => ({next: [...(it.next ?? []), out.next as Next].slice(-2)}));
           if (out.ok && out.card) patch(itemId, it => ({cards: [...it.cards, out.card as Card]}));
           results.push({type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out), is_error: !out.ok});
         }
