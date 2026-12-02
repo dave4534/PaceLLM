@@ -307,6 +307,15 @@
 .pace-header-search input:focus,
 .pace-header-search input:focus-visible { outline: none; box-shadow: none; }
 /* Only when the admin reached the field with Tab (HeaderSearch sets data-keyboard), never on a click. */
+/* The header search is a button that opens the search window (Dave, 2026-12-02, like Notion): a pointer and
+   a hover tint, the same overlay Astryx's buttons use, and no text cursor or caret in the field itself. */
+.pace-header-search,
+.pace-header-search * { cursor: pointer; }
+.pace-header-search input { caret-color: transparent; }
+.pace-header-search:hover {
+  background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover));
+}
+.pace-header-search:hover input { background: transparent; }
 .pace-header-search[data-keyboard='true'] {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
