@@ -81,28 +81,28 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
       // The row's menu sits at the right, centred on the row like the rest of its content.
       renderCell: a => (
         <HStack hAlign="end">
-        <MoreMenu
-          label={`More actions for ${a.type}, ${shortDate(a.date)}`}
-          icon={<Icon icon={MoreIcon} />}
-          alignment="end"
-          items={[
-            {
-              label: 'View',
-              icon: <Icon icon={ViewIcon} />,
-              isDisabled: !a.about.person,
-              onClick: () => a.about.person && onOpenPerson(a.about.person),
-            },
-            {
-              label: 'Undo',
-              icon: <Icon icon={UndoIcon} />,
-              isDisabled: a.status !== 'Approved' || undone.includes(a.id),
-              onClick: () => {
-                setUndone([...undone, a.id]);
-                toast({body: 'Undone. The earlier budget applies again.'});
+          <MoreMenu
+            label={`More actions for ${a.type}, ${shortDate(a.date)}`}
+            icon={<Icon icon={MoreIcon} />}
+            alignment="end"
+            items={[
+              {
+                label: 'View',
+                icon: <Icon icon={ViewIcon} />,
+                isDisabled: !a.about.person,
+                onClick: () => a.about.person && onOpenPerson(a.about.person),
               },
-            },
-          ]}
-        />
+              {
+                label: 'Undo',
+                icon: <Icon icon={UndoIcon} />,
+                isDisabled: a.status !== 'Approved' || undone.includes(a.id),
+                onClick: () => {
+                  setUndone([...undone, a.id]);
+                  toast({body: 'Undone. The earlier budget applies again.'});
+                },
+              },
+            ]}
+          />
         </HStack>
       ),
     },
@@ -114,12 +114,20 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
       <AgentRulesCard />
       <VStack gap={4}>
         <HStack gap={2} vAlign="center" wrap="wrap">
-          <TextInput type="search" label="Search" isLabelHidden placeholder="Search" value={query} onChange={setQuery} />
+          <TextInput
+            type="search"
+            label="Search"
+            isLabelHidden
+            placeholder="Search"
+            value={query}
+            onChange={setQuery}
+          />
           <Selector
             label="Status"
+            renderValue={o => `Status: ${o.label}`}
             isLabelHidden
             variant="secondary"
-            options={statuses.map(s => ({value: s, label: `Status: ${s}`}))}
+            options={statuses.map(s => ({value: s, label: s}))}
             value={status}
             onChange={v => setStatus(v ?? 'All')}
           />
@@ -130,7 +138,9 @@ export function ResolvedTab({onOpenPerson}: {onOpenPerson: (personId: string) =>
           idKey="id"
           hasHover
           verticalAlign="middle"
-          emptyState={<EmptyState isCompact title="Nothing matches" description="Clear the search or the status filter." />}
+          emptyState={
+            <EmptyState isCompact title="Nothing matches" description="Clear the search or the status filter." />
+          }
         />
       </VStack>
     </VStack>

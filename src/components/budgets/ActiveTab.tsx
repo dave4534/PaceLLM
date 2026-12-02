@@ -142,20 +142,32 @@ export function ActiveTab({
       width: proportional(0.4, {minWidth: 40}),
       renderCell: b => (
         <HStack hAlign="end">
-        <MoreMenu
-          label={`More actions for ${b.name}`}
-          icon={<Icon icon={MoreIcon} />}
-          alignment="end"
-          // Opening the menu fetches the edit form ahead, so Edit budget shows its skeleton at once.
-          onOpenChange={o => o && router.prefetch(`/budgets/${b.id}/edit`)}
-          items={[
-            {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
-            {label: 'Edit budget', icon: <Icon icon={EditIcon} />, onClick: () => router.push(`/budgets/${b.id}/edit`)},
-            ...(b.source === 'default'
-              ? []
-              : [{type: 'divider' as const}, {label: 'Delete budget', icon: <Icon icon={DeleteIcon} />, variant: 'destructive' as const, onClick: () => onDelete(b)}]),
-          ]}
-        />
+          <MoreMenu
+            label={`More actions for ${b.name}`}
+            icon={<Icon icon={MoreIcon} />}
+            alignment="end"
+            // Opening the menu fetches the edit form ahead, so Edit budget shows its skeleton at once.
+            onOpenChange={o => o && router.prefetch(`/budgets/${b.id}/edit`)}
+            items={[
+              {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
+              {
+                label: 'Edit budget',
+                icon: <Icon icon={EditIcon} />,
+                onClick: () => router.push(`/budgets/${b.id}/edit`),
+              },
+              ...(b.source === 'default'
+                ? []
+                : [
+                    {type: 'divider' as const},
+                    {
+                      label: 'Delete budget',
+                      icon: <Icon icon={DeleteIcon} />,
+                      variant: 'destructive' as const,
+                      onClick: () => onDelete(b),
+                    },
+                  ]),
+            ]}
+          />
         </HStack>
       ),
     },
@@ -175,28 +187,63 @@ export function ActiveTab({
         {/* Status (Dave, 2026-12-01): replaces the Blocked, Exceeded and Near limit chips, left of Kind. */}
         <Selector
           label="Status"
+          renderValue={o => `Status: ${o.label}`}
           isLabelHidden
           variant="secondary"
           options={[
-            {value: 'All', label: 'Status: All'},
-            ...statusFilters.map(f => ({value: f, label: `Status: ${f} (${countByStatus(budgets, f)})`})),
+            {value: 'All', label: 'All'},
+            ...statusFilters.map(f => ({value: f, label: `${f} (${countByStatus(budgets, f)})`})),
           ]}
           value={status ?? 'All'}
           onChange={v => setStatus(!v || v === 'All' ? null : (v as BudgetStatus))}
         />
-        <Selector label="Kind" isLabelHidden variant="secondary" options={kinds.map(k => ({value: k, label: `Kind: ${k}`}))} value={kind} onChange={v => setKind(v ?? 'All')} />
-        <Selector label="Type" isLabelHidden variant="secondary" options={types.map(k => ({value: k, label: `Type: ${k}`}))} value={type} onChange={v => setType(v ?? 'All')} />
-        <Selector label="Action" isLabelHidden variant="secondary" options={actions.map(k => ({value: k, label: `Action: ${k}`}))} value={action} onChange={v => setAction(v ?? 'All')} />
+        <Selector
+          label="Kind"
+          renderValue={o => `Kind: ${o.label}`}
+          isLabelHidden
+          variant="secondary"
+          options={kinds.map(k => ({value: k, label: k}))}
+          value={kind}
+          onChange={v => setKind(v ?? 'All')}
+        />
+        <Selector
+          label="Type"
+          renderValue={o => `Type: ${o.label}`}
+          isLabelHidden
+          variant="secondary"
+          options={types.map(k => ({value: k, label: k}))}
+          value={type}
+          onChange={v => setType(v ?? 'All')}
+        />
+        <Selector
+          label="Action"
+          renderValue={o => `Action: ${o.label}`}
+          isLabelHidden
+          variant="secondary"
+          options={actions.map(k => ({value: k, label: k}))}
+          value={action}
+          onChange={v => setAction(v ?? 'All')}
+        />
       </HStack>
 
       {found ? (
         <Card padding={2}>
           {found.people.length + found.groups.length + found.budgets.length === 0 ? (
-            <EmptyState isCompact title={`Nothing matches "${query}"`} description="Try a person, a group or a budget name." />
+            <EmptyState
+              isCompact
+              title={`Nothing matches "${query}"`}
+              description="Try a person, a group or a budget name."
+            />
           ) : (
             <VStack gap={2}>
               {found.people.length > 0 && (
-                <List header={<Text type="label" color="secondary">People ({found.people.length})</Text>}>
+                <List
+                  header={
+                    <Text type="label" color="secondary">
+                      People ({found.people.length})
+                    </Text>
+                  }
+                >
                   {found.people.map(p => {
                     const eff = resolve(p.id, budgets).budget;
                     return (
@@ -204,8 +251,14 @@ export function ActiveTab({
                         key={p.id}
                         as="li"
                         label={p.name}
-                        description={`${groupNamesOf(p.id).filter(g => g !== 'Everyone').join(', ') || 'No groups'} · ${
-                          eff ? `${usd(eff.limitUsd)} limit from ${eff.source === 'override' ? 'an override' : eff.appliesTo}` : 'No budget'
+                        description={`${
+                          groupNamesOf(p.id)
+                            .filter(g => g !== 'Everyone')
+                            .join(', ') || 'No groups'
+                        } · ${
+                          eff
+                            ? `${usd(eff.limitUsd)} limit from ${eff.source === 'override' ? 'an override' : eff.appliesTo}`
+                            : 'No budget'
                         }`}
                         startContent={<EntityAvatar id={p.id} name={p.name} />}
                         onClick={() => onOpenPerson(p.id)}
@@ -215,7 +268,13 @@ export function ActiveTab({
                 </List>
               )}
               {found.groups.length > 0 && (
-                <List header={<Text type="label" color="secondary">Groups ({found.groups.length})</Text>}>
+                <List
+                  header={
+                    <Text type="label" color="secondary">
+                      Groups ({found.groups.length})
+                    </Text>
+                  }
+                >
                   {found.groups.map(g => {
                     const own = budgets.filter(b => b.groupIds.includes(g.id));
                     return (
@@ -233,7 +292,13 @@ export function ActiveTab({
                 </List>
               )}
               {found.budgets.length > 0 && (
-                <List header={<Text type="label" color="secondary">Budgets ({found.budgets.length})</Text>}>
+                <List
+                  header={
+                    <Text type="label" color="secondary">
+                      Budgets ({found.budgets.length})
+                    </Text>
+                  }
+                >
                   {found.budgets.map(b => (
                     <Item
                       key={b.id}
