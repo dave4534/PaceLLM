@@ -30,7 +30,7 @@ const GAP = 16; // between the face and the card
 const CARD_WIDTH = 360;
 const START_GAP = 32; // between the face and the element it starts above
 const FACE = 58; // 40 px face, 8 px around it, 1 px ring
-const DEFAULT_APPEAR_AFTER_MS = 45_000;
+const DEFAULT_OPEN_AFTER_MS = 45_000;
 
 type Point = {x: number; y: number};
 type Saved = {seen: boolean; pos: Point | null};
@@ -42,8 +42,8 @@ export type WalkthroughProps<P extends string> = {
   // Opens a place in the app. Chips are hidden without it.
   onShowPlace?: (id: P) => void;
   avatarSrc: string;
-  // How long after landing the face appears and opens the guide. 0 shows it straight away.
-  appearAfterMs?: number;
+  // The face shows on landing; the guide opens on its own this long after. 0 opens it straight away.
+  openAfterMs?: number;
   // Finds the element the face starts above (Settings in the side menu): left-aligned with it, 32 px above it.
   startAbove?: () => Element | null | undefined;
 };
@@ -156,7 +156,7 @@ export function Walkthrough<P extends string>({
   storageKey,
   onShowPlace,
   avatarSrc,
-  appearAfterMs = DEFAULT_APPEAR_AFTER_MS,
+  openAfterMs = DEFAULT_OPEN_AFTER_MS,
   startAbove,
 }: WalkthroughProps<P>) {
   const [initial] = useState(() => load(storageKey));
@@ -167,11 +167,10 @@ export function Walkthrough<P extends string>({
   const [lightbox, setLightbox] = useState<{images: string[]; index: number} | null>(null);
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState({below: false, alignRight: false, maxHeight: 480});
-  const [visible, setVisible] = useState(appearAfterMs <= 0);
   const [start, setStart] = useState<Point | null>(null);
 
   useLayoutEffect(() => {
-    if (!startAbove || !visible) return;
+    if (!startAbove) return;
     const measure = () => {
       const r = startAbove()?.getBoundingClientRect();
       if (r) setStart({x: Math.round(r.left), y: Math.round(r.top) - START_GAP - FACE});
@@ -179,18 +178,18 @@ export function Walkthrough<P extends string>({
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [startAbove, visible]);
+  }, [startAbove]);
 
+  // Every visit, the guide opens on its own after a while, unless the visitor has already opened it.
+  const touched = useRef(false);
   useEffect(() => {
-    if (appearAfterMs <= 0) return;
     const timer = window.setTimeout(() => {
-      // Every visit, the guide opens on its own when the face appears.
-      setVisible(true);
+      if (touched.current) return;
       setOpen(true);
       setSeen(true);
-    }, appearAfterMs);
+    }, Math.max(0, openAfterMs));
     return () => window.clearTimeout(timer);
-  }, [appearAfterMs, initial.seen]);
+  }, [openAfterMs]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -281,6 +280,7 @@ export function Walkthrough<P extends string>({
     drag.current = null;
   };
   const onFaceClick = () => {
+    touched.current = true;
     if (justDragged.current) {
       justDragged.current = false;
       return;
@@ -292,7 +292,6 @@ export function Walkthrough<P extends string>({
     }
   };
 
-  if (!visible) return null;
   const current = steps[step];
 
   const openImage = (src: string) => {
