@@ -118,7 +118,8 @@ export function BriefStep({
             </VStack>
 
             {suggestions.length > 0 && (
-              <VStack gap={4} width="100%" maxWidth={1200}>
+              // 100 px more space above the cards than the page's 40 px gap (Dave, 2026-12-02): 140 px in all.
+              <VStack gap={4} width="100%" maxWidth={1200} style={{marginBlockStart: 'calc(var(--spacing-5) * 5)'}}>
                 <VStack gap={0.5}>
                   <Heading level={2}>Suggested budgets</Heading>
                   <Text color="secondary">Based on recent activity</Text>
