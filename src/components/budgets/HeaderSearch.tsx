@@ -73,7 +73,8 @@ export function HeaderSearch() {
     <>
       {/* The field only opens the palette: a click, typing or ⌘K hands over to the palette's own input. Not on focus:
           closing the palette puts focus back here, which would open it again (Dave, 2026-12-01). */}
-      {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens. */}
+      {/* Boxed like the other search fields (TextInput): same border, corner and white fill, from tokens.
+          It behaves like a button, as in Notion (Dave, 2026-12-02): a hover tint and a pointer, never a typing cursor (globals.css). */}
       <VStack
         // A click opens the palette without focusing the field first, so its keyboard focus ring never flashes.
         onMouseDown={e => e.preventDefault()}
@@ -89,8 +90,7 @@ export function HeaderSearch() {
         style={{
           border: '1px solid var(--color-border-emphasized)',
           borderRadius: 'var(--radius-element)',
-          background: 'var(--color-background-surface)',
-          cursor: 'text',
+          backgroundColor: 'var(--color-background-surface)',
           overflow: 'hidden',
         }}
       >
