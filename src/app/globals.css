@@ -167,9 +167,12 @@
   user-select: none;
 }
 .pace-wt-face:active { cursor: grabbing; }
-/* The "Product tour" chip beside the face is black with white text (Dave, 2026-12-02); Token has no black colour. */
+/* The "Product tour" chip beside the face is near-black with white text (Dave, 2026-12-02); Token has no
+   black colour. 1 px less above the text and 1 px more below centres it in the chip on a Mac. */
 .pace-wt .astryx-token {
-  background: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-text-primary) 82%, var(--color-background-surface));
+  padding-top: 4px;
+  padding-bottom: 5px;
   color: var(--color-background-surface);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.2);
 }
