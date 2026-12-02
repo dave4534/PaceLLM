@@ -1,6 +1,6 @@
 'use client';
 
-// Mounts the designer's walkthrough once, inside the app shell, so the face shows on landing and the 45 s count to opening the guide
+// Mounts the designer's walkthrough once, inside the app shell, so the face shows on landing and the 45 s count to its Product tour chip
 // and isn't reset by moving between pages. Each chip opens its place in the prototype.
 import {useSyncExternalStore} from 'react';
 import {useRouter} from 'next/navigation';
@@ -107,7 +107,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
       storageKey="pacellm:walkthrough"
       onShowPlace={showPlace}
       avatarSrc="/walkthrough/dave.svg"
-      openAfterMs={45_000}
+      badgeAfterMs={45_000}
       startAbove={settingsRow}
     />
   );

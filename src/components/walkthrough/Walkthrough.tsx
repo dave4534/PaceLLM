@@ -30,7 +30,7 @@ const GAP = 16; // between the face and the card
 const CARD_WIDTH = 360;
 const START_GAP = 32; // between the face and the element it starts above
 const FACE = 58; // 40 px face, 8 px around it, 1 px ring
-const DEFAULT_OPEN_AFTER_MS = 45_000;
+const DEFAULT_BADGE_AFTER_MS = 45_000;
 
 type Point = {x: number; y: number};
 type Saved = {seen: boolean; pos: Point | null};
@@ -42,8 +42,8 @@ export type WalkthroughProps<P extends string> = {
   // Opens a place in the app. Chips are hidden without it.
   onShowPlace?: (id: P) => void;
   avatarSrc: string;
-  // The face shows on landing; the guide opens on its own this long after. 0 opens it straight away.
-  openAfterMs?: number;
+  // The face shows on landing; a "Product tour" chip appears beside it this long after. 0 shows it straight away.
+  badgeAfterMs?: number;
   // Finds the element the face starts above (Settings in the side menu): left-aligned with it, 32 px above it.
   startAbove?: () => Element | null | undefined;
 };
@@ -156,7 +156,7 @@ export function Walkthrough<P extends string>({
   storageKey,
   onShowPlace,
   avatarSrc,
-  openAfterMs = DEFAULT_OPEN_AFTER_MS,
+  badgeAfterMs = DEFAULT_BADGE_AFTER_MS,
   startAbove,
 }: WalkthroughProps<P>) {
   const [initial] = useState(() => load(storageKey));
@@ -180,16 +180,16 @@ export function Walkthrough<P extends string>({
     return () => window.removeEventListener('resize', measure);
   }, [startAbove]);
 
-  // Every visit, the guide opens on its own after a while, unless the visitor has already opened it.
+  // Every visit, a "Product tour" chip appears beside the face after a while, unless the visitor has
+  // already opened the guide. Its x hides the chip only; the face stays.
   const touched = useRef(false);
+  const [badge, setBadge] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (touched.current) return;
-      setOpen(true);
-      setSeen(true);
-    }, Math.max(0, openAfterMs));
+      if (!touched.current) setBadge(true);
+    }, Math.max(0, badgeAfterMs));
     return () => window.clearTimeout(timer);
-  }, [openAfterMs]);
+  }, [badgeAfterMs]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -279,6 +279,12 @@ export function Walkthrough<P extends string>({
     if (drag.current?.moved) justDragged.current = true;
     drag.current = null;
   };
+  const openGuide = () => {
+    touched.current = true;
+    setBadge(false);
+    setOpen(true);
+    setSeen(true);
+  };
   const onFaceClick = () => {
     touched.current = true;
     if (justDragged.current) {
@@ -286,10 +292,7 @@ export function Walkthrough<P extends string>({
       return;
     }
     if (open) close();
-    else {
-      setOpen(true);
-      setSeen(true);
-    }
+    else openGuide();
   };
 
   const current = steps[step];
@@ -397,7 +400,15 @@ export function Walkthrough<P extends string>({
           onClick={onFaceClick}>
           <Avatar src={avatarSrc} alt="" size={40} tooltip={false} />
         </button>
-        {!seen && !open && <Token label="Walk me through it" color="yellow" />}
+        {badge && !open && (
+          <Token
+            label="Product tour"
+            color="gray"
+            description="Opens the designer’s walkthrough"
+            onClick={openGuide}
+            onRemove={() => setBadge(false)}
+          />
+        )}
       </HStack>
     </div>
   );
