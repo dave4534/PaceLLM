@@ -451,7 +451,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         if (!d.limit) return {ok: false, error: 'The request has no monthly amount. Ask Alex how much.'};
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
         const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
-        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Use draftEdit to change it.`};
+        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own: tell Alex in one sentence that this budget already exists and ask whether to change it to the new amount instead, offering that as a suggestNext "edit budget" button.`, existing: existing.name};
         u.closePanels();
         u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
