@@ -129,36 +129,45 @@ function Breakdown() {
             <Text type="display-3" hasTabularNumbers>
               {usd(winner.limit)}
             </Text>
-            <Bar label="Example effective budget" value={percent(USED, winner.limit)} />
+            {/* The same row as the per-user limit that applies, so the two bars are the same width (Dave, 2026-12-02). */}
+            <BarRow
+              avatar={<EntityAvatar id={winner.id} kind={winner.kind} name="Effective budget" />}
+              label="Example effective budget"
+              value={percent(USED, winner.limit)}
+            />
           </VStack>
         </Card>
       </Section>
 
       <Section title="Per-user limit" note="Only one applies. The priority order picks it, here the top one. The rest are replaced.">
-        <VStack gap={4}>
-          {OWN.map((o, i) => (
-            <BarRow
-              key={o.id}
-              avatar={<EntityAvatar id={o.id} kind={o.kind} name={`Per-user limit ${i + 1}`} />}
-              label={`Per-user limit ${i + 1}`}
-              value={percent(USED, o.limit)}
-              isReplaced={i > 0}
-            />
-          ))}
-        </VStack>
+        <Card>
+          <VStack gap={4}>
+            {OWN.map((o, i) => (
+              <BarRow
+                key={o.id}
+                avatar={<EntityAvatar id={o.id} kind={o.kind} name={`Per-user limit ${i + 1}`} />}
+                label={`Per-user limit ${i + 1}`}
+                value={percent(USED, o.limit)}
+                isReplaced={i > 0}
+              />
+            ))}
+          </VStack>
+        </Card>
       </Section>
 
       <Section title="Shared budgets" note="All apply at once. Usage counts toward each, and each stops at its own limit.">
-        <VStack gap={4}>
-          {SHARED.map((s, i) => (
-            <BarRow
-              key={s.id}
-              avatar={<EntityAvatar id={s.id} kind="group" name={`Shared budget ${i + 1}`} />}
-              label={`Shared budget ${i + 1}`}
-              value={percent(s.consumed, s.limit)}
-            />
-          ))}
-        </VStack>
+        <Card>
+          <VStack gap={4}>
+            {SHARED.map((s, i) => (
+              <BarRow
+                key={s.id}
+                avatar={<EntityAvatar id={s.id} kind="group" name={`Shared budget ${i + 1}`} />}
+                label={`Shared budget ${i + 1}`}
+                value={percent(s.consumed, s.limit)}
+              />
+            ))}
+          </VStack>
+        </Card>
       </Section>
     </VStack>
   );
