@@ -80,6 +80,13 @@ const MAX_ROUNDS = 8;
 
 type Out = Record<string, unknown> & {ok: boolean};
 
+// Offer, don't take (Dave, 2026-12-02): moving the screen changes Alex's context, so the assistant only does it
+// when Alex asked for an action. A plain question gets a "take me there" button instead (suggestNext).
+const SCREEN_TOOLS = new Set(['goTo', 'openPerson', 'openBudget', 'closePanel', 'filterBudgets', 'openCheatSheet', 'pressControl', 'typeInField', 'draftBudget', 'draftEdit', 'decideRequest']);
+const ACTION_WORDS =
+  /\b(open|go|take|navigate|bring|show me the (page|tab|list|form)|filter|search|draft|create|add|make|set( up)?|edit|change|raise|lower|increase|decrease|approve|decline|deny|reject|press|click|tap|type|fill|undo|delete|remove|close|switch|sort|do it|go ahead|yes|yep|sure|please do|save|submit|send|start|call|duplicate|override|use)\b/i;
+export const asksForAction = (prompt: string) => ACTION_WORDS.test(prompt);
+
 export function AssistantProvider({children}: {children: ReactNode}) {
   const router = useRouter();
   const pathname = usePathname();
@@ -732,12 +739,16 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         for (const call of calls) {
           const input = (call.input ?? {}) as Record<string, unknown>;
           const target = String(input.person ?? input.budget ?? input.label ?? input.place ?? input.appliesTo ?? input.search ?? '') || undefined;
-          const quiet = call.name === 'suggestAction' || call.name === 'suggestNext' || call.name.startsWith('show');
+          // A screen move Alex didn't ask for is refused quietly, so no failed step shows.
+          const refused = SCREEN_TOOLS.has(call.name) && !asksForAction(lastPrompt.current);
+          const quiet = refused || call.name === 'suggestAction' || call.name === 'suggestNext' || call.name.startsWith('show');
           setActivity(`${stepLabels[call.name]?.[0] ?? 'Working'}${target ? ` ${target}` : ''}`);
           if (!quiet) patch(itemId, it => ({steps: [...it.steps, {id: call.id, name: call.name, target, status: 'running'}]}));
           let out: Out;
           try {
-            out = await exec(call.name, input);
+            out = refused
+                ? {ok: false, error: 'Alex asked a question, not for the screen to change. Do not move the screen: answer, and offer the place with suggestNext (or suggestAction for a visible control).'}
+                : await exec(call.name, input);
           } catch (e) {
             out = {ok: false, error: e instanceof Error ? e.message : 'The action failed.'};
           }
