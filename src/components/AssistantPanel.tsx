@@ -202,10 +202,10 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
         {item.cards.map(c => (
           <CardView key={`${c.kind}:${c.id}`} card={c} />
         ))}
-        {!working && isLast && (item.suggestion || item.next) && (
+        {!working && isLast && (item.suggestion || item.next?.length) && (
           <HStack gap={2} wrap="wrap">
             {item.suggestion && <Button size="sm" label={item.suggestion} onClick={() => runSuggestion(item.suggestion!)} />}
-            {item.next && <Button size="sm" label={item.next.label} onClick={() => runNext(item.next!)} />}
+            {item.next?.map(n => <Button key={n.label} size="sm" label={n.label} onClick={() => runNext(n)} />)}
           </HStack>
         )}
       </VStack>
