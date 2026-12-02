@@ -13,6 +13,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
 import {groups, leftCompany, people, requests, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
+import {useAgentRules, type AgentRules, type SuggestedRule} from '@/lib/agent-rules';
 import {usd} from '@/lib/format';
 import {FlagIcon, InfoIcon, SparkleIcon, SparkleSoloFillIcon, WarningIcon} from '../icons';
 import {ChipIcon} from '../chip';
@@ -100,6 +101,7 @@ export function suggestionsFrom(
   rows: BudgetRow[],
   onOpen: (b: BudgetRow) => void,
   onRules: (rule: AgentRuleSuggestion) => void,
+  rules: AgentRules,
 ): Suggestion[] {
   const out: Suggestion[] = [];
 
@@ -109,7 +111,7 @@ export function suggestionsFrom(
     r => r.amount_usd < 50 && people.get(r.requester)?.department === ds && (r as {decided_by?: string}).decided_by === 'p_alex',
   );
   const approved = small.filter(r => r.status === 'approved_by_admin');
-  if (small.length >= 5 && approved.length === small.length) {
+  if (!rules.smallAsksOn && small.length >= 5 && approved.length === small.length) {
     const since = new Date(`${[...small].sort((a, z) => a.created_at.localeCompare(z.created_at))[0].created_at}T00:00:00Z`);
     const month = since.toLocaleString('en-US', {month: 'short', timeZone: 'UTC'});
     out.push({
@@ -123,7 +125,7 @@ export function suggestionsFrom(
   }
 
   // 2. People who left this month but stay in their groups, so their limits still sit there.
-  if (leftCompany.count >= 5) {
+  if (!rules.cleanupOn && leftCompany.count >= 5) {
     out.push({
       id: 'rule-left-company',
       level: 'warning',
@@ -155,8 +157,8 @@ export function suggestionsFrom(
   return out.sort((a, z) => rank[a.level] - rank[z.level]).slice(0, MAX_SUGGESTIONS);
 }
 
-// The agent rules a suggestion can lead to, opened in the Agent rules window.
-export type AgentRuleSuggestion = 'small-asks' | 'left-company';
+// The agent rules a suggestion can lead to, opened in the Agent rules window. Once a rule is on, its card goes.
+type AgentRuleSuggestion = SuggestedRule;
 
 // Two looks while Dave compares them (2026-12-01). 'card': gray cards inside one white card.
 // 'white': white cards straight on the page, as wide as the tabs card below, with a smaller title.
@@ -174,9 +176,8 @@ export function SuggestedActions({
   const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const toast = useToast();
-  // Until the Agent rules window ships, a rule card says so instead of opening it.
-  const rules = onRules ?? (() => toast({body: 'Agent rules open here once they ship.'}));
-  const items = suggestionsFrom(budgets, onOpen, rules).filter(s => !dismissed.includes(s.id));
+  const {rules, openDialog} = useAgentRules();
+  const items = suggestionsFrom(budgets, onOpen, onRules ?? openDialog, rules).filter(s => !dismissed.includes(s.id));
   if (items.length === 0) return null;
 
   const white = look === 'white';

@@ -2,7 +2,7 @@
 
 // "What the agent does alone" and the Agent rules dialog (Dave, 2026-12-01): Alex sees what the
 // budget agent decides without them, and changes it. Sits at the top of Resolved by agent.
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {Grid} from '@astryxdesign/core/Grid';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -19,28 +19,32 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {useToast} from '@astryxdesign/core/Toast';
-import {ruleLines, runawayLabels, useAgentRules, type AgentRules, type RunawayAction} from '@/lib/agent-rules';
+import {
+  ruleLines,
+  runawayLabels,
+  SMALL_ASK_USD,
+  useAgentRules,
+  type AgentRules,
+  type RunawayAction,
+  type SuggestedRule,
+} from '@/lib/agent-rules';
+import {Token} from '@astryxdesign/core/Token';
+import {ChipIcon} from '../chip';
 import {usd} from '@/lib/format';
 import {SIGN_OFF_ABOVE} from '@/lib/recommend';
-import {AgentIcon, EditIcon, LockIcon, PeopleIcon, PersonIcon, TransferIcon} from '../icons';
+import {AgentIcon, EditIcon, LeaverIcon, LockIcon, PeopleIcon, PersonIcon, SmallAskIcon, SparkleIcon, TransferIcon} from '../icons';
 
-const icons = {personal: PersonIcon, transfer: TransferIcon, group: PeopleIcon, runaway: AgentIcon};
+const icons = {
+  personal: PersonIcon,
+  transfer: TransferIcon,
+  group: PeopleIcon,
+  runaway: AgentIcon,
+  smallAsks: SmallAskIcon,
+  cleanup: LeaverIcon,
+};
 
 export function AgentRulesCard() {
-  const {rules, setRules} = useAgentRules();
-  const toast = useToast();
-  const [isOpen, setIsOpen] = useState(false);
-  // A new key each time it opens, so the dialog always starts from the saved rules.
-  const [openCount, setOpenCount] = useState(0);
-
-  const save = (next: AgentRules) => {
-    const before = rules;
-    setRules(next);
-    toast({
-      body: 'Rules saved. The agent uses them from the next request.',
-      endContent: <Button size="sm" label="Undo" onClick={() => setRules(before)} />,
-    });
-  };
+  const {rules, openDialog} = useAgentRules();
 
   return (
     <Card>
@@ -57,10 +61,7 @@ export function AgentRulesCard() {
           <Button
             label="Edit rules"
             icon={<Icon icon={EditIcon} />}
-            onClick={() => {
-              setOpenCount(n => n + 1);
-              setIsOpen(true);
-            }}
+            onClick={() => openDialog()}
           />
         </HStack>
         <Grid columns={{minWidth: 160, max: 4, repeat: 'fit'}} gap={6}>
@@ -76,23 +77,67 @@ export function AgentRulesCard() {
           ))}
         </Grid>
       </VStack>
-      <AgentRulesDialog key={openCount} isOpen={isOpen} onClose={() => setIsOpen(false)} rules={rules} onSave={save} />
     </Card>
   );
+}
+
+// The Agent rules dialog, opened from Edit rules or from a suggested action (Dave, 2026-12-02).
+export function AgentRulesDialogHost() {
+  const {rules, setRules, dialog, closeDialog} = useAgentRules();
+  const toast = useToast();
+  const save = (next: AgentRules) => {
+    const before = rules;
+    setRules(next);
+    toast({
+      body: 'Rules saved. The agent uses them from the next request.',
+      endContent: <Button size="sm" label="Undo" onClick={() => setRules(before)} />,
+    });
+  };
+  // A new key each time it opens, so the dialog always starts from the saved rules.
+  return (
+    <AgentRulesDialog
+      key={dialog.count}
+      isOpen={dialog.isOpen}
+      onClose={closeDialog}
+      rules={rules}
+      focus={dialog.focus}
+      onSave={save}
+    />
+  );
+}
+
+// From a suggested action: that rule starts switched on and carries a Suggested chip, so Save is one click.
+function suggestedStart(rules: AgentRules, focus: SuggestedRule | null): AgentRules {
+  if (focus === 'small-asks') return {...rules, smallAsksOn: true};
+  if (focus === 'left-company') return {...rules, cleanupOn: true};
+  return rules;
+}
+
+function SuggestedChip() {
+  return <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label="Suggested" />;
 }
 
 function AgentRulesDialog({
   isOpen,
   onClose,
   rules,
+  focus,
   onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
   rules: AgentRules;
+  focus: SuggestedRule | null;
   onSave: (r: AgentRules) => void;
 }) {
-  const [draft, setDraft] = useState<AgentRules>(rules);
+  const [draft, setDraft] = useState<AgentRules>(() => suggestedStart(rules, focus));
+  // The suggested rule sits low in the dialog, so bring it into view when the dialog opens from a suggestion.
+  const suggestedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isOpen || !focus) return;
+    const t = setTimeout(() => suggestedRef.current?.scrollIntoView({block: 'center', behavior: 'smooth'}), 150);
+    return () => clearTimeout(t);
+  }, [isOpen, focus]);
   const set = (patch: Partial<AgentRules>) => setDraft(d => ({...d, ...patch}));
   const percentError = draft.personalOn && !(draft.maxPercent >= 1 && draft.maxPercent <= 100) ? 'Enter a number from 1 to 100.' : null;
   const unchanged = JSON.stringify(draft) === JSON.stringify(rules);
@@ -160,6 +205,32 @@ function AgentRulesDialog({
                 labelSpacing="spread"
                 width="100%"
               />
+              <Divider />
+              <VStack gap={2} hAlign="start" ref={focus === 'small-asks' ? suggestedRef : undefined}>
+                {focus === 'small-asks' && <SuggestedChip />}
+                <Switch
+                  label={`Approve asks under ${usd(SMALL_ASK_USD)}`}
+                  description="Even without a manager's OK."
+                  value={draft.smallAsksOn}
+                  onChange={v => set({smallAsksOn: v})}
+                  labelPosition="start"
+                  labelSpacing="spread"
+                  width="100%"
+                />
+              </VStack>
+              <Divider />
+              <VStack gap={2} hAlign="start" ref={focus === 'left-company' ? suggestedRef : undefined}>
+                {focus === 'left-company' && <SuggestedChip />}
+                <Switch
+                  label="Clean up when people leave"
+                  description="Takes them out of their groups."
+                  value={draft.cleanupOn}
+                  onChange={v => set({cleanupOn: v})}
+                  labelPosition="start"
+                  labelSpacing="spread"
+                  width="100%"
+                />
+              </VStack>
               <Divider />
               <Selector
                 label="When an agent runs away"

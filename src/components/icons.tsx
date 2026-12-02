@@ -6,6 +6,8 @@ import type {ComponentType, SVGProps} from 'react';
 import type {Icon as PhosphorIcon} from '@phosphor-icons/react';
 import {
   LockSimple,
+  UserMinus,
+  SealCheck,
   ArrowsLeftRight,
   ArrowLeft,
   ArrowRight,
@@ -188,3 +190,5 @@ export const PerUserIcon = regular(UserList);
 export const HighestIcon = regular(ArrowFatLinesUp);
 export const ActionIcon = regular(HandPalm);
 export const BlocksFirstIcon = regular(Prohibit);
+export const LeaverIcon = regular(UserMinus);
+export const SmallAskIcon = regular(SealCheck);

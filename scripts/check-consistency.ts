@@ -11,7 +11,7 @@
 // budget, person, chart and count agrees with the generated data in data/ and with each other.
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
-import {budgets, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
+import {budgets, leftCompany, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
 import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {DEC_1, type ConsumptionSeries} from '../src/lib/overview';
@@ -253,6 +253,15 @@ for (const b of budgets) {
 }
 
 // ---------- Report ----------
+// Suggested actions: "N people left, but still hold $X of limits" agrees with people.json and adds up.
+{
+  const gone = [...people.values()].filter(p => p.status === 'deactivated').map(p => p.id).sort();
+  const listed = leftCompany.people.map(x => x.person).sort();
+  if (JSON.stringify(gone) !== JSON.stringify(listed)) fail('Left the company', `people.json has ${gone.length}, the suggestion lists ${listed.length}`);
+  const sum = leftCompany.people.reduce((a, x) => a + x.limit_usd, 0);
+  if (Math.abs(sum - leftCompany.limits_usd) > 0.01) fail('Left the company', `limits add up to ${sum}, not ${leftCompany.limits_usd}`);
+}
+
 if (failures.length) {
   console.error(`Consistency check failed: ${failures.length} problem${failures.length === 1 ? '' : 's'}\n`);
   for (const f of failures.slice(0, 60)) console.error(`  ✗ ${f}`);

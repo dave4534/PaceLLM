@@ -102,6 +102,10 @@ The budget agent triages requests that people send in Slack. Its policy is in `o
 - **Group requests:** need the group owner's OK.
 - **Incidents** (spikes, runaway agents, pools running out): it only alerts Alex and suggests a fix.
 
+Patterns behind the Suggested actions (Dave, 2026-12-02):
+- **Small asks:** 8 Data science requests under $50 in September and October reached Alex because no manager answered. Alex approved every one by hand.
+- **People who left:** Ben and 14 others left in November. HR switched off their accounts, but they stay in their groups, so their limits still sit there (`summary_kpis.json` `left_company`).
+
 Four requests need Alex's decision now. One group request is waiting for Platform squad's owner, who is on vacation.
 
 ## Notes

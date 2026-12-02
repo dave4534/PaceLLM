@@ -20,6 +20,8 @@ import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {CheatSheetIcon, PlusIcon} from '@/components/icons';
 import {CheatSheet} from '@/components/budgets/CheatSheet';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
+import {AgentRulesDialogHost} from '@/components/budgets/AgentRules';
+import {useAgentRules} from '@/lib/agent-rules';
 import {HeaderSearch} from '@/components/budgets/HeaderSearch';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
@@ -28,6 +30,7 @@ import {ResolvedTab} from '@/components/budgets/ResolvedTab';
 export default function BudgetsPage() {
   const router = useRouter();
   const {budgets} = useBudgets();
+  const {openDialog} = useAgentRules();
   const ui = useUi();
   const {tab, decided} = ui;
   const [doomed, setDoomed] = useState<BudgetRow | null>(null);
@@ -83,7 +86,7 @@ export default function BudgetsPage() {
           // The whole page scrolls under the top bar. Suggested actions scroll with it, unchanged (Dave, 2026-12-01).
           <LayoutContent padding={6} ref={scroller}>
             <VStack gap={5}>
-              {tab === 'active' && <SuggestedActions onOpen={openBudget} look={suggestionLook} />}
+              {tab === 'active' && <SuggestedActions onOpen={openBudget} onRules={openDialog} look={suggestionLook} />}
               <Card>
                 <VStack gap={4}>
                   <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
@@ -112,6 +115,7 @@ export default function BudgetsPage() {
       />
       {/* A budget's or a person's details: a side panel over the list, 60% of this pane, the rest dimmed. */}
       <DetailPanels />
+      <AgentRulesDialogHost />
       <CheatSheet />
       <DeleteBudgetDialog budget={doomed} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} onDeleted={ui.closePanels} />
     </VStack>
