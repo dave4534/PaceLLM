@@ -293,8 +293,11 @@
 
 /* Header search (Budgets): keyboard focus rings the whole field, not the inner text box,
    so returning from the search window with Escape looks like any focused field. */
-.pace-header-search input:focus-visible { outline: none; }
-.pace-header-search:has(input:focus-visible) {
+.pace-header-search input,
+.pace-header-search input:focus,
+.pace-header-search input:focus-visible { outline: none; box-shadow: none; }
+/* Only when the admin reached the field with Tab (HeaderSearch sets data-keyboard), never on a click. */
+.pace-header-search[data-keyboard='true'] {
   outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
 }

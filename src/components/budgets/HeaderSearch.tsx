@@ -23,6 +23,7 @@ export function HeaderSearch() {
   const ui = useUi();
   const {budgets} = useBudgets();
   const [isOpen, setOpen] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
 
   // ⌘K (Ctrl+K on Windows) opens it from anywhere on the page.
   useEffect(() => {
@@ -77,6 +78,10 @@ export function HeaderSearch() {
         // A click opens the palette without focusing the field first, so its keyboard focus ring never flashes.
         onMouseDown={e => e.preventDefault()}
         onClick={() => setOpen(true)}
+        // The ring shows only after Tab, in every browser (Safari rings a clicked text field otherwise).
+        onKeyUp={e => e.key === 'Tab' && setKeyboard(true)}
+        onBlur={() => setKeyboard(false)}
+        data-keyboard={keyboard}
         height={32}
         width={200}
         className="pace-header-search"
