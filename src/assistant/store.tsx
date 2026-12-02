@@ -44,11 +44,15 @@ export type Item =
       steps: Step[];
       cards: Card[];
       suggestion?: string;
+      // A "take me there" button: runs one navigation tool when pressed, with no model call.
+      next?: Next;
       state: 'working' | 'done' | 'stopped' | 'error';
       startedAt: number;
       offline?: boolean;
     }
   | {id: string; role: 'note'; text: string; undoId?: number; undone?: boolean};
+
+export type Next = {label: string; name: string; input: Record<string, unknown>};
 
 type Assistant = {
   items: Item[];
@@ -59,6 +63,7 @@ type Assistant = {
   retry: () => void;
   undo: (undoId: number) => void;
   runSuggestion: (label: string) => void;
+  runNext: (next: Next) => void;
   voiceOpen: boolean;
   setVoiceOpen: (open: boolean) => void;
   /** The voice bar registers to hear each finished part of a reply, so it reads only what is new. */
@@ -523,6 +528,26 @@ export function AssistantProvider({children}: {children: ReactNode}) {
       case 'typeInField':
         return (await typeInField(text('label'), text('text'))) as Out;
 
+      case 'suggestNext': {
+        const label = text('label').trim();
+        if (!label) return {ok: false, error: 'Give the button a label.'};
+        const go = text('go');
+        let next: Next | null = null;
+        if (go === 'person') {
+          const {id, close} = findPerson(text('person'));
+          if (!id) return noPerson(text('person'), close);
+          next = {label, name: 'openPerson', input: {person: personName(id)}};
+        } else if (go === 'budget') {
+          const {budget: b, close} = findBudget(text('budget'));
+          if (!b) return noBudget(text('budget'), close);
+          next = {label, name: 'openBudget', input: {budget: b.name}};
+        } else if (go === 'filtered budgets') {
+          next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
+        } else if (['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget'].includes(go)) {
+          next = {label, name: 'goTo', input: {place: go}};
+        }
+        return next ? {ok: true, next} : {ok: false, error: `Unknown place "${go}".`};
+      }
       case 'suggestAction': {
         const label = text('label');
         const visible = controlSummary(80).some(c => norm(c).startsWith(norm(label)));
@@ -703,7 +728,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         for (const call of calls) {
           const input = (call.input ?? {}) as Record<string, unknown>;
           const target = String(input.person ?? input.budget ?? input.label ?? input.place ?? input.appliesTo ?? input.search ?? '') || undefined;
-          const quiet = call.name === 'suggestAction' || call.name.startsWith('show');
+          const quiet = call.name === 'suggestAction' || call.name === 'suggestNext' || call.name.startsWith('show');
           setActivity(`${stepLabels[call.name]?.[0] ?? 'Working'}${target ? ` ${target}` : ''}`);
           if (!quiet) patch(itemId, it => ({steps: [...it.steps, {id: call.id, name: call.name, target, status: 'running'}]}));
           let out: Out;
@@ -714,6 +739,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           }
           if (!quiet) patch(itemId, it => ({steps: it.steps.map(s => (s.id === call.id ? {...s, status: out.ok ? 'complete' : 'error', error: out.ok ? undefined : String(out.error ?? '')} : s))}));
           if (out.ok && call.name === 'suggestAction') patch(itemId, () => ({suggestion: String(input.label)}));
+          if (out.ok && out.next) patch(itemId, () => ({next: out.next as Next}));
           if (out.ok && out.card) patch(itemId, it => ({cards: [...it.cards, out.card as Card]}));
           results.push({type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out), is_error: !out.ok});
         }
@@ -777,6 +803,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   const runSuggestion = (label: string) => {
     void pressControl(label);
   };
+  const runNext = (next: Next) => {
+    void exec(next.name, next.input);
+  };
 
   // New budgets page and filters start clean when the admin leaves the Budgets page for good.
   useEffect(() => {
@@ -784,7 +813,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
   }, [pathname]);
 
   const value = useMemo(
-    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, voiceOpen, setVoiceOpen, setReplyListener, callForDecisions}),
+    () => ({items, isWorking, activity, send, stop, retry, undo, runSuggestion, runNext, voiceOpen, setVoiceOpen, setReplyListener, callForDecisions}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, isWorking, activity, voiceOpen],
   );

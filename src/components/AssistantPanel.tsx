@@ -143,7 +143,7 @@ function CardView({card}: {card: ChatCard}) {
 }
 
 function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>; isLast: boolean}) {
-  const {activity, retry, runSuggestion} = useAssistant();
+  const {activity, retry, runSuggestion, runNext} = useAssistant();
   const working = item.state === 'working';
   const failed = item.steps.filter(s => s.status === 'error').length;
   return (
@@ -202,9 +202,10 @@ function AssistantTurn({item, isLast}: {item: Extract<Item, {role: 'assistant'}>
         {item.cards.map(c => (
           <CardView key={`${c.kind}:${c.id}`} card={c} />
         ))}
-        {!working && item.suggestion && isLast && (
-          <HStack>
-            <Button size="sm" label={item.suggestion} onClick={() => runSuggestion(item.suggestion!)} />
+        {!working && isLast && (item.suggestion || item.next) && (
+          <HStack gap={2} wrap="wrap">
+            {item.suggestion && <Button size="sm" label={item.suggestion} onClick={() => runSuggestion(item.suggestion!)} />}
+            {item.next && <Button size="sm" label={item.next.label} onClick={() => runNext(item.next!)} />}
           </HStack>
         )}
       </VStack>

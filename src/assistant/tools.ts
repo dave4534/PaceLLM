@@ -160,6 +160,21 @@ export const tools: ToolDef[] = [
 
   // ---- In the chat ----
   {
+    name: 'suggestNext',
+    description:
+      'Put a "take me there" button under your answer. Pressing it opens the place where Alex can act on or see what you talked about, without asking you again. Label: a short action, verb first, 30 characters at most, for example "Review 7 requests", "See 16 blocked budgets", "Open Maya\'s details", "Open Platform squad · Shared".',
+    input_schema: obj(
+      {
+        label: str('The button text'),
+        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'filtered budgets']},
+        person: str('For go "person": the person\'s name'),
+        budget: str('For go "budget": the budget name'),
+        status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit'], description: 'For go "filtered budgets"'},
+      },
+      ['label', 'go'],
+    ),
+  },
+  {
     name: 'suggestAction',
     description: 'Put a button under your message that presses one visible control. Use when your answer recommends one specific action on what is open.',
     input_schema: obj({label: str('The exact label of the visible control')}, ['label']),
@@ -212,6 +227,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   pressControl: ['Pressing', 'Pressed'],
   typeInField: ['Typing', 'Typed'],
   suggestAction: ['Suggesting an action', 'Suggested an action'],
+  suggestNext: ['Adding a shortcut', 'Added a shortcut'],
   showForecast: ['Drawing the forecast', 'Drew the forecast'],
   showPersonCard: ['Preparing the card', 'Showed the card'],
   showBudgetCard: ['Preparing the card', 'Showed the card'],
