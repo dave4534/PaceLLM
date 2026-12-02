@@ -688,6 +688,14 @@ def main():
             f = rng.uniform(1.0, 1.3)
         f_of[pid] = f
 
+    # 14 more people left the company in November, like Ben. HR switched off their accounts, but nobody removed
+    # them from their groups, so their per-user limits still sit there (the "Clean up after people leave" suggestion).
+    lrng = random.Random(SEED + 7)
+    pool = [pid for pid in gen_ids if world.people[pid]["employment"] == "employee" and world.groups_on(pid, DAYS[0])
+            and not world.member(pid, "g_platform", DAYS[0]) and world.people[pid]["department"] != "Data science"]
+    leave_days = [3, 5, 6, 9, 10, 12, 13, 16, 17, 19, 23, 24, 26, 27]
+    LEAVERS = {pid: dt.date(2026, 11, d) for pid, d in zip(sorted(lrng.sample(pool, len(leave_days))), leave_days)}
+
     # Requests approved by the agent become expiring overrides (decided before the run from planned spend).
     def build_plans(scale):
         plans = {}
@@ -701,7 +709,7 @@ def main():
                 grp = "ds" if world.member(pid, "g_datasci", DAYS[0]) else (
                     "platform" if world.member(pid, "g_platform", DAYS[0]) else (
                         "sales" if world.member(pid, "g_salesmkt", DAYS[0]) else "rest"))
-                daily = spread(f_of[pid] * eff["limit_usd"] * scale[grp], pid, vacationers)
+                daily = spread(f_of[pid] * eff["limit_usd"] * scale[grp], pid, vacationers, end=LEAVERS.get(pid))
             plans[pid] = [[(s, amt * w) for s, w in split] for amt in daily]
         # Ava's code review agent counts as hers; Jonas's eval key counts as his (planned with the sources).
         return plans
@@ -729,9 +737,14 @@ def main():
     budgets = BASE_BUDGETS + extra
     world.reset(budgets)
 
-    # Ben leaves the company
-    world.people["p_ben"]["status"] = "deactivated"
-    world.people["p_ben"]["deactivated_at"] = "2026-11-20"
+    # Ben and 14 others leave the company. What their limits still hold is read before they are switched off.
+    left = dict(LEAVERS, p_ben=dt.date(2026, 11, 20))
+    world.leavers = []
+    for pid, day in sorted(left.items(), key=lambda kv: kv[1]):
+        eff, _, _ = world.effective(pid, day - dt.timedelta(1))  # the limit they had on their last day
+        world.leavers.append({"person": pid, "left": iso(day), "limit_usd": eff["limit_usd"]})
+        world.people[pid]["status"] = "deactivated"
+        world.people[pid]["deactivated_at"] = iso(day)
 
     # counted_against, as of today: today's effective individual budget, plus every pool that counted the usage
     for r in res["records"]:
@@ -997,6 +1010,17 @@ def requests_and_actions(world, people, extra, res, rng):
                  "reason": "Quarterly forecasting run.", "duration": "until Dec 1", "approver": mgr(rep), "approver_ok": True,
                  "status": "declined", "decided_at": "2026-11-18", "decided_by": "p_alex",
                  "decision_note": "Third month in a row: raise Data science's budget instead of repeating exceptions.", "result_budget": None})
+    # Small asks Alex approved by hand: 8 Data science requests under $50 in September and October. Each came to
+    # Alex because the manager hadn't answered (the agent needs a manager's OK). The "Auto-approve" suggestion.
+    small = [("2026-09-04", 30), ("2026-09-11", 40), ("2026-09-22", 25), ("2026-09-29", 45),
+             ("2026-10-06", 30), ("2026-10-14", 35), ("2026-10-21", 40), ("2026-10-28", 20)]
+    for i, (d, amt) in enumerate(small):
+        pid = ds[10 + i]
+        reqs.append({"id": "r_small_%d" % (i + 1), "created_at": d, "source": "slack", "requester": pid, "type": "more_for_person",
+                     "amount_usd": amt, "reason": rng.choice(["Model evals before a review.", "Cleaning a large dataset.",
+                                                               "Notebook experiments for a new feature."]),
+                     "duration": "until month end", "approver": mgr(pid), "approver_ok": None, "status": "approved_by_admin",
+                     "decided_at": d, "decided_by": "p_alex", "result_budget": None, "expired_override": True})
     # Declined and expired
     reqs.append({"id": "r_declined_1", "created_at": "2026-11-09", "source": "slack", "requester": contractors[1], "type": "more_for_person",
                  "amount_usd": 50, "reason": "Trying a new agent framework.", "duration": "until Dec 1", "approver": mgr(contractors[1]),
@@ -1079,6 +1103,10 @@ def build_change_log(world, extra, requests):
     for b in extra:
         log.append({"date": b["created_at"], "who": "budget_agent", "what": "budget_created", "budget": b["id"],
                     "new": {"limit_usd": b["limit_usd"], "expires_at": b["expires_at"]}, "request": b["from_request"]})
+    for x in world.leavers:
+        if x["person"] != "p_ben":
+            log.append({"date": x["left"], "who": "p_alex", "what": "person_deactivated", "person": x["person"],
+                        "note": "Left the company. Still in their groups, so their $%d limit stays." % x["limit_usd"]})
     log.sort(key=lambda e: e["date"])
     return log
 
@@ -1269,6 +1297,9 @@ def build_summaries(world, people, res, past, budgets):
         "budgets_by_status": {s: sum(1 for b in s_budgets if b.get("status") == s) for s in ("Blocked", "Exceeded", "Near limit", "Within budget", "Applies to no one")},
         "people_blocked_by_day": res["blocked_people_by_day"],
         "consumed_by_day_usd": [{"date": iso(d), "usd": money(sum(r["cost_usd"] for r in recs if r["date"] == iso(d)))} for d in DAYS],
+        # People who left this month: each one's monthly limit at the time, still held because they stay in groups.
+        "left_company": {"people": world.leavers, "count": len(world.leavers),
+                         "limits_usd": money(sum(x["limit_usd"] for x in world.leavers))},
     }
     return {"people": s_people, "budgets": s_budgets, "groups": s_groups, "kpis": kpis}
 

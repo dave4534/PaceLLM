@@ -38,6 +38,34 @@
     "note": "Jonas now has two overrides; the higher one, $400, applies."
   },
   {
+    "date": "2026-11-03",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0088",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
+  },
+  {
+    "date": "2026-11-05",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0126",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
+  },
+  {
+    "date": "2026-11-06",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0290",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
+  },
+  {
+    "date": "2026-11-09",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0299",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
+  },
+  {
     "date": "2026-11-10",
     "who": "p_alex",
     "what": "budget_created",
@@ -46,6 +74,13 @@
       "limit_usd": 60
     },
     "note": "Holds Noah below Engineering's $150 after October's spike."
+  },
+  {
+    "date": "2026-11-10",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0316",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
   },
   {
     "date": "2026-11-12",
@@ -65,6 +100,13 @@
     "note": "Erik's effective budget went from Data science's $250 to Engineering's $150. His usage before Nov 12 stays in Data science · Shared."
   },
   {
+    "date": "2026-11-12",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0345",
+    "note": "Left the company. Still in their groups, so their $150 limit stays."
+  },
+  {
     "date": "2026-11-13",
     "who": "budget_agent",
     "what": "budget_created",
@@ -74,6 +116,13 @@
       "expires_at": "2026-12-01"
     },
     "request": "r_auto_05"
+  },
+  {
+    "date": "2026-11-13",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0693",
+    "note": "Left the company. Still in their groups, so their $50 limit stays."
   },
   {
     "date": "2026-11-15",
@@ -93,6 +142,13 @@
       "expires_at": "2026-12-01"
     },
     "request": "r_auto_04"
+  },
+  {
+    "date": "2026-11-16",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0790",
+    "note": "Left the company. Still in their groups, so their $50 limit stays."
   },
   {
     "date": "2026-11-17",
@@ -126,6 +182,13 @@
       "expires_at": "2026-12-01"
     },
     "request": "r_auto_16"
+  },
+  {
+    "date": "2026-11-17",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0828",
+    "note": "Left the company. Still in their groups, so their $30 limit stays."
   },
   {
     "date": "2026-11-18",
@@ -246,6 +309,13 @@
     "request": "r_auto_15"
   },
   {
+    "date": "2026-11-19",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0880",
+    "note": "Left the company. Still in their groups, so their $30 limit stays."
+  },
+  {
     "date": "2026-11-20",
     "who": "p_alex",
     "what": "budget_created",
@@ -273,6 +343,13 @@
       "expires_at": "2026-12-01"
     },
     "request": "r_auto_17"
+  },
+  {
+    "date": "2026-11-23",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0912",
+    "note": "Left the company. Still in their groups, so their $30 limit stays."
   },
   {
     "date": "2026-11-24",
@@ -308,6 +385,13 @@
     "request": "r_auto_11"
   },
   {
+    "date": "2026-11-24",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0913",
+    "note": "Left the company. Still in their groups, so their $30 limit stays."
+  },
+  {
     "date": "2026-11-25",
     "who": "p_alex",
     "what": "budget_created",
@@ -332,11 +416,25 @@
     "note": "Sam's new agent. No budget of its own yet; its usage would count as Sam's."
   },
   {
+    "date": "2026-11-26",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_0934",
+    "note": "Left the company. Still in their groups, so their $30 limit stays."
+  },
+  {
     "date": "2026-11-27",
     "who": "p_alex",
     "what": "group_created",
     "group": "g_revops",
     "note": "8 people from Sales and marketing. No budget of its own yet."
+  },
+  {
+    "date": "2026-11-27",
+    "who": "p_alex",
+    "what": "person_deactivated",
+    "person": "p_1123",
+    "note": "Left the company. Still in their groups, so their $50 limit stays."
   },
   {
     "date": "2026-11-28",

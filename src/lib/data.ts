@@ -244,6 +244,12 @@ export type Request = {
 };
 
 export const requests = requestsJson as unknown as Request[];
+
+// People who left the company this month but are still in their groups, so their limits still sit there
+// (data/summary_kpis.json left_company). The "Clean up after people leave" suggestion reads this.
+export const leftCompany = (summaryKpisJson as unknown as {
+  left_company: {count: number; limits_usd: number; people: {person: string; left: string; limit_usd: number}[]};
+}).left_company;
 export const openRequests = requests.filter(
   r => r.status === 'needs_your_decision' || r.status === 'waiting_for_owner',
 );

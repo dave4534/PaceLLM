@@ -11,7 +11,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
-import {forecastOf, type BudgetRow} from '@/lib/data';
+import {groups, leftCompany, people, requests, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
 import {usd} from '@/lib/format';
 import {FlagIcon, InfoIcon, SparkleIcon, SparkleSoloFillIcon, WarningIcon} from '../icons';
@@ -91,35 +91,57 @@ export function SuggestionCard({
   );
 }
 
+// Each card is a pattern the system noticed over time that no single request shows (Dave, 2026-12-02).
 // Built from the mock data for now. Next step: Pace Assistant writes these from live usage.
-function suggestionsFrom(rows: BudgetRow[], onOpen: (b: BudgetRow) => void): Suggestion[] {
+//  1. Small asks Alex keeps approving by hand: suggest an agent rule so the agent approves them alone.
+//  2. People who left but still hold limits: suggest an agent rule to clean up after people leave.
+//  3. A group budget that sits mostly unused: suggest lowering it.
+export function suggestionsFrom(
+  rows: BudgetRow[],
+  onOpen: (b: BudgetRow) => void,
+  onRules: (rule: AgentRuleSuggestion) => void,
+): Suggestion[] {
   const out: Suggestion[] = [];
-  const shared = rows.filter(r => r.type === 'Shared' && r.kind === 'Group');
-  const add = (b: BudgetRow, level: Level, title: string, body: string) =>
-    out.push({id: b.id, level, title, body, primary: 'Review', onPrimary: () => onOpen(b)});
 
-  for (const b of shared) {
-    const f = forecastOf(b);
-    if (b.status === 'Blocked') {
-      add(b, 'critical', cta('Raise', b), `${b.people} people are blocked until Dec 1. ${usd(f.neededUsd)} would cover it.`);
-    } else if (b.status === 'Exceeded') {
-      add(b, 'warning', cta('Raise', b), `At ${b.consumedPercent}% on Monitor, so nothing stops the spending.`);
-    } else if (b.status === 'Near limit') {
-      add(b, 'warning', cta('Raise', b), `At ${b.consumedPercent}%, shared by ${b.people} people. On pace for ${usd(f.projectedUsd)}.`);
-    }
+  // 1. Data science asks under $50 that reached Alex. When Alex approved every one, the agent could have.
+  const ds = groups.get('g_datasci')?.name ?? 'Data science';
+  const small = requests.filter(
+    r => r.amount_usd < 50 && people.get(r.requester)?.department === ds && (r as {decided_by?: string}).decided_by === 'p_alex',
+  );
+  const approved = small.filter(r => r.status === 'approved_by_admin');
+  if (small.length >= 5 && approved.length === small.length) {
+    const since = new Date(`${[...small].sort((a, z) => a.created_at.localeCompare(z.created_at))[0].created_at}T00:00:00Z`);
+    const month = since.toLocaleString('en-US', {month: 'short', timeZone: 'UTC'});
+    out.push({
+      id: 'rule-small-asks',
+      level: 'info',
+      title: 'Auto-approve asks under $50',
+      body: `You approved all ${small.length} from ${ds} since ${month}, one by one.`,
+      primary: 'Review',
+      onPrimary: () => onRules('small-asks'),
+    });
   }
-  // Most serious first.
-  const rank: Record<Level, number> = {critical: 0, warning: 1, info: 2};
-  out.sort((a, z) => rank[a.level] - rank[z.level]);
 
-  // Then the quiet ones: group budgets with the most room left, shared ones first.
+  // 2. People who left this month but stay in their groups, so their limits still sit there.
+  if (leftCompany.count >= 5) {
+    out.push({
+      id: 'rule-left-company',
+      level: 'warning',
+      title: 'Clean up after people leave',
+      body: `${leftCompany.count} people left, but still hold ${usd(leftCompany.limits_usd)} of limits.`,
+      primary: 'Review',
+      onPrimary: () => onRules('left-company'),
+    });
+  }
+
+  // 3. The group budget with the most room left, where no one came close to the limit.
   const quiet = rows
-    .filter(b => b.kind === 'Group' && b.status === 'Within budget' && b.people > 1)
+    .filter(b => b.kind === 'Group' && b.status === 'Within budget' && b.people > 1 && b.consumedPercent < 60)
     .sort((a, z) => Number(z.type === 'Shared') - Number(a.type === 'Shared') || a.consumedPercent - z.consumedPercent);
-  for (const b of quiet) {
-    if (out.length >= MAX_SUGGESTIONS) break;
+  for (const b of quiet.slice(0, 1)) {
+    const add = (level: Level, title: string, body: string) =>
+      out.push({id: b.id, level, title, body, primary: 'Review', onPrimary: () => onOpen(b)});
     add(
-      b,
       'info',
       cta('Lower', b),
       b.type === 'Shared'
@@ -127,18 +149,34 @@ function suggestionsFrom(rows: BudgetRow[], onOpen: (b: BudgetRow) => void): Sug
         : `No one is past ${b.consumedPercent}%. The limit may be higher than needed.`,
     );
   }
-  return out.slice(0, MAX_SUGGESTIONS);
+
+  // Most serious first.
+  const rank: Record<Level, number> = {critical: 0, warning: 1, info: 2};
+  return out.sort((a, z) => rank[a.level] - rank[z.level]).slice(0, MAX_SUGGESTIONS);
 }
+
+// The agent rules a suggestion can lead to, opened in the Agent rules window.
+export type AgentRuleSuggestion = 'small-asks' | 'left-company';
 
 // Two looks while Dave compares them (2026-12-01). 'card': gray cards inside one white card.
 // 'white': white cards straight on the page, as wide as the tabs card below, with a smaller title.
 export type SuggestionLook = 'card' | 'white';
 
-export function SuggestedActions({onOpen, look = 'card'}: {onOpen: (b: BudgetRow) => void; look?: SuggestionLook}) {
+export function SuggestedActions({
+  onOpen,
+  onRules,
+  look = 'card',
+}: {
+  onOpen: (b: BudgetRow) => void;
+  onRules?: (rule: AgentRuleSuggestion) => void;
+  look?: SuggestionLook;
+}) {
   const {budgets} = useBudgets();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const toast = useToast();
-  const items = suggestionsFrom(budgets, onOpen).filter(s => !dismissed.includes(s.id));
+  // Until the Agent rules window ships, a rule card says so instead of opening it.
+  const rules = onRules ?? (() => toast({body: 'Agent rules open here once they ship.'}));
+  const items = suggestionsFrom(budgets, onOpen, rules).filter(s => !dismissed.includes(s.id));
   if (items.length === 0) return null;
 
   const white = look === 'white';

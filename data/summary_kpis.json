@@ -1,31 +1,31 @@
 {
   "october_blocked_requests": 960,
-  "october_unused_individual_allowance_usd": 78145.74,
-  "october_exceeded_usd": 4177.84,
-  "october_idle_unused_usd": 10043.53,
+  "october_unused_individual_allowance_usd": 77096.39,
+  "october_exceeded_usd": 4422.43,
+  "october_idle_unused_usd": 9580.41,
   "month": "2026-11",
   "as_of": "2026-11-30",
-  "consumed_this_month_usd": 44430.61,
-  "consumed_vs_last_month_percent": 1,
+  "consumed_this_month_usd": 44430.44,
+  "consumed_vs_last_month_percent": 0,
   "consumed_by_model_usd": {
-    "claude-sonnet-5-5": 22183.09,
-    "gpt-5": 11068.96,
-    "claude-haiku-5-5": 5267.44,
-    "gpt-5-mini": 4058.02,
-    "gemini-2-5-flash": 948.12,
-    "gemini-2-5-pro": 904.98
+    "claude-sonnet-5-5": 22172.68,
+    "gpt-5": 11069.85,
+    "claude-haiku-5-5": 5259.84,
+    "gpt-5-mini": 4068.32,
+    "gemini-2-5-flash": 950.27,
+    "gemini-2-5-pro": 909.48
   },
   "consumed_by_provider_usd": {
-    "anthropic": 27450.53,
-    "openai": 15126.98,
-    "google": 1853.1
+    "anthropic": 27432.52,
+    "openai": 15138.17,
+    "google": 1859.75
   },
   "consumed_by_source_usd": {
-    "claude": 16739.35,
-    "cursor": 11760.84,
-    "chatgpt": 9978.28,
+    "claude": 16735.07,
+    "cursor": 11727.08,
+    "chatgpt": 10009.5,
     "k_notebook": 1620.0,
-    "gemini": 1297.1,
+    "gemini": 1303.75,
     "a_log_summarizer": 955.54,
     "a_ticket_triage": 780.0,
     "k_newsletter": 556.0,
@@ -36,19 +36,19 @@
     "a_code_review": 40.0
   },
   "october_by_model_usd": {
-    "claude-sonnet-5-5": 30537.97,
-    "gpt-5": 10019.56,
-    "gemini-2-5-pro": 1563.13,
+    "claude-sonnet-5-5": 30729.02,
+    "gpt-5": 10062.67,
+    "gemini-2-5-pro": 1573.39,
     "gpt-5-mini": 1195.75,
     "gemini-2-5-flash": 552.9,
     "claude-haiku-5-5": 218.25
   },
   "october_by_source_usd": {
-    "claude": 16568.75,
-    "cursor": 12149.15,
-    "chatgpt": 9984.11,
+    "claude": 16652.91,
+    "cursor": 12256.04,
+    "chatgpt": 10027.22,
     "k_notebook": 1613.73,
-    "gemini": 1563.13,
+    "gemini": 1573.39,
     "a_ticket_triage": 822.74,
     "k_newsletter": 552.9,
     "k_ci": 373.01,
@@ -58,15 +58,15 @@
     "a_code_review": 39.68,
     "a_campaign": 35.45
   },
-  "tokens_this_month": 18174912688,
+  "tokens_this_month": 18188792299,
   "blocked_requests": 3601,
   "people_who_hit_a_limit": 52,
-  "people_active": 1199,
-  "hit_a_limit_percent": 4.3,
-  "unused_individual_allowance_usd": 78546.02,
+  "people_active": 1185,
+  "hit_a_limit_percent": 4.4,
+  "unused_individual_allowance_usd": 77498.66,
   "over_individual_limits_usd": 64.05,
-  "idle_unused_usd": 14598.56,
-  "idle_people": 204,
+  "idle_unused_usd": 14081.4,
+  "idle_people": 199,
   "budgets_by_status": {
     "Blocked": 16,
     "Exceeded": 3,
@@ -195,119 +195,200 @@
   "consumed_by_day_usd": [
     {
       "date": "2026-11-01",
-      "usd": 537.05
+      "usd": 540.42
     },
     {
       "date": "2026-11-02",
-      "usd": 2270.67
+      "usd": 2283.15
     },
     {
       "date": "2026-11-03",
-      "usd": 2270.67
+      "usd": 2282.8
     },
     {
       "date": "2026-11-04",
-      "usd": 2270.67
+      "usd": 2282.8
     },
     {
       "date": "2026-11-05",
-      "usd": 2270.67
+      "usd": 2277.98
     },
     {
       "date": "2026-11-06",
-      "usd": 2270.67
+      "usd": 2274.62
     },
     {
       "date": "2026-11-07",
-      "usd": 537.05
+      "usd": 538.38
     },
     {
       "date": "2026-11-08",
-      "usd": 537.05
+      "usd": 538.38
     },
     {
       "date": "2026-11-09",
-      "usd": 2270.67
+      "usd": 2273.02
     },
     {
       "date": "2026-11-10",
-      "usd": 2266.47
+      "usd": 2268.13
     },
     {
       "date": "2026-11-11",
-      "usd": 2266.47
+      "usd": 2268.13
     },
     {
       "date": "2026-11-12",
-      "usd": 2266.17
+      "usd": 2262.68
     },
     {
       "date": "2026-11-13",
-      "usd": 2263.27
+      "usd": 2259.38
     },
     {
       "date": "2026-11-14",
-      "usd": 536.35
+      "usd": 535.82
     },
     {
       "date": "2026-11-15",
-      "usd": 536.35
+      "usd": 535.82
     },
     {
       "date": "2026-11-16",
-      "usd": 2263.27
+      "usd": 2259.09
     },
     {
       "date": "2026-11-17",
-      "usd": 2263.27
+      "usd": 2258.06
     },
     {
       "date": "2026-11-18",
-      "usd": 2239.65
+      "usd": 2234.44
     },
     {
       "date": "2026-11-19",
-      "usd": 2238.33
+      "usd": 2232.42
     },
     {
       "date": "2026-11-20",
-      "usd": 2360.77
+      "usd": 2354.86
     },
     {
       "date": "2026-11-21",
-      "usd": 515.06
+      "usd": 514.18
     },
     {
       "date": "2026-11-22",
-      "usd": 515.06
+      "usd": 514.18
     },
     {
       "date": "2026-11-23",
-      "usd": 1445.23
+      "usd": 1439.18
     },
     {
       "date": "2026-11-24",
-      "usd": 1433.51
+      "usd": 1427.46
     },
     {
       "date": "2026-11-25",
-      "usd": 1381.16
+      "usd": 1375.11
     },
     {
       "date": "2026-11-26",
-      "usd": 1323.91
+      "usd": 1322.31
     },
     {
       "date": "2026-11-27",
-      "usd": 504.07
+      "usd": 502.47
     },
     {
       "date": "2026-11-28",
-      "usd": 290.36
+      "usd": 289.41
     },
     {
       "date": "2026-11-29",
-      "usd": 286.71
+      "usd": 285.76
     }
-  ]
+  ],
+  "left_company": {
+    "people": [
+      {
+        "person": "p_0088",
+        "left": "2026-11-03",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0126",
+        "left": "2026-11-05",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0290",
+        "left": "2026-11-06",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0299",
+        "left": "2026-11-09",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0316",
+        "left": "2026-11-10",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0345",
+        "left": "2026-11-12",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0693",
+        "left": "2026-11-13",
+        "limit_usd": 50
+      },
+      {
+        "person": "p_0790",
+        "left": "2026-11-16",
+        "limit_usd": 50
+      },
+      {
+        "person": "p_0828",
+        "left": "2026-11-17",
+        "limit_usd": 30
+      },
+      {
+        "person": "p_0880",
+        "left": "2026-11-19",
+        "limit_usd": 30
+      },
+      {
+        "person": "p_ben",
+        "left": "2026-11-20",
+        "limit_usd": 150
+      },
+      {
+        "person": "p_0912",
+        "left": "2026-11-23",
+        "limit_usd": 30
+      },
+      {
+        "person": "p_0913",
+        "left": "2026-11-24",
+        "limit_usd": 30
+      },
+      {
+        "person": "p_0934",
+        "left": "2026-11-26",
+        "limit_usd": 30
+      },
+      {
+        "person": "p_1123",
+        "left": "2026-11-27",
+        "limit_usd": 50
+      }
+    ],
+    "count": 15,
+    "limits_usd": 1350.0
+  }
 }
