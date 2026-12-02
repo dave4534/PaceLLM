@@ -130,9 +130,12 @@ function FoldAssistant() {
 function Keyed() {
   // A new key remounts the form when the assistant hands over another draft,
   // and each time the admin comes back to this page, so it always opens on the brief.
-  const k = useSearchParams().get('k') ?? 'form';
+  // The mode is in the key too, so a link to the other mode (the walkthrough's chips) swaps the page.
+  const params = useSearchParams();
+  const k = params.get('k') ?? 'form';
+  const mode = params.get('mode') ?? 'brief';
   const visit = useFreshOnReturn();
-  return <NewBudget key={`${k}:${visit}`} />;
+  return <NewBudget key={`${k}:${mode}:${visit}`} />;
 }
 
 export default function NewBudgetPage() {

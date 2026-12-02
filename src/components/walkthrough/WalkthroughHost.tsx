@@ -1,6 +1,6 @@
 'use client';
 
-// Mounts the designer's walkthrough once, inside the app shell, so the 45 s count starts on landing
+// Mounts the designer's walkthrough once, inside the app shell, so the face shows on landing and the 45 s count to opening the guide
 // and isn't reset by moving between pages. Each chip opens its place in the prototype.
 import {useSyncExternalStore} from 'react';
 import {useRouter} from 'next/navigation';
@@ -53,11 +53,11 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
     switch (id) {
       case 'brief-mode':
         ui.closePanels();
-        router.push('/budgets/new');
+        router.push(`/budgets/new?k=${Date.now()}`); // a fresh key starts it over, even on this page
         return;
       case 'manual-mode':
         ui.closePanels();
-        router.push('/budgets/new?mode=manual');
+        router.push(`/budgets/new?mode=manual&k=${Date.now()}`);
         return;
       case 'suggestions':
         ui.setFilters(noFilters);
@@ -107,7 +107,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
       storageKey="pacellm:walkthrough"
       onShowPlace={showPlace}
       avatarSrc="/walkthrough/dave.svg"
-      appearAfterMs={45_000}
+      openAfterMs={45_000}
       startAbove={settingsRow}
     />
   );
