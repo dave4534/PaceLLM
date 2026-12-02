@@ -11,15 +11,23 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Token} from '@astryxdesign/core/Token';
 import {Icon} from '@astryxdesign/core/Icon';
+import {useToast} from '@astryxdesign/core/Toast';
 import {usd} from '@/lib/format';
-import {modelName, switchWeekdayUsd, toolSwitch} from '@/lib/overview';
+import {modelName, toolSwitch} from '@/lib/overview';
 import {useAssistantDock} from '@/lib/assistant-dock';
 import {useAssistant} from '@/assistant/store';
 import {ChipIcon} from '@/components/chip';
-import {CheckIcon, FlagIcon, SparkleIcon, UndoIcon} from '@/components/icons';
+import {CheckCircleIcon, FlagIcon, SparkleIcon} from '@/components/icons';
 
 const short = (id: string) => modelName(id).replace(/^Claude /, '').replace(/ [\d.]+$/, '');
 const dayOf = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
+
+// Supporting text for someone who has never heard of this: 30 words at most (Dave, 2026-12-02).
+export const BANNER_MAX_WORDS = 30;
+export function bannerText(crossingLabel: string | null, limitUsd: number): string {
+  const head = `Claude Code had no company default, so its ${dayOf(toolSwitch.since)} update moved ${toolSwitch.people} engineers to ${short(toolSwitch.to_model)}. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request`;
+  return crossingLabel ? `${head}: December passes the ${usd(limitUsd)} limit on ${crossingLabel}.` : `${head}.`;
+}
 
 export const SWITCH_LABEL = `Switch to ${short(toolSwitch.from_model)}`;
 
@@ -29,38 +37,30 @@ export function ToolSwitchBanner({crossingLabel, limitUsd, isSwitched, onSwitch}
   isSwitched: boolean;
   onSwitch: (on: boolean) => void;
 }) {
+  const toast = useToast();
   const dock = useAssistantDock();
   const assistant = useAssistant();
   const to = short(toolSwitch.to_model);
-  const from = short(toolSwitch.from_model);
 
   const ask = () => {
     dock.open();
     assistant.send(`Claude Code switched ${toolSwitch.people} people to ${to}. What happened, and what should I do?`);
   };
-  // The card itself turns into the confirmation, so no toast on top of it.
-  const switchBack = () => onSwitch(true);
+  // Dave, 2026-12-02: the banner goes away and a success toast says what changed, with Undo.
+  const switchBack = () => {
+    onSwitch(true);
+    toast({
+      body: (
+        <HStack gap={2} vAlign="center">
+          <Icon icon={CheckCircleIcon} color="success" />
+          <Text>Claude Code now uses {modelName(toolSwitch.from_model)} for everyone.</Text>
+        </HStack>
+      ),
+      endContent: <Button size="sm" variant="tertiary" label="Undo" onClick={() => onSwitch(false)} />,
+    });
+  };
 
-  if (isSwitched) {
-    return (
-      <Card>
-        <VStack gap={0}>
-          <HStack paddingBlockEnd={2}>
-            <Token size="sm" color="green" icon={<ChipIcon icon={CheckIcon} />} label="Resolved" />
-          </HStack>
-          <Heading level={2}>Claude Code now uses {from} for everyone</Heading>
-          <VStack paddingBlockStart={1}>
-            <Text color="secondary">
-              Its requests go back to {modelName(toolSwitch.from_model)}, which saves about {usd(switchWeekdayUsd)} a working day.
-            </Text>
-          </VStack>
-          <HStack gap={2} wrap="wrap" paddingBlockStart={4}>
-            <Button size="sm" label="Undo" icon={<Icon icon={UndoIcon} />} onClick={() => onSwitch(false)} />
-          </HStack>
-        </VStack>
-      </Card>
-    );
-  }
+  if (isSwitched) return null;
 
   return (
     <Card>
@@ -72,10 +72,7 @@ export function ToolSwitchBanner({crossingLabel, limitUsd, isSwitched, onSwitch}
           Claude Code switched {toolSwitch.people} people to {to}
         </Heading>
         <VStack paddingBlockStart={1}>
-          <Text color="secondary">
-            After the {dayOf(toolSwitch.since)} update, each request costs {toolSwitch.cost_per_request_change_percent}% more
-            {crossingLabel ? `, which would pass the ${usd(limitUsd)} limit on ${crossingLabel}.` : '.'}
-          </Text>
+          <Text color="secondary">{bannerText(crossingLabel, limitUsd)}</Text>
         </VStack>
         <HStack gap={2} wrap="wrap" paddingBlockStart={4}>
           <Button variant="primary" size="sm" label={SWITCH_LABEL} onClick={switchBack} />

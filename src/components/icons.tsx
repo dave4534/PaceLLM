@@ -41,6 +41,7 @@ import {
   ShieldWarning,
   Copy,
   Check,
+  CheckCircle,
   ArrowCounterClockwise,
   Microphone,
   Phone,
@@ -139,6 +140,7 @@ export const HistoryIcon = regular(ClockCounterClockwise);
 export const ShieldIcon = regular(ShieldWarning);
 export const CopyIcon = regular(Copy);
 export const CheckIcon = regular(Check);
+export const CheckCircleIcon = regular(CheckCircle);
 export const RetryIcon = regular(ArrowCounterClockwise);
 export const MicIcon = regular(Microphone);
 export const PhoneIcon = regular(Phone);

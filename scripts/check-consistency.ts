@@ -20,6 +20,7 @@ import {percent, usd} from '../src/lib/format';
 import {impactOf, limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '../src/lib/recommend';
 import {usageCaption, usageVariant, USAGE_CAPTION_MAX, type UsageVariant} from '../src/lib/status-colors';
 import {budgetSuggestions} from '../src/lib/suggestions';
+import {bannerText, BANNER_MAX_WORDS} from '../src/components/overview/ToolSwitchBanner';
 
 const failures: string[] = [];
 const fail = (rule: string, detail: string) => failures.push(`${rule}: ${detail}`);
@@ -276,6 +277,8 @@ for (const b of budgets) {
       if (r.source === ts.source && r.model === ts.to_model && r.date >= ts.since && r.cost_usd > 0 && r.owner.startsWith('p_')) moved.add(r.owner);
   }
   if (moved.size !== ts.people) fail('Opus banner', `the usage shows ${moved.size} people on ${ts.to_model} in Claude Code, the banner says ${ts.people}`);
+  const words = bannerText(limitOverlay(40000).crossing?.label ?? null, 40000).split(/\s+/).length;
+  if (words > BANNER_MAX_WORDS) fail('Opus banner', `supporting text is ${words} words, ${BANNER_MAX_WORDS} at most`);
   if (!limitOverlay(40000).crossing) fail('Opus banner', 'the banner says December passes the limit, the forecast says it stays under');
 }
 
