@@ -16,13 +16,13 @@ import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {percent, tokens, usd} from '@/lib/format';
-import {atRisk, budgetBars, byProvider, daily, decemberForecastUsd, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
+import {atRisk, budgetBars, byProvider, daily, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {KindMark} from '@/components/budgets/parts';
 import {BlockedChart, BudgetBulletChart, SplitBar, UnusedOverChart, UsageChart} from '@/components/overview/Charts';
 import {BarRow, CardTitle, RankList, StatTile, ViewAll} from '@/components/overview/parts';
-import {ArrowRightIcon, CalendarIcon, CustomizeIcon, InfoIcon, WarningIcon} from '@/components/icons';
+import {ArrowRightIcon, CalendarIcon, CustomizeIcon} from '@/components/icons';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {ToolSwitchBanner} from '@/components/overview/ToolSwitchBanner';
 import {EntityAvatar} from '@/components/EntityAvatar';
@@ -69,13 +69,8 @@ export default function OverviewPage() {
   const openPerson = ui.openPerson;
 
   const limit = everyone?.limitUsd ?? 40000;
-  const {crossing, novPassed} = limitOverlay(limit);
-  // Budgets reset on Dec 1, so November going over and December's forecast are two separate facts (Dave, 2026-12-01).
-  const forecastLine = crossing
-    ? `${novPassed ? `November passed the ${usd(limit)} limit on ${novPassed.label}. ` : ''}December is forecast to pass it on ${crossing.label}.`
-    : `December is forecast to stay under the ${usd(limit)} limit (${percent(decemberForecastUsd, limit)}%).`;
-  // The banner's action jumps to the lists that explain the forecast.
-  const showSpenders = () => document.getElementById('top-spenders')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  // The banner names the day December passes the limit.
+  const {crossing} = limitOverlay(limit);
 
   // Date range. The mock data only holds November in full, so picking another range reloads the view
   // (the top bar, the menu and Pace Assistant stay) and then shows the same numbers.
@@ -178,16 +173,6 @@ export default function OverviewPage() {
                     </SegmentedControl>
                   }
                 />
-                {/* The forecast in one line, in the same warning colours as a Warning chip, with a jump to what drives it. */}
-                <Card variant={crossing ? 'orange' : 'muted'} padding={3}>
-                  <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
-                    <HStack gap={2} vAlign="center">
-                      <Icon icon={crossing ? WarningIcon : InfoIcon} />
-                      <Text weight="medium">{forecastLine}</Text>
-                    </HStack>
-                    <Button size="sm" variant="tertiary" label="Top spenders" tooltip="Jump to the top groups, models and agents" onClick={showSpenders} />
-                  </HStack>
-                </Card>
                 <UsageChart mode={mode} limitUsd={limit} />
               </VStack>
             </Card>
@@ -208,14 +193,12 @@ export default function OverviewPage() {
               </Card>
             </Grid>
 
-            {/* 3 columns: where the money goes. The banner's action scrolls here. */}
-            <div id="top-spenders">
-              <Grid columns={{minWidth: 220, max: 3, repeat: 'fit'}} gap={3}>
-                <RankList title="Top groups by consumption" of="groups" items={topGroups.slice(0, 5)} />
-                <RankList title="Top models by consumption" of="models" items={topModels.slice(0, 5)} />
-                <RankList title="Top agents by consumption" of="agents" items={topAgents.slice(0, 5)} />
-              </Grid>
-            </div>
+            {/* 3 columns: where the money goes. */}
+            <Grid columns={{minWidth: 220, max: 3, repeat: 'fit'}} gap={3}>
+              <RankList title="Top groups by consumption" of="groups" items={topGroups.slice(0, 5)} />
+              <RankList title="Top models by consumption" of="models" items={topModels.slice(0, 5)} />
+              <RankList title="Top agents by consumption" of="agents" items={topAgents.slice(0, 5)} />
+            </Grid>
 
             {/* 2 columns: budgets and people to act on. Both use the shared bar row. */}
             <Grid columns={{minWidth: 460, max: 2, repeat: 'fit'}} gap={3}>

@@ -71,7 +71,8 @@ export function ToolSwitchBanner({crossingLabel, limitUsd, isSwitched, onSwitch}
         <Heading level={2}>
           Claude Code switched {toolSwitch.people} people to {to}
         </Heading>
-        <VStack paddingBlockStart={1}>
+        {/* About 60% of the card's width, so the lines stay short enough to read (Dave, 2026-12-02). */}
+        <VStack paddingBlockStart={1} maxWidth="60%">
           <Text color="secondary">{bannerText(crossingLabel, limitUsd)}</Text>
         </VStack>
         <HStack gap={2} wrap="wrap" paddingBlockStart={4}>
