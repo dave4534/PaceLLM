@@ -49,6 +49,11 @@ export const runawayLabels: Record<RunawayAction, string> = {
 };
 
 // The four lines on the "What the agent does alone" card: a bold name and one short line each.
+// The card shows four rules at most (Dave, 2026-12-02): the ones that matter most, in this order.
+// Personal requests are most of what the agent does, runaway agents cost the most when missed,
+// group requests unblock whole teams, and transfers move budget between people. The rest stay in Edit rules.
+export const CARD_RULES = ['personal', 'runaway', 'group', 'transfer'] as const;
+
 export function ruleLines(
   r: AgentRules,
 ): {key: 'personal' | 'transfer' | 'group' | 'runaway' | 'smallAsks' | 'cleanup'; title: string; text: string}[] {

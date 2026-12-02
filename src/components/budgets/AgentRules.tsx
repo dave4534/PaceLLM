@@ -20,6 +20,7 @@ import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {useToast} from '@astryxdesign/core/Toast';
 import {
+  CARD_RULES,
   ruleLines,
   runawayLabels,
   SMALL_ASK_USD,
@@ -65,7 +66,7 @@ export function AgentRulesCard() {
           />
         </HStack>
         <Grid columns={{minWidth: 160, max: 4, repeat: 'fit'}} gap={6}>
-          {ruleLines(rules).map(r => (
+          {CARD_RULES.map(k => ruleLines(rules).find(r => r.key === k)!).map(r => (
             // The icon sits beside the bold name, centred on its line; the line under it starts where the name starts.
             <HStack key={r.key} gap={2} vAlign="start">
               <Icon icon={icons[r.key]} />
