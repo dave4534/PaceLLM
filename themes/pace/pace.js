@@ -462,10 +462,10 @@ export const paceTheme = {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
       },
       "variant:success": {
-        "backgroundColor": "#4a984c"
+        "backgroundColor": "#59a55b"
       },
       "variant:warning": {
-        "backgroundColor": "#d2a700"
+        "backgroundColor": "#b18c00"
       },
       "variant:error": {
         "backgroundColor": "#ed5753"
@@ -586,7 +586,8 @@ export const paceTheme = {
     },
     "progress-bar-track": {
       "base": {
-        "backgroundColor": "#f1f1f1"
+        "backgroundColor": "#f1f1f1",
+        "height": "6px"
       }
     }
   },

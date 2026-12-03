@@ -37,11 +37,10 @@ function files(dir: string): string[] {
 for (const file of files(join(root, 'src'))) {
   const rel = relative(root, file);
   const text = readFileSync(file, 'utf8');
-  // Rule 1: a ProgressBar's colour comes from usageVariant, never from a status or a hand-written threshold.
-  for (const m of text.matchAll(/<ProgressBar\b[\s\S]*?\/>/g)) {
-    // The cheat sheet's replaced per-user limits are light gray (Dave, 2026-12-01): `isReplaced ? 'neutral' : usageVariant(`.
-    if (!/variant=\{(isReplaced \? 'neutral' : )?usageVariant\(/.test(m[0])) fail('Bar colour', `${rel}: a ProgressBar sets its colour without usageVariant()`);
-  }
+  // Rule 1: every usage bar is the shared UsageBar (Dave, 2026-12-03), which picks its colour only from its own percent
+  // (usageLevel, from usageVariant). No other file draws Astryx's ProgressBar.
+  if (!rel.endsWith('UsageBar.tsx') && /<ProgressBar\b/.test(text)) fail('Bar colour', `${rel}: draws a ProgressBar. Use the shared UsageBar`);
+  if (rel.endsWith('UsageBar.tsx') && !/variant=\{isReplaced \? 'neutral' : variantOf\[usageLevel\(percent\)\]\}/.test(text)) fail('Bar colour', `${rel}: UsageBar picks its colour some other way than usageLevel(percent)`);
   // Rule 2: the 80% and 100% thresholds live only in status-colors.ts.
   if (!rel.endsWith('status-colors.ts')) {
     for (const m of text.matchAll(/[<>]=?\s*(80|100)\s*\?[^:\n]*['"](error|warning|success)['"]/g)) {

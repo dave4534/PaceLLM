@@ -1,8 +1,8 @@
 'use client';
 
+import {UsageBar} from '@/components/UsageBar';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
-import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {BudgetRow} from '@/lib/data';
 import {usageVariant} from '@/lib/status-colors';
 import {personName} from '@/lib/data';
@@ -37,12 +37,7 @@ export function Consumed({
 }) {
   return (
     <VStack gap={1}>
-      <ProgressBar
-        label={`${name}: ${percent}% consumed`}
-        isLabelHidden
-        value={Math.min(percent, 100)}
-        variant={usageVariant(percent)}
-      />
+      <UsageBar label={`${name}: ${percent}% consumed`} percent={percent} />
       <Text type="supporting" hasTabularNumbers>
         {caption}
       </Text>

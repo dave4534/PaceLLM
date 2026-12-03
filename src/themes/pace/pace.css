@@ -572,11 +572,11 @@
   }
 
   .astryx-progress-bar-fill[data-variant="success"] {
-    background-color: #4a984c;
+    background-color: #59a55b;
   }
 
   .astryx-progress-bar-fill[data-variant="warning"] {
-    background-color: #d2a700;
+    background-color: #b18c00;
   }
 
   .astryx-progress-bar-fill[data-variant="error"] {
@@ -709,6 +709,7 @@
 
   .astryx-progress-bar-track {
     background-color: #f1f1f1;
+    height: 6px;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

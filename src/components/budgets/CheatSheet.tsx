@@ -2,6 +2,7 @@
 
 // The cheat sheet on Budgets (Dave, 2026-12-01): a glossary of the budget terms, and a sketch of how
 // to read a person's details. Wording matches the person page (PersonDetail) and the language guidelines.
+import {UsageBar} from '@/components/UsageBar';
 import type {ComponentType, ReactNode, SVGProps} from 'react';
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog';
 import {Layout, LayoutContent} from '@astryxdesign/core/Layout';
@@ -17,7 +18,6 @@ import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useUi, type CheatTab} from '@/lib/ui';
 import {percent, usd} from '@/lib/format';
 import {EntityAvatar} from '@/components/EntityAvatar';
-import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {usageVariant} from '@/lib/status-colors';
 import {
   ActionIcon,
@@ -99,12 +99,7 @@ function Section({title, note, children}: {title: string; note: string; children
 // The one exception to the usage colour rule, for this illustration only.
 function Bar({label, value, isReplaced = false}: {label: string; value: number; isReplaced?: boolean}) {
   return (
-    <ProgressBar
-      label={`${label}: ${value}% consumed${isReplaced ? ', replaced' : ''}`}
-      isLabelHidden
-      value={Math.min(value, 100)}
-      variant={isReplaced ? 'neutral' : usageVariant(value)}
-    />
+    <UsageBar label={`${label}: ${value}% consumed${isReplaced ? ', replaced' : ''}`} percent={value} isReplaced={isReplaced} />
   );
 }
 

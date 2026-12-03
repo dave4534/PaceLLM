@@ -2,11 +2,18 @@
 // The same values are set on Astryx's ProgressBar in themes/pace/pace.theme.ts.
 import {neutralPalettes} from '@astryxdesign/theme-neutral';
 
+// Quieter bars experiment (Dave, 2026-12-03): all three colours sit at ONE tone of the Neutral palette, so they
+// match each other. Tone 60 is the lightest (quietest) tone where green, yellow and red all keep 3:1 against
+// the white card, the WCAG 2.2 minimum for a graphic (green 3.0, yellow 3.2, red 3.4). Tone 65 fails green and yellow.
+// The theme's ProgressBar reads the same values (themes/pace/pace.theme.ts).
+export const USAGE_TONE = 60;
 export const statusColor = {
-  within: neutralPalettes.green.light[55],
-  near: neutralPalettes.yellow.light[70],
-  over: neutralPalettes.red.light[60],
+  within: neutralPalettes.green.light[USAGE_TONE],
+  near: neutralPalettes.yellow.light[USAGE_TONE],
+  over: neutralPalettes.red.light[USAGE_TONE],
 };
+// Every usage bar is 6 px thick (Dave, 2026-12-03: 2 px thinner than Astryx's 8).
+export const USAGE_BAR_PX = 6;
 
 // THE rule for every usage bar and chart mark (Dave, 2026-12-01): its colour comes only from its own
 // consumed against its own limit. Red from 100%, mustard from 80%, green below. A status such as

@@ -3,13 +3,13 @@
 // Pace Assistant's December forecast cards (Dave, 2026-12-01: charts, not walls of text).
 // The assistant only picks the view and the names; every number here comes from the app's own data,
 // and the charts are the Overview's own, so a card never drifts from the screens.
+import {UsageBar} from '@/components/UsageBar';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
-import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {usd} from '@/lib/format';
@@ -111,7 +111,7 @@ export function ForecastCard({view, ids}: {view: ForecastView; ids: string[]}) {
               {gap > 0 ? `${usd(gap)} over the ${usd(f.limitUsd)} limit` : `${usd(-gap)} under the ${usd(f.limitUsd)} limit`}
             </Text>
           </VStack>
-          <ProgressBar label={`December forecast: ${f.percent}% of the limit`} isLabelHidden value={Math.min(f.percent, 100)} variant={usageVariant(f.percent)} />
+          <UsageBar label={`December forecast: ${f.percent}% of the limit`} percent={f.percent} />
           <Text type="supporting" hasTabularNumbers>
             {f.runsOutDay ? `Passes ${b.name} on Dec ${f.runsOutDay} · ${f.percent}%` : `Stays under ${b.name} · ${f.percent}%`}
           </Text>

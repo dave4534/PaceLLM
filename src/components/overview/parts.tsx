@@ -1,6 +1,7 @@
 'use client';
 
 // Shared Overview parts, so every stat, every Top list and every bar row looks and reads the same.
+import {UsageBar} from '@/components/UsageBar';
 import type {ReactNode} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -10,7 +11,6 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
-import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import type {Ranked} from '@/lib/overview';
 import {usd} from '@/lib/format';
 import {usageVariant} from '@/lib/status-colors';
@@ -160,7 +160,7 @@ export function BarRow({
         </Text>
       </VStack>
       <StackItem size="fill">
-        <ProgressBar label={`${name}: ${percent}% consumed`} isLabelHidden value={Math.min(percent, 100)} variant={usageVariant(percent)} />
+        <UsageBar label={`${name}: ${percent}% consumed`} percent={percent} />
       </StackItem>
       <HStack width={44} hAlign="end">
         <Text hasTabularNumbers textWrap="nowrap">

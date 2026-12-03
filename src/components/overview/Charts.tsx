@@ -4,6 +4,7 @@
 // (Astryx's chart package is not released yet.) Each chart also has a text summary for screen readers.
 import {Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {HStack} from '@astryxdesign/core/HStack';
+import {StackItem} from '@astryxdesign/core/Stack';
 import {Icon} from '@astryxdesign/core/Icon';
 import {OpenIcon} from '@/components/icons';
 import {Card} from '@astryxdesign/core/Card';
@@ -13,7 +14,8 @@ import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
 import {daily, limitOverlay, type BudgetBar} from '@/lib/overview';
 import type {BudgetRow} from '@/lib/data';
 import {compactUsd, usd} from '@/lib/format';
-import {colorForPercent, statusColor} from '@/lib/status-colors';
+import {colorForPercent, statusColor, USAGE_BAR_PX} from '@/lib/status-colors';
+import {UsageBar} from '@/components/UsageBar';
 import {modelMarks} from '@/components/model-marks';
 import {Tooltip as HintTooltip} from '@astryxdesign/core/Tooltip';
 import {ConsumptionChart} from '@/components/ConsumptionChart';
@@ -56,7 +58,7 @@ function Tip({active, payload, label, unit}: {active?: boolean; payload?: {value
 const ticks = [1, 5, 10, 15, 20, 25, 29];
 
 // A short legend: a swatch and up to three words each.
-type Swatch = {label: string; kind: 'line' | 'dashed' | 'dotted' | 'bar'; color: string};
+type Swatch = {label: string; kind: 'line' | 'dashed' | 'dotted' | 'bar' | 'mark'; color: string};
 // Every legend is centred in its card.
 export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'center' | 'start'}) {
   return (
@@ -65,7 +67,11 @@ export function Legend({items, align = 'center'}: {items: Swatch[]; align?: 'cen
         <HStack key={it.label} gap={1.5} vAlign="center">
           <svg width="20" height="10" aria-hidden="true">
             {it.kind === 'bar' ? (
-              <rect x="0" y="1" width="20" height="8" rx="3" fill={it.color} />
+              // As thick as the usage bars (USAGE_BAR_PX).
+              <rect x="0" y={5 - USAGE_BAR_PX / 2} width="20" height={USAGE_BAR_PX} rx={USAGE_BAR_PX / 2} fill={it.color} />
+            ) : it.kind === 'mark' ? (
+              // The limit mark drawn on a UsageBar's track.
+              <rect x="9" y="0" width="2" height="10" fill={it.color} />
             ) : (
               <line x1="0" y1="5" x2="20" y2="5" stroke={it.color} strokeWidth="2" strokeDasharray={it.kind === 'dashed' ? '5 4' : it.kind === 'dotted' ? '2 3' : undefined} />
             )}
@@ -140,39 +146,38 @@ function ProviderMark({name, color}: {name: string; color: string}) {
   return <svg width="12" height="12" viewBox="0 0 24 24" fill={color} aria-hidden="true" dangerouslySetInnerHTML={{__html: flatMark(mark)}} />;
 }
 
-// Each budget's consumption against its limit: the bar is consumed, the dotted line at 100% is the limit (wireframe A).
+// Each budget's consumption against its limit (wireframe A): one shared UsageBar per budget (Dave, 2026-12-03),
+// on a 0 to 150% track so a budget past its limit shows how far past, with a mark at 100% for the limit.
 // Also used for the December forecast cards in Pace Assistant, with narrower labels to fit the chat.
 type BulletRow = Pick<BudgetBar, 'id' | 'name' | 'consumedUsd' | 'limitUsd' | 'percent'>;
 export function BudgetBulletChart({rows, nameWidth = 210, valueWidth = 150}: {rows: BulletRow[]; nameWidth?: number; valueWidth?: number}) {
-  const data = rows.map(r => ({...r, shown: Math.min(r.percent, 150)}));
   return (
-    <VStack gap={2}>
-      <VisuallyHidden as="p">
-        Bar chart of budgets against their limits. {rows.map(r => `${r.name}: ${usd(r.consumedUsd)} of ${usd(r.limitUsd)}, ${r.percent}% consumed.`).join(' ')}
-      </VisuallyHidden>
-      <ResponsiveContainer width="100%" height={rows.length * 34 + 16} initialDimension={{width: 360, height: rows.length * 34 + 16}}>
-        <BarChart data={data} layout="vertical" margin={{top: 4, right: 4, left: 0, bottom: 4}} barSize={12} accessibilityLayer={false}>
-          <XAxis type="number" hide domain={[0, 150]} />
-          <YAxis type="category" dataKey="name" yAxisId="left" tick={tick} axisLine={false} tickLine={false} width={nameWidth} />
-          <YAxis type="category" dataKey="id" yAxisId="right" orientation="right" tick={tick} axisLine={false} tickLine={false} width={valueWidth}
-            tickFormatter={(id: string) => {
-              const r = rows.find(x => x.id === id);
-              return r ? `${usd(r.consumedUsd)} of ${usd(r.limitUsd)}` : "";
-            }} />
-          <ReferenceLine yAxisId="left" x={100} stroke={ink} strokeDasharray="2 3" />
-          <Bar yAxisId="left" dataKey="shown" isAnimationActive={false} radius={[0, 4, 4, 0]} background={{fill: grid, radius: 4}}>
-            {data.map(r => (
-              <Cell key={r.id} fill={colorForPercent(r.percent)} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+    <VStack gap={4}>
+      <VStack gap={3}>
+        {rows.map(r => (
+          <HStack key={r.id} gap={3} vAlign="center">
+            <HStack width={nameWidth}>
+              <Text type="supporting" color="secondary" maxLines={1}>
+                {r.name}
+              </Text>
+            </HStack>
+            <StackItem size="fill">
+              <UsageBar label={`${r.name}: ${usd(r.consumedUsd)} of ${usd(r.limitUsd)}, ${r.percent}% consumed`} percent={r.percent} max={150} limitMark />
+            </StackItem>
+            <HStack width={valueWidth}>
+              <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">
+                {`${usd(r.consumedUsd)} of ${usd(r.limitUsd)}`}
+              </Text>
+            </HStack>
+          </HStack>
+        ))}
+      </VStack>
       <Legend
         items={[
           {label: 'Within budget', kind: 'bar', color: within},
           {label: 'Near limit', kind: 'bar', color: warn},
           {label: 'At limit', kind: 'bar', color: alarm},
-          {label: 'Limit', kind: 'dotted', color: ink},
+          {label: 'Limit', kind: 'mark', color: 'var(--color-text-primary)'},
         ]}
       />
     </VStack>
@@ -212,7 +217,7 @@ export function UnusedOverChart({rows}: {rows: BudgetBar[]}) {
         Bar chart. {rows.map(r => `${r.name}: ${usd(r.unusedUsd)} unused, ${usd(r.overUsd)} past the limit.`).join(' ')}
       </VisuallyHidden>
       <ResponsiveContainer width="100%" height={rows.length * 34 + 16} initialDimension={{width: 360, height: rows.length * 34 + 16}}>
-        <BarChart data={data} layout="vertical" stackOffset="sign" margin={{top: 4, right: 4, left: 0, bottom: 4}} barSize={12} accessibilityLayer={false}>
+        <BarChart data={data} layout="vertical" stackOffset="sign" margin={{top: 4, right: 4, left: 0, bottom: 4}} barSize={10} accessibilityLayer={false}>
           <XAxis type="number" hide domain={[-reach, reach]} />
           <YAxis type="category" dataKey="name" tick={tick} axisLine={false} tickLine={false} width={210} />
           <YAxis type="category" dataKey="id" yAxisId="right" orientation="right" tick={tick} axisLine={false} tickLine={false} width={190}

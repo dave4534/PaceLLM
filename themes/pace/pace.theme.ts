@@ -4,6 +4,7 @@
 import {defineTheme} from '@astryxdesign/core/theme';
 import {neutralPalettes} from '@astryxdesign/theme-neutral';
 import {paceSettings} from './pace.settings';
+import {statusColor, USAGE_BAR_PX} from '../../src/lib/status-colors';
 
 // Dave's two button colours, taken from the Neutral palette (light mode only).
 // Primary = yellow 85 with near-black text. Approve = green with white text (Dave, 2026-11-30):
@@ -18,9 +19,10 @@ const gray90 = neutralPalettes.neutral.light[90];
 
 // Every usage bar in the product (Dave, 2026-11-30): green within budget, mustard near the limit,
 // a bright red over it. The Overview charts read the same three from src/lib/status-colors.ts.
-const barWithin = neutralPalettes.green.light[55];
-const barNear = neutralPalettes.yellow.light[70];
-const barOver = neutralPalettes.red.light[60];
+// One tone for all three, set in src/lib/status-colors.ts (quieter bars experiment, Dave, 2026-12-03).
+const barWithin = statusColor.within;
+const barNear = statusColor.near;
+const barOver = statusColor.over;
 // Every bar's empty track: the lightest gray (Dave, 2026-12-01).
 const barTrack = neutralPalettes.neutral.light[95];
 // A replaced limit in the cheat sheet: one step darker than the track, very subtle (Dave, 2026-12-01).
@@ -87,7 +89,7 @@ export const paceTheme = defineTheme({
       // like Top spenders on the forecast warning, where gray looked muddy.
       'variant:tertiary': {backgroundColor: white, color: ink},
     },
-    'progress-bar-track': {base: {backgroundColor: barTrack}},
+    'progress-bar-track': {base: {backgroundColor: barTrack, height: `${USAGE_BAR_PX}px`}},
     'progress-bar-fill': {
       'variant:success': {backgroundColor: barWithin},
       'variant:warning': {backgroundColor: barNear},
