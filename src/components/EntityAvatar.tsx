@@ -2,8 +2,9 @@
 
 // The one avatar for everything in a row: a person, a group, the whole org, an agent or a model.
 // Every avatar in the product comes from here, so size and shape change in one place.
-// People get a photo. Everything else gets a light circle (tone 90) with a slightly darker ring
-// (tone 80) and a regular-weight Phosphor glyph inside (tone 30), all from the Neutral palette.
+// People get a photo. Everything else (groups, the org, agents, keys, one person's own limit) is grayscale
+// (Dave, 2026-12-03, to calm the colour): a white circle with the same light gray ring as the model avatars
+// (neutral 90) and a regular-weight Phosphor glyph inside (neutral 30). Only the glyph tells them apart.
 import {Avatar} from '@astryxdesign/core/Avatar';
 import type {ComponentProps} from 'react';
 import {neutralPalettes} from '@astryxdesign/theme-neutral';
@@ -14,7 +15,6 @@ export type AvatarSize = NonNullable<ComponentProps<typeof Avatar>['size']>;
 // One size for every list row in the product. Change it here and every row follows.
 export const ROW_AVATAR: AvatarSize = 32;
 
-const hues = ['red', 'orange', 'yellow', 'green', 'teal', 'cyan', 'blue', 'purple', 'pink'] as const;
 const PHOTOS = 50;
 
 function hash(s: string): number {
@@ -50,13 +50,13 @@ export function photoOf(personId: string): string {
 
 // A circle with the glyph inside, drawn as an image so Astryx's Avatar crops and sizes it like a photo.
 // The glyph sits in the middle half of the circle, leaving room around it.
-function glyphImage(id: string, kind: Exclude<EntityKind, 'person'>): string {
-  const hue = hues[hash(id) % hues.length];
-  const tone = neutralPalettes[hue].light;
+// The ring is as thick as the model avatar's (2 of 48), scaled to this 256 box.
+function glyphImage(kind: Exclude<EntityKind, 'person'>): string {
+  const tone = neutralPalettes.neutral.light;
   const paths = glyphOf[kind].map(d => `<path d="${d}"/>`).join('');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">` +
-    `<circle cx="128" cy="128" r="122" fill="${tone[90]}" stroke="${tone[80]}" stroke-width="12"/>` +
+    `<circle cx="128" cy="128" r="122.67" fill="${tone[100]}" stroke="${tone[90]}" stroke-width="10.67"/>` +
     `<g transform="translate(64 64) scale(0.5)" fill="${tone[30]}">${paths}</g>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -92,6 +92,6 @@ export function EntityAvatar({
 }) {
   const k = kind ?? kindOfId(id);
   const mark = k === 'model' ? markOf(id) : null;
-  const src = k === 'person' ? photoOf(id) : mark ? logoImage(mark) : glyphImage(id, k);
+  const src = k === 'person' ? photoOf(id) : mark ? logoImage(mark) : glyphImage(k);
   return <Avatar src={src} name={name} size={size} shape="circle" tooltip={false} />;
 }

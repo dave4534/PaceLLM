@@ -32,6 +32,7 @@ import {
 import {ChipIcon} from '../chip';
 import {useState} from 'react';
 import {CallAgentDialog} from './CallAgentDialog';
+import {AgentRulesCard} from './AgentRules';
 import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -225,6 +226,10 @@ export function NeedsReviewTab({
   }));
 
   return (
+    <VStack gap={6}>
+    {/* What the agent may do alone (Dave, 2026-12-03), the same card as on Resolved by agent, so the admin sees
+        why these requests reached them and not the agent. */}
+    <AgentRulesCard />
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" gap={3}>
         <Heading level={2}>Needs your decision ({items.length})</Heading>
@@ -248,6 +253,7 @@ export function NeedsReviewTab({
       <CallAgentDialog key={callKey} count={items.length} isOpen={callOpen} onClose={() => setCallOpen(false)} />
       {/* Wider than the pane beside Pace Assistant: the table scrolls sideways and the actions stay pinned at the right. */}
       <Table data={items} columns={padded} idKey="id" hasHover verticalAlign="middle" plugins={{stickyColumns}} />
+    </VStack>
     </VStack>
   );
 }
