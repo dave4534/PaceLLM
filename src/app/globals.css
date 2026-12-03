@@ -330,3 +330,18 @@
 .astryx-banner[data-status="warning"] .astryx-button[data-variant="secondary"] { color: var(--color-on-warning-muted); }
 .astryx-banner[data-status="info"] .astryx-button[data-variant="secondary"] { color: var(--color-on-info-muted); }
 .astryx-banner[data-status="success"] .astryx-button[data-variant="secondary"] { color: var(--color-on-success-muted); }
+
+/* Budgets tabs stay at the top of the scrolling page (Dave, 2026-12-03). The band reaches over the card's
+   24 px padding (--spacing-6) so it is as wide as the card, keeps 24 px of white above the tabs like the card
+   at rest, and covers the rows scrolling under it. */
+.pace-sticky-tabs {
+  position: sticky;
+  /* The page's own 24 px top padding counts in sticky offsets, so -24 px sticks it right under the top bar. */
+  top: calc(-1 * var(--spacing-6));
+  z-index: 2;
+  background-color: var(--color-background-card);
+  margin: calc(-1 * var(--spacing-6)) calc(-1 * var(--spacing-6)) 0;
+  padding: var(--spacing-6) var(--spacing-6) 0;
+  border-start-start-radius: var(--radius-container);
+  border-start-end-radius: var(--radius-container);
+}
