@@ -8,7 +8,9 @@ import {neutralPalettes} from '@astryxdesign/theme-neutral';
 // The theme's ProgressBar reads the same values (themes/pace/pace.theme.ts).
 export const USAGE_TONE = 60;
 export const statusColor = {
-  within: neutralPalettes.green.light[USAGE_TONE],
+  // Within budget is plain gray (Dave, 2026-12-03, idea 1 of the quieter bars experiment): colour is kept for
+  // warning and critical only. The words beside each bar still say "Within budget". Neutral 60 keeps 3.2:1 on white.
+  within: neutralPalettes.neutral.light[USAGE_TONE],
   near: neutralPalettes.yellow.light[USAGE_TONE],
   over: neutralPalettes.red.light[USAGE_TONE],
 };

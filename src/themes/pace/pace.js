@@ -462,7 +462,7 @@ export const paceTheme = {
         "backgroundColor": "light-dark(var(--color-text-secondary), #b9b9b9)"
       },
       "variant:success": {
-        "backgroundColor": "#59a55b"
+        "backgroundColor": "#919191"
       },
       "variant:warning": {
         "backgroundColor": "#b18c00"

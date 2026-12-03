@@ -4,7 +4,7 @@
 // so its colour, thickness and track change in one place. It wraps Astryx's ProgressBar.
 //
 // Three levels, picked only from the bar's own percent (usageVariant in src/lib/status-colors.ts):
-//   default  = within budget, green   (under 80%)
+//   default  = within budget, gray    (under 80%)
 //   warning  = near the limit, yellow (80% to 99%)
 //   critical = at or over the limit, red (100% and up)
 // Colours and the 6 px thickness live in the theme (themes/pace/pace.theme.ts, from status-colors.ts).
