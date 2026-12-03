@@ -32,7 +32,6 @@ import {
 import {ChipIcon} from '../chip';
 import {useState} from 'react';
 import {CallAgentDialog} from './CallAgentDialog';
-import {AgentRulesCard} from './AgentRules';
 import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
@@ -227,9 +226,7 @@ export function NeedsReviewTab({
 
   return (
     <VStack gap={6}>
-    {/* What the agent may do alone (Dave, 2026-12-03), the same card as on Resolved by agent, so the admin sees
-        why these requests reached them and not the agent. */}
-    <AgentRulesCard />
+    {/* "What the agent does alone" lives only on Resolved by agent (Dave, 2026-12-03). */}
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" gap={3}>
         <Heading level={2}>Needs your decision ({items.length})</Heading>
