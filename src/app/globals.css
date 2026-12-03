@@ -336,12 +336,38 @@
    at rest, and covers the rows scrolling under it. */
 .pace-sticky-tabs {
   position: sticky;
-  /* The page's own 24 px top padding counts in sticky offsets, so -24 px sticks it right under the top bar. */
-  top: calc(-1 * var(--spacing-6));
+  /* Sticks at the page's 24 px top padding, so the gap under "All budgets reset" stays the same stuck as at rest
+     (Dave, 2026-12-03). */
+  top: 0;
   z-index: 2;
-  background-color: var(--color-background-card);
   margin: calc(-1 * var(--spacing-6)) calc(-1 * var(--spacing-6)) 0;
   padding: var(--spacing-6) var(--spacing-6) 0;
+}
+/* The white band keeps the card's rounded top corners. A strip of page gray above it, reaching down past the
+   corners, hides the rows that scroll behind, so the corners read as rounded while stuck. */
+.pace-sticky-tabs::before,
+.pace-sticky-tabs::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.pace-sticky-tabs::before {
+  z-index: -2;
+  /* A little wider than the card, so its hairline border does not peek through the gap. */
+  inset-inline: calc(-1 * var(--spacing-1));
+  top: calc(-1 * var(--spacing-6));
+  height: calc(var(--spacing-6) + var(--radius-container));
+  background-color: var(--color-background-body);
+}
+.pace-sticky-tabs::after {
+  z-index: -1;
+  inset-block: 0;
+  background-color: var(--color-background-card);
   border-start-start-radius: var(--radius-container);
   border-start-end-radius: var(--radius-container);
+}
+/* The tabs card clips its content at the inside of its border; let the gray strip above reach over that border. */
+.astryx-card:has(.pace-sticky-tabs) {
+  overflow-clip-margin: var(--spacing-1);
 }
