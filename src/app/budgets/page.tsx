@@ -89,6 +89,9 @@ export default function BudgetsPage() {
               {tab === 'active' && <SuggestedActions onOpen={openBudget} onRules={openDialog} look={suggestionLook} />}
               <Card>
                 <VStack gap={4}>
+                  {/* The tabs stay at the top while the page scrolls (Dave, 2026-12-03), on a white band with the card's
+                      24 px above them, so they look the same stuck as at rest (globals.css .pace-sticky-tabs). */}
+                  <VStack className="pace-sticky-tabs">
                   <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
                     <Tab value="active" label={`Active (${budgets.length})`} />
                     <Tab
@@ -98,6 +101,7 @@ export default function BudgetsPage() {
                     />
                     <Tab value="resolved" label={`Resolved by agent (${agentActions.length})`} />
                   </TabList>
+                  </VStack>
                   {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />}
                   {tab === 'review' && (
                     <NeedsReviewTab
