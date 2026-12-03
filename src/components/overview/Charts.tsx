@@ -228,7 +228,8 @@ export function UnusedOverChart({rows}: {rows: BudgetBar[]}) {
             }} />
           <Tooltip content={<BudgetTip rows={rows} />} cursor={{fill: grid}} />
           <ReferenceLine x={0} stroke={ink} />
-          <Bar dataKey="unused" stackId="d" fill={ink} fillOpacity={0.55} isAnimationActive={false} radius={[4, 0, 0, 4]} />
+          {/* Unused grows left (negative values), so Recharts mirrors the corners: [0, 4, 4, 0] rounds its outer, left end and keeps it flat at the axis, like Past limit (Dave, 2026-12-03). */}
+          <Bar dataKey="unused" stackId="d" fill={ink} fillOpacity={0.55} isAnimationActive={false} radius={[0, 4, 4, 0]} />
           <Bar dataKey="over" stackId="d" fill={alarm} isAnimationActive={false} radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
