@@ -7,7 +7,6 @@
 // (neutral 90) and a regular-weight Phosphor glyph inside (neutral 30). Only the glyph tells them apart.
 import {Avatar} from '@astryxdesign/core/Avatar';
 import type {ComponentProps} from 'react';
-import {neutralPalettes} from '@astryxdesign/theme-neutral';
 import {glyphs} from './avatar-glyphs';
 import {modelMarks} from './model-marks';
 
@@ -51,13 +50,14 @@ export function photoOf(personId: string): string {
 // A circle with the glyph inside, drawn as an image so Astryx's Avatar crops and sizes it like a photo.
 // The glyph sits in the middle half of the circle, leaving room around it.
 // The ring is as thick as the model avatar's (2 of 48), scaled to this 256 box.
+// Spot test branch (Dave, 2026-12-04): avatars sit on Radix slate dark, not white.
+const dark = {circle: '#212225', ring: '#363A3F', glyph: '#B0B4BA', mark: '#EDEEF0'};
 function glyphImage(kind: Exclude<EntityKind, 'person'>): string {
-  const tone = neutralPalettes.neutral.light;
   const paths = glyphOf[kind].map(d => `<path d="${d}"/>`).join('');
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">` +
-    `<circle cx="128" cy="128" r="122.67" fill="${tone[100]}" stroke="${tone[90]}" stroke-width="10.67"/>` +
-    `<g transform="translate(64 64) scale(0.5)" fill="${tone[30]}">${paths}</g>` +
+    `<circle cx="128" cy="128" r="122.67" fill="${dark.circle}" stroke="${dark.ring}" stroke-width="10.67"/>` +
+    `<g transform="translate(64 64) scale(0.5)" fill="${dark.glyph}">${paths}</g>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -70,11 +70,10 @@ function markOf(id: string): keyof typeof modelMarks | null {
   return null;
 }
 function logoImage(mark: keyof typeof modelMarks): string {
-  const tone = neutralPalettes.neutral.light;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="${tone[10]}">` +
-    `<circle cx="24" cy="24" r="23" fill="${tone[100]}" stroke="${tone[90]}" stroke-width="2"/>` +
-    `<g transform="translate(12 12)">${modelMarks[mark]}</g>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="${dark.mark}">` +
+    `<circle cx="24" cy="24" r="23" fill="${dark.circle}" stroke="${dark.ring}" stroke-width="2"/>` +
+    `<g transform="translate(12 12)" fill="${dark.mark}">${modelMarks[mark]}</g>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
