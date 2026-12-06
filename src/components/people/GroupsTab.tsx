@@ -7,6 +7,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Link} from '@astryxdesign/core/Link';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
+import {StackItem} from '@astryxdesign/core/Layout';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {groupConsumed, liveGroups, membersOf, personName, type BudgetRow} from '@/lib/data';
 import {usd} from '@/lib/format';
@@ -14,6 +15,8 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {Consumed, usageCaption} from '@/components/budgets/parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {SortSelector} from '@/components/SortSelector';
+import {sortGroups} from '@/lib/sorts';
 import {MoreIcon, ViewIcon} from '@/components/icons';
 
 // One row per group, seen from the group's side: which budgets apply to it and how its pool is doing
@@ -153,5 +156,14 @@ export function GroupsTab() {
     },
   ];
 
-  return <Table data={rows} columns={columns} idKey="id" hasHover />;
+  const sorted = useMemo(() => sortGroups(rows, ui.sorts.groups), [rows, ui.sorts.groups]);
+  return (
+    <VStack gap={4}>
+      <HStack gap={2} vAlign="center">
+        <StackItem size="fill" />
+        <SortSelector list="groups" />
+      </HStack>
+      <Table data={sorted} columns={columns} idKey="id" hasHover />
+    </VStack>
+  );
 }

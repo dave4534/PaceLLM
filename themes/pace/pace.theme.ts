@@ -73,8 +73,9 @@ export const paceTheme = defineTheme({
     // Pace Assistant's message box, like Claude's (Dave, 2026-12-01): 20 px corners instead of 28.
     // The thin border comes from elevation="none" on the composer.
     'chat-composer': {base: {'--radius-chat': '20px'}},
-    // Badges (counts) keep their size. Figtree's lowercase sits low, so 2 px under the text lifts it to the optical centre.
-    badge: {base: {paddingBlockEnd: '2px'}},
+    // Badges (counts) keep their size. They hold digits, which are as tall as capitals, so no extra padding:
+    // the digits sit in the middle (measured, Dave 2026-12-06: 2 px under the text had lifted them 2 px high).
+    badge: {base: {paddingBlock: '0px'}},
     text: {
       // The big number on an Overview stat: display-3 plus 4 px (33 px), bold.
       'type:stat': {fontSize: '2.0625rem', fontWeight: '700', lineHeight: '1.25'},

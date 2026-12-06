@@ -7,6 +7,7 @@ import {usePathname} from 'next/navigation';
 import type {BudgetStatus} from './data';
 import type {Draft} from './draft';
 import type {BriefInfo} from './brief';
+import {defaultSorts, type SortList, type Sorts} from './sorts';
 
 export type Filters = {status: BudgetStatus | null; kind: string; type: string; action: string; query: string};
 // The tabs on Requests (Dave, 2026-12-06: requests moved out of Budgets into their own page).
@@ -25,6 +26,8 @@ type Ui = {
   setPeopleTab: (t: PeopleTab) => void;
   filters: Filters;
   setFilters: (patch: Partial<Filters>) => void;
+  sorts: Sorts;
+  setSort: (list: SortList, by: string) => void;
   budgetId: string | null;
   budgetOpen: boolean;
   personId: string | null;
@@ -61,6 +64,8 @@ export function UiStore({children}: {children: ReactNode}) {
   const [peopleTab, setPeopleTab] = useState<PeopleTab>('users');
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [filters, setAll] = useState<Filters>(noFilters);
+  const [sorts, setSorts] = useState<Sorts>(defaultSorts);
+  const setSort = useCallback((list: SortList, by: string) => setSorts(x => ({...x, [list]: by})), []);
   const [budgetId, setBudgetId] = useState<string | null>(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [personId, setPersonId] = useState<string | null>(null);
@@ -168,8 +173,8 @@ export function UiStore({children}: {children: ReactNode}) {
   }, []);
 
   const value = useMemo(
-    () => ({tab, setTab, peopleTab, setPeopleTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
-    [tab, peopleTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
+    () => ({tab, setTab, peopleTab, setPeopleTab, filters, setFilters, sorts, setSort, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
+    [tab, peopleTab, filters, setFilters, sorts, setSort, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
   );
   return (
     <Ctx.Provider value={value}>

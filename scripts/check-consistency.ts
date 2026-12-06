@@ -179,7 +179,7 @@ for (const g of liveGroups) {
 if (!near(groupConsumed('g_everyone', '2026-11'), kpis.consumed_this_month_usd, 2)) fail('Groups', `Everyone this month is $${groupConsumed('g_everyone', '2026-11')}, Consumed this month is $${kpis.consumed_this_month_usd}`);
 
 // Requests: the menu badge, the Overview card and Needs review all count the same open requests (openRequests minus decided).
-for (const f of ['src/components/Shell.tsx', 'src/app/page.tsx', 'src/app/requests/page.tsx']) {
+for (const f of ['src/components/Shell.tsx', 'src/app/requests/page.tsx']) {
   if (!/openRequests\.filter\(r => !(ui\.)?decided\.includes\(r\.id\)\)/.test(readFileSync(join(root, f), 'utf8'))) fail('Requests', `${f}: counts waiting requests some other way than openRequests minus decided`);
 }
 

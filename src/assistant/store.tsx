@@ -1,5 +1,6 @@
 'use client';
 
+import {sortOptions, type SortList} from '@/lib/sorts';
 // Pace Assistant in the browser: one continuous chat, the tool runner, and the notes the app posts itself.
 // Behaviour follows the AI Chat Kit's SPEC.md; the parts are rebuilt for this product.
 import {recommend} from '@/lib/recommend';
@@ -82,7 +83,7 @@ type Out = Record<string, unknown> & {ok: boolean};
 
 // Offer, don't take (Dave, 2026-12-02): moving the screen changes Alex's context, so the assistant only does it
 // when Alex asked for an action. A plain question gets a "take me there" button instead (suggestNext).
-const SCREEN_TOOLS = new Set(['goTo', 'openPerson', 'openBudget', 'closePanel', 'filterBudgets', 'openCheatSheet', 'pressControl', 'typeInField', 'draftBudget', 'draftEdit', 'decideRequest']);
+const SCREEN_TOOLS = new Set(['goTo', 'openPerson', 'openBudget', 'closePanel', 'filterBudgets', 'sortList', 'openCheatSheet', 'pressControl', 'typeInField', 'draftBudget', 'draftEdit', 'decideRequest']);
 const ACTION_WORDS =
   /\b(open|go|take|navigate|bring|show me the (page|tab|list|form)|filter|search|draft|create|add|make|set( up)?|edit|change|raise|lower|increase|decrease|approve|decline|deny|reject|press|click|tap|type|fill|undo|delete|remove|close|switch|sort|do it|go ahead|yes|yep|sure|please do|save|submit|send|start|call|duplicate|override|use)\b/i;
 export const asksForAction = (prompt: string) => ACTION_WORDS.test(prompt);
@@ -431,6 +432,20 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         u.setCheatSheet(t === 'limit breakdown' ? 'breakdown' : 'glossary');
         await wait(450);
         return {ok: true, opened: `Cheat sheet, ${t === 'limit breakdown' ? 'Limit breakdown' : 'Glossary'} tab`};
+      }
+      case 'sortList': {
+        const list = text('list') as SortList;
+        const by = text('by');
+        if (!sortOptions[list]?.some(o => o.value === by)) return {ok: false, error: `"${by}" is not a sort for ${list}.`, options: sortOptions[list]?.map(o => o.value)};
+        const path = list === 'budgets' ? '/budgets' : '/people';
+        if (live.current.pathname !== path) {
+          router.push(path);
+          await wait(700);
+        }
+        if (list !== 'budgets') u.setPeopleTab(list);
+        u.setSort(list, by);
+        await wait(350);
+        return {ok: true, list, sortedBy: sortOptions[list].find(o => o.value === by)!.label};
       }
       case 'filterBudgets': {
         if (live.current.pathname !== '/budgets') {

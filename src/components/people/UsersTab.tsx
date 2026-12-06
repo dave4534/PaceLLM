@@ -6,7 +6,8 @@ import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Link} from '@astryxdesign/core/Link';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Table, proportional, useTablePagination, useTableSortable, useTableSortableState, type TableColumn} from '@astryxdesign/core/Table';
+import {Table, proportional, useTablePagination, type TableColumn} from '@astryxdesign/core/Table';
+import {StackItem} from '@astryxdesign/core/Layout';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
@@ -18,6 +19,8 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {Consumed, usageCaption} from '@/components/budgets/parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {SortSelector} from '@/components/SortSelector';
+import {sortUsers} from '@/lib/sorts';
 import {MoreIcon, ViewIcon} from '@/components/icons';
 
 // One row per person who still works here: the bottom line of every budget on them (Eyal K, 2026-12-06:
@@ -91,12 +94,8 @@ export function UsersTab({all}: {all: UserRow[]}) {
       ),
     [all, status, group, q],
   );
-  // Biggest spenders first, so problems show at the top.
-  const {sortedData, sortConfig} = useTableSortableState<UserRow>({
-    data: rows,
-    defaultSort: [{sortKey: 'thisMonth', direction: 'descending'}],
-  });
-  const sort = useTableSortable<UserRow>(sortConfig);
+  // Most over budget first (Dave, 2026-12-06), or the order picked in the Sort selector.
+  const sortedData = useMemo(() => sortUsers(rows, ui.sorts.users), [rows, ui.sorts.users]);
   const pages = Math.max(1, Math.ceil(sortedData.length / PAGE));
   const current = Math.min(page, pages);
   const pagination = useTablePagination<UserRow>({page: current, onPageChange: setPage, totalItems: sortedData.length, pageSize: PAGE});
@@ -110,7 +109,6 @@ export function UsersTab({all}: {all: UserRow[]}) {
     {
       key: 'name',
       header: 'Name',
-      sortable: true,
       width: proportional(1.4, {minWidth: 170}),
       renderCell: r => (
         <HStack gap={3} vAlign="center">
@@ -136,14 +134,12 @@ export function UsersTab({all}: {all: UserRow[]}) {
     {
       key: 'percent',
       header: 'Effective budget',
-      sortable: true,
       width: proportional(1.5, {minWidth: 170}),
       renderCell: r => <Consumed name={r.name} percent={r.percent} caption={usageCaption(r.status, r.percent)} />,
     },
     {
       key: 'limitUsd',
       header: 'Limit',
-      sortable: true,
       width: proportional(0.9, {minWidth: 100}),
       renderCell: r => (
         <VStack gap={0}>
@@ -157,14 +153,12 @@ export function UsersTab({all}: {all: UserRow[]}) {
     {
       key: 'thisMonth',
       header: 'This month',
-      sortable: true,
       width: proportional(0.7, {minWidth: 80}),
       renderCell: r => <Text hasTabularNumbers>{usd(r.thisMonth)}</Text>,
     },
     {
       key: 'lastMonth',
       header: 'Last month',
-      sortable: true,
       width: proportional(0.7, {minWidth: 80}),
       renderCell: r => <Text hasTabularNumbers>{usd(r.lastMonth)}</Text>,
     },
@@ -217,13 +211,15 @@ export function UsersTab({all}: {all: UserRow[]}) {
           value={group}
           onChange={v => filter(() => setGroup(v ?? 'All'))}
         />
+        <StackItem size="fill" />
+        <SortSelector list="users" />
       </HStack>
       <Table
         data={shown}
         columns={columns}
         idKey="id"
         hasHover
-        plugins={{sort, pagination}}
+        plugins={{pagination}}
         emptyState={<EmptyState isCompact title="No people match" description="Clear the search or the filters." />}
       />
     </VStack>

@@ -4,6 +4,7 @@ import {useMemo} from 'react';
 import {useRouter} from 'next/navigation';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
+import {StackItem} from '@astryxdesign/core/Layout';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
@@ -33,6 +34,8 @@ import {useUi} from '@/lib/ui';
 import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DeleteIcon} from '../icons';
 import {Consumed, KindMark, usageCaption} from './parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {SortSelector} from '@/components/SortSelector';
+import {sortBudgets} from '@/lib/sorts';
 
 const statusFilters: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit'];
 const kinds = ['All', 'Org-wide', 'Group', 'Person', 'Agent'];
@@ -50,7 +53,7 @@ export function ActiveTab({
 }) {
   const router = useRouter();
   const {budgets} = useBudgets();
-  const {filters, setFilters} = useUi();
+  const {filters, setFilters, sorts} = useUi();
   const {query, status, kind, type, action} = filters;
   const setQuery = (v: string) => setFilters({query: v});
   const setStatus = (v: BudgetStatus | null) => setFilters({status: v});
@@ -64,14 +67,17 @@ export function ActiveTab({
 
   const rows = useMemo(
     () =>
-      budgets.filter(
-        b =>
-          (!status || b.status === status) &&
-          (kind === 'All' || b.kind === kind) &&
-          (type === 'All' || b.type === type) &&
-          (action === 'All' || b.action === action),
+      sortBudgets(
+        budgets.filter(
+          b =>
+            (!status || b.status === status) &&
+            (kind === 'All' || b.kind === kind) &&
+            (type === 'All' || b.type === type) &&
+            (action === 'All' || b.action === action),
+        ),
+        sorts.budgets,
       ),
-    [budgets, status, kind, type, action],
+    [budgets, status, kind, type, action, sorts.budgets],
   );
 
   // Search answers three questions at once: which person, which group, which budget.
@@ -93,7 +99,7 @@ export function ActiveTab({
         <HStack gap={3} vAlign="center">
           <KindMark budget={b} />
           <HStack gap={2} vAlign="center" wrap="wrap">
-            <Button variant="ghost" size="sm" label={b.name} tooltip="View details" onClick={() => open(b)} />
+            <Button variant="ghost" size="sm" label={b.name} tooltip="View budget" onClick={() => open(b)} />
             {b.source === 'default' && <Token size="sm" label="Default" />}
             {b.hardCap && <Token size="sm" label="Hard cap" />}
           </HStack>
@@ -149,7 +155,11 @@ export function ActiveTab({
             // Opening the menu fetches the edit form ahead, so Edit budget shows its skeleton at once.
             onOpenChange={o => o && router.prefetch(`/budgets/${b.id}/edit`)}
             items={[
-              {label: 'View details', icon: <Icon icon={ViewIcon} />, onClick: () => open(b)},
+              {
+                label: 'View budget',
+                icon: <Icon icon={ViewIcon} />,
+                onClick: () => open(b),
+              },
               {
                 label: 'Edit budget',
                 icon: <Icon icon={EditIcon} />,
@@ -175,55 +185,64 @@ export function ActiveTab({
 
   return (
     <VStack gap={4}>
-      <HStack gap={2} vAlign="center" wrap="wrap">
-        <TextInput
-          type="search"
-          label="Search budgets or people"
-          isLabelHidden
-          placeholder="Search budgets or people"
-          value={query}
-          onChange={setQuery}
-        />
-        {/* Status (Dave, 2026-12-01): replaces the Blocked, Exceeded and Near limit chips, left of Kind. */}
-        <Selector
-          label="Status"
-          renderValue={o => `Status: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={[
-            {value: 'All', label: 'All'},
-            ...statusFilters.map(f => ({value: f, label: `${f} (${countByStatus(budgets, f)})`})),
-          ]}
-          value={status ?? 'All'}
-          onChange={v => setStatus(!v || v === 'All' ? null : (v as BudgetStatus))}
-        />
-        <Selector
-          label="Kind"
-          renderValue={o => `Kind: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={kinds.map(k => ({value: k, label: k}))}
-          value={kind}
-          onChange={v => setKind(v ?? 'All')}
-        />
-        <Selector
-          label="Type"
-          renderValue={o => `Type: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={types.map(k => ({value: k, label: k}))}
-          value={type}
-          onChange={v => setType(v ?? 'All')}
-        />
-        <Selector
-          label="Action"
-          renderValue={o => `Action: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={actions.map(k => ({value: k, label: k}))}
-          value={action}
-          onChange={v => setAction(v ?? 'All')}
-        />
+      {/* Filters on the left (they wrap if the pane is narrow); the sort stays top right (Dave, 2026-12-06). */}
+      <HStack gap={2} vAlign="start">
+        <StackItem size="fill">
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <TextInput
+              type="search"
+              label="Search budgets or people"
+              isLabelHidden
+              placeholder="Search budgets or people"
+              value={query}
+              onChange={setQuery}
+            />
+            {/* Status (Dave, 2026-12-01): replaces the Blocked, Exceeded and Near limit chips, left of Kind. */}
+            <Selector
+              label="Status"
+              renderValue={o => `Status: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={[
+                {value: 'All', label: 'All'},
+                ...statusFilters.map(f => ({
+                  value: f,
+                  label: `${f} (${countByStatus(budgets, f)})`,
+                })),
+              ]}
+              value={status ?? 'All'}
+              onChange={v => setStatus(!v || v === 'All' ? null : (v as BudgetStatus))}
+            />
+            <Selector
+              label="Kind"
+              renderValue={o => `Kind: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={kinds.map(k => ({value: k, label: k}))}
+              value={kind}
+              onChange={v => setKind(v ?? 'All')}
+            />
+            <Selector
+              label="Type"
+              renderValue={o => `Type: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={types.map(k => ({value: k, label: k}))}
+              value={type}
+              onChange={v => setType(v ?? 'All')}
+            />
+            <Selector
+              label="Action"
+              renderValue={o => `Action: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={actions.map(k => ({value: k, label: k}))}
+              value={action}
+              onChange={v => setAction(v ?? 'All')}
+            />
+          </HStack>
+        </StackItem>
+        <SortSelector list="budgets" />
       </HStack>
 
       {found ? (

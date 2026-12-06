@@ -101,6 +101,22 @@ export const tools: ToolDef[] = [
     }),
   },
   {
+    name: 'sortList',
+    description:
+      'Change the order of a list with its Sort selector, top right: budgets (Budgets page), users or groups (Users & groups page). Each opens on "over" (most over limit or budget first).',
+    input_schema: obj(
+      {
+        list: {type: 'string', enum: ['budgets', 'users', 'groups']},
+        by: {
+          type: 'string',
+          enum: ['over', 'consumed', 'limit', 'thisMonth', 'lastMonth', 'members', 'name'],
+          description: 'budgets: over, consumed, limit, name. users: over, thisMonth, lastMonth, name. groups: over, thisMonth, members, name.',
+        },
+      },
+      ['list', 'by'],
+    ),
+  },
+  {
     name: 'draftBudget',
     description:
       'Open the New budget form filled in from a request, the same way the Brief box on New budget does. Nothing is saved: the admin checks the Budget impact and presses "Create budget" or "Set override" (or asks you to press it).',
@@ -219,6 +235,7 @@ export const stepLabels: Record<string, [running: string, done: string]> = {
   closePanel: ['Closing the panel', 'Closed the panel'],
   openCheatSheet: ['Opening the cheat sheet', 'Opened the cheat sheet'],
   filterBudgets: ['Filtering budgets', 'Filtered budgets'],
+  sortList: ['Sorting the list', 'Sorted the list'],
   draftBudget: ['Drafting the budget', 'Drafted the budget'],
   draftEdit: ['Drafting the change', 'Drafted the change'],
   decideRequest: ['Deciding the request', 'Decided the request'],

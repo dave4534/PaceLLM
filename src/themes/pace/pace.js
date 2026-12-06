@@ -419,7 +419,7 @@ export const paceTheme = {
         "color": "var(--color-text-gray)"
       },
       "base": {
-        "paddingBlockEnd": "2px"
+        "paddingBlock": "0px"
       }
     },
     "segmented-control": {

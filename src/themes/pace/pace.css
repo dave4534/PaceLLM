@@ -527,7 +527,7 @@
   }
 
   .astryx-badge {
-    padding-block-end: 2px;
+    padding-block: 0px;
   }
 
   .astryx-segmented-control {
