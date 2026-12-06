@@ -30,7 +30,7 @@ export default function RequestsPage() {
           <LayoutHeader padding={6} paddingBlockEnd={4}>
             <VStack gap={1}>
               <Heading level={1}>Requests</Heading>
-              <Text color="secondary">Budget requests the agent couldn't decide alone · Amounts in USD</Text>
+              <Text color="secondary">Budget requests the agent couldn’t decide alone · Amounts in USD</Text>
             </VStack>
           </LayoutHeader>
         }
