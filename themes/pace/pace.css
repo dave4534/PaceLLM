@@ -698,6 +698,10 @@
     background-color: #e2e2e2;
   }
 
+  .astryx-tokenizer {
+    padding-block: 2px;
+  }
+
   .astryx-metadata-list-item {
     --color-text-secondary: var(--color-text-primary);
     --font-weight-medium: var(--font-weight-bold);

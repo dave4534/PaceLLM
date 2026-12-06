@@ -15,7 +15,7 @@ import {agentOwnerName, firstName, personName, type BudgetRow} from '@/lib/data'
 import {consumedBy, resolve, type Impact} from '@/lib/engine';
 import {poss, usd} from '@/lib/format';
 import type {Draft} from '@/lib/draft';
-import {alertAudience, targetName} from '@/lib/draft';
+import {alertAudience, isOverride, recipientsName, recipientsOf, targetsName} from '@/lib/draft';
 import {FormSection} from './FormSection';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {BellIcon, CalendarIcon, GaugeIcon, ShieldIcon, TelescopeFillIcon, WarningIcon} from '../icons';
@@ -60,12 +60,10 @@ export function BudgetImpact({
   before,
   after,
   original,
-  duplicate,
   needsSignOff,
   betterPreset,
   onUsePreset,
   onAddAlert,
-  onEditExisting,
   caption = 'Updates as you edit.',
 }: {
   draft: Draft;
@@ -74,12 +72,10 @@ export function BudgetImpact({
   before: BudgetRow[];
   after: BudgetRow[];
   original?: BudgetRow;
-  duplicate: BudgetRow | null;
   needsSignOff: boolean;
   betterPreset: {label: string; amount: number} | null;
   onUsePreset: (amount: number) => void;
   onAddAlert: () => void;
-  onEditExisting: (b: BudgetRow) => void;
   caption?: string;
 }) {
   const [listOpen, setListOpen] = useState<'all' | 'over' | null>(null);
@@ -100,10 +96,10 @@ export function BudgetImpact({
     );
   }
 
-  const target = targetName(draft.target);
+  const target = targetsName(draft);
   const n = impact.covered.length;
   const shared = row.type === 'Shared';
-  const person = draft.target?.kind === 'person';
+  const person = isOverride(draft);
   const agent = draft.target?.kind === 'agent';
   const owner = agent ? agentOwnerName(draft.target!.id) : '';
   const first = person ? firstName(draft.target!.id) : '';
@@ -134,7 +130,14 @@ export function BudgetImpact({
   const vias = new Set(draft.alerts.map(a => a.via));
   const channel = vias.size > 1 ? 'an alert' : vias.has('Email') ? 'an email' : audience === 'admins' ? 'a Slack message' : 'a Slack DM';
   const points = alerts.length === 1 ? `${alerts[0]}% (${usd((row.limitUsd * alerts[0]) / 100)})` : alerts.map(a => `${a}%`).join(', ');
-  const getter = agent ? `${owner || 'The owner'} gets` : audience === 'admins' ? 'Alex gets' : person ? `${first} gets` : `${people(n)} get`;
+  // When the admin picked who gets the alerts, name them. Every line stays 10 words or fewer.
+  const picked = new Set(draft.alerts.filter(a => a.recipients?.length).map(a => recipientsOf(a, draft).join(',')));
+  const getter =
+    picked.size > 1 || (picked.size === 1 && draft.alerts.some(a => !a.recipients?.length))
+      ? 'Chosen recipients get'
+      : picked.size === 1
+        ? `${recipientsName(recipientsOf(draft.alerts[0], draft))} ${draft.alerts[0].recipients!.length === 1 && !draft.alerts[0].recipients![0].startsWith('role:') && !draft.alerts[0].recipients![0].startsWith('g_') ? 'gets' : 'get'}`
+        : agent ? `${owner || 'The owner'} gets` : audience === 'admins' ? 'Alex gets' : person ? `${first} gets` : `${people(n)} get`;
   const alertLine =
     alerts.length > 3
       ? `${alerts.length} alerts a month can feel like spam.`
@@ -175,19 +178,6 @@ export function BudgetImpact({
           <Row icon={GaugeIcon} title="What it does" text={what} />
           <Divider />
           <Row icon={CalendarIcon} title="When it applies" text={takes} />
-
-          {duplicate && (
-            <>
-              <Divider />
-              <Row
-                icon={WarningIcon}
-                tone="warning"
-                title="Already exists"
-                text={`${target} already has a ${duplicate.type} budget (${usd(duplicate.limitUsd)}).`}
-                actions={<Button size="sm" label="Edit existing budget" onClick={() => onEditExisting(duplicate)} />}
-              />
-            </>
-          )}
 
           {over > 0 && (
             <>

@@ -37,7 +37,7 @@ export type BudgetRow = {
   hardCap: boolean;
   status: BudgetStatus;
   ranOutOn: string | null;
-  alerts: {at_percent: number; to: string; message?: string}[];
+  alerts: {at_percent: number; to: string; message?: string; recipients?: string[]}[];
   daily: number[];
 };
 

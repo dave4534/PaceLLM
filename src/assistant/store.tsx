@@ -22,12 +22,12 @@ import {impactOf, viewPerson} from '@/lib/engine';
 import {budgetDecember, limitAdvice, personDecember} from '@/lib/forecast';
 import {explain} from '@/lib/explain';
 import {usd} from '@/lib/format';
-import {draftFrom, emptyDraft, targetName, toRow, type Draft} from '@/lib/draft';
+import {draftFrom, emptyDraft, isOverride, targetName, targetsName, toRow, type Draft, type Target} from '@/lib/draft';
 import {useBudgets} from '@/lib/store';
 import {noFilters, useUi} from '@/lib/ui';
 import {atRisk, byModel, byProvider, daily, decemberForecastUsd, exceeded, growthPercent, kpis, modelName, projectedUsd, switchDecemberUsd, switchWeekdayUsd, toolSwitch, topAgents, weekdayPaceUsd, weekendPaceUsd, topGroups, topUsers} from '@/lib/overview';
 import {countByStatus} from '@/lib/data';
-import {briefToDraft, closestName, readBrief} from '@/lib/brief';
+import {briefToDraft, closestName, findPersonByName, readBrief} from '@/lib/brief';
 import {controlSummary, lookAtScreen, pressControl, typeInField} from './screen-control';
 import {stepLabels} from './tools';
 import {approvedText, type CallDecisions, type CallExtras, type CallStatus} from '@/lib/phone-call';
@@ -444,6 +444,24 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const request = text('request');
         const result = await readBrief(request);
         const d = briefToDraft(result.draft);
+        // Applies to can hold several people and groups, and each alert its own recipients, like the form.
+        const byName = (n: string): Target | null => {
+          const g = [...groups.values()].find(x => x.name.toLowerCase() === n.trim().toLowerCase());
+          if (g) return {kind: 'group', id: g.id};
+          const p = findPersonByName(n);
+          return p ? {kind: 'person', id: p} : null;
+        };
+        const extraNames = (input.alsoAppliesTo as string[] | undefined) ?? [];
+        const extra = extraNames.map(byName);
+        if (extra.some(x => !x)) return {ok: false, error: `No group or person called "${extraNames[extra.indexOf(null)]}".`, didYouMean: closestName(extraNames[extra.indexOf(null)])};
+        if (extra.length && d.target?.kind !== 'agent') {
+          d.more = (extra as Target[]).filter(x => x.id !== d.target?.id);
+          if (d.more.length && d.target?.kind === 'person') d.hardCap = false;
+        }
+        const toNames = (input.alertRecipients as string[] | undefined) ?? [];
+        const to = toNames.map(byName);
+        if (to.some(x => !x)) return {ok: false, error: `No group or person called "${toNames[to.indexOf(null)]}" to send alerts to.`};
+        if (to.length && d.alerts) d.alerts = d.alerts.map(a => ({...a, recipients: (to as Target[]).map(x => x.id)}));
         const target = d.target;
         if (!target) {
           const near = result.draft.targetName ? closestName(result.draft.targetName) : null;
@@ -451,7 +469,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         }
         if (!d.limit) return {ok: false, error: 'The request has no monthly amount. Ask Alex how much.'};
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
-        const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
+        const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g && !d.more?.length ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
         const other = g ? s.budgets.find(b => b.source !== 'override' && b.type !== d.type && b.groupIds.includes(g.id)) : undefined;
         if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared' : 'per-user'} budget is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
         u.closePanels();
@@ -469,8 +487,8 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             blockedRightAway: i.alreadyOver.length,
             liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
           },
-          filledIn: {appliesTo: targetName(target), type: d.type, limitUsd: d.limit, action: d.action, alerts: d.alerts?.map(x => x.percent), hardCap: d.hardCap},
-          saveButton: target.kind === 'person' ? 'Set override' : 'Create budget',
+          filledIn: {appliesTo: targetsName({target, more: d.more}), type: d.type, limitUsd: d.limit, action: d.action, alerts: d.alerts?.map(x => x.percent), hardCap: d.hardCap},
+          saveButton: isOverride({target, more: d.more}) ? 'Set override' : 'Create budget',
         };
       }
       case 'draftEdit': {
@@ -479,7 +497,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const patchDraft: Partial<Draft> = {
           ...(input.limitUsd !== undefined ? {limit: Math.round(Number(input.limitUsd))} : {}),
           ...(input.action ? {action: input.action as Draft['action']} : {}),
-          ...(input.alertPercents ? {alerts: (input.alertPercents as number[]).filter(n => n > 0 && n < 100).map(percent => ({percent: Math.round(percent), via: 'Slack DM' as const}))} : {}),
+          ...(input.alertPercents ? {alerts: (input.alertPercents as number[]).filter(n => n > 0 && n <= 999).map(percent => ({percent: Math.round(percent), via: 'Slack DM' as const}))} : {}),
         };
         u.closePanels();
         u.handEdit({id: b.id, patch: patchDraft});
