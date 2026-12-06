@@ -14,7 +14,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {countByStatus, liveGroups, openRequests, personName, waitingFor, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
@@ -26,6 +26,8 @@ import {ArrowRightIcon, CalendarIcon, CustomizeIcon} from '@/components/icons';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {ToolSwitchBanner} from '@/components/overview/ToolSwitchBanner';
 import {EntityAvatar} from '@/components/EntityAvatar';
+import {StackItem} from '@astryxdesign/core/Stack';
+import {kindLabel, question} from '@/components/budgets/NeedsReviewTab';
 
 // The date ranges on offer. Only "This month" has real mock data behind it.
 const ranges = {
@@ -57,9 +59,15 @@ export default function OverviewPage() {
   const bars = budgetBars(budgets).sort((a, z) => z.percent - a.percent).slice(0, 7);
   const byGap = [...bars].sort((a, z) => z.overUsd - a.overUsd || z.unusedUsd - a.unusedUsd);
 
+  // Requests waiting for Alex: the same count as the menu badge and the Needs review tab. Oldest first.
+  const waiting = openRequests.filter(r => !ui.decided.includes(r.id)).sort((a, z) => a.created_at.localeCompare(z.created_at));
+  const showRequests = () => {
+    ui.closePanels();
+    ui.setTab('review');
+    router.push('/requests');
+  };
   const showStatus = (status: BudgetStatus) => {
     ui.closePanels();
-    ui.setTab('active');
     ui.setFilters({...noFilters, status});
     router.push('/budgets');
   };
@@ -96,7 +104,7 @@ export default function OverviewPage() {
             <VStack gap={1}>
               <Heading level={1}>Overview</Heading>
               <Text color="secondary">
-                {people} people • {groups.size} groups • {ranges[range].dates}
+                {people} people • {liveGroups.length} groups • {ranges[range].dates}
               </Text>
             </VStack>
             <HStack gap={2} vAlign="center">
@@ -158,6 +166,38 @@ export default function OverviewPage() {
               />
               <StatTile label="Unused spend" value={usd(unused)} detail={`${kpis.idle_people} people under 10%`} change={statChange.unused} />
             </Grid>
+
+            {/* 1 column: what waits for Alex (Dave, 2026-12-06). The Overview sums it up and sends Alex on; the
+                decisions themselves happen on Requests. */}
+            {waiting.length > 0 && (
+              <Card>
+                <VStack gap={3}>
+                  <CardTitle
+                    title={`Waiting for you (${waiting.length})`}
+                    detail="Requests the budget agent couldn't decide alone"
+                    action={<ViewAll of="requests" href="/requests" />}
+                  />
+                  {waiting.slice(0, 3).map(r => (
+                    <HStack key={r.id} gap={3} vAlign="center">
+                      <EntityAvatar id={r.requester} name={personName(r.requester)} />
+                      <StackItem size="fill">
+                        <VStack gap={0}>
+                          <Text weight="medium">
+                            {personName(r.requester)}
+                            <Text color="secondary">{` • ${kindLabel[r.type]}`}</Text>
+                          </Text>
+                          <Text color="secondary">{question(r)}</Text>
+                        </VStack>
+                      </StackItem>
+                      <Text color="secondary" textWrap="nowrap">
+                        {waitingFor(r.created_at) === 'Today' ? 'Asked today' : `Waiting ${waitingFor(r.created_at)}`}
+                      </Text>
+                      <Button size="sm" label="Review" tooltip={`Review ${personName(r.requester)}'s request`} onClick={showRequests} />
+                    </HStack>
+                  ))}
+                </VStack>
+              </Card>
+            )}
 
             {/* 1 column: one continuous line, solid to now, dashed for the forecast. */}
             <Card>
@@ -233,7 +273,7 @@ export default function OverviewPage() {
 
               <Card height="100%">
                 <VStack gap={3}>
-                  <CardTitle title="Top users by consumption" action={<ViewAll of="users" />} />
+                  <CardTitle title="Top users by consumption" action={<ViewAll of="users" href="/people" />} />
                   {users.map(u => {
                     const pct = percent(u.consumedUsd, u.limitUsd);
                     return (

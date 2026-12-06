@@ -9,13 +9,20 @@ import type {Draft} from './draft';
 import type {BriefInfo} from './brief';
 
 export type Filters = {status: BudgetStatus | null; kind: string; type: string; action: string; query: string};
-export type Tab = 'active' | 'review' | 'resolved';
+// The tabs on Requests (Dave, 2026-12-06: requests moved out of Budgets into their own page).
+export type Tab = 'review' | 'decided';
+// The tabs on Users & groups.
+export type PeopleTab = 'users' | 'groups';
+// A request Alex answered this session, for the Decided tab. Snoozed requests come back, so they are not listed.
+export type Decision = {id: string; outcome: 'Approved' | 'Declined' | 'Snoozed'; at: number};
 export type CheatTab = 'glossary' | 'breakdown';
 export const noFilters: Filters = {status: null, kind: 'All', type: 'All', action: 'All', query: ''};
 
 type Ui = {
   tab: Tab;
   setTab: (t: Tab) => void;
+  peopleTab: PeopleTab;
+  setPeopleTab: (t: PeopleTab) => void;
   filters: Filters;
   setFilters: (patch: Partial<Filters>) => void;
   budgetId: string | null;
@@ -31,7 +38,8 @@ type Ui = {
   goBack: () => void;
   dismissPanels: () => void;
   decided: string[];
-  decide: (id: string) => void;
+  decisions: Decision[];
+  decide: (id: string, outcome?: Decision['outcome']) => void;
   undecide: (id: string) => void;
   // A draft the assistant prepared for the new-budget form, or changes for the edit form. Read once.
   pendingDraft: PendingDraft | null;
@@ -49,7 +57,9 @@ export type PendingDraft = {draft: Partial<Draft>; brief?: BriefInfo};
 const Ctx = createContext<Ui | null>(null);
 
 export function UiStore({children}: {children: ReactNode}) {
-  const [tab, setTab] = useState<Tab>('active');
+  const [tab, setTab] = useState<Tab>('review');
+  const [peopleTab, setPeopleTab] = useState<PeopleTab>('users');
+  const [decisions, setDecisions] = useState<Decision[]>([]);
   const [filters, setAll] = useState<Filters>(noFilters);
   const [budgetId, setBudgetId] = useState<string | null>(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
@@ -148,12 +158,18 @@ export function UiStore({children}: {children: ReactNode}) {
   useEffect(() => {
     (window as unknown as {__paceUi?: object}).__paceUi = {openBudget, openPerson, closePanels};
   }, [openBudget, openPerson, closePanels]);
-  const decide = useCallback((id: string) => setDecided(d => (d.includes(id) ? d : [...d, id])), []);
-  const undecide = useCallback((id: string) => setDecided(d => d.filter(x => x !== id)), []);
+  const decide = useCallback((id: string, outcome: Decision['outcome'] = 'Approved') => {
+    setDecided(d => (d.includes(id) ? d : [...d, id]));
+    setDecisions(d => [{id, outcome, at: Date.now()}, ...d.filter(x => x.id !== id)]);
+  }, []);
+  const undecide = useCallback((id: string) => {
+    setDecided(d => d.filter(x => x !== id));
+    setDecisions(d => d.filter(x => x.id !== id));
+  }, []);
 
   const value = useMemo(
-    () => ({tab, setTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
-    [tab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
+    () => ({tab, setTab, peopleTab, setPeopleTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, canGoBack: trail.length > 0, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, handDraft, handEdit, cheatSheet, setCheatSheet}),
+    [tab, peopleTab, filters, setFilters, budgetId, budgetOpen, personId, personOpen, openBudget, openPerson, closePanels, trail, goBack, dismissPanels, decided, decisions, decide, undecide, pendingDraft, pendingEdit, cheatSheet],
   );
   return (
     <Ctx.Provider value={value}>

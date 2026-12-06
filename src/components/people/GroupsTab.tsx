@@ -1,0 +1,157 @@
+'use client';
+
+import {useMemo} from 'react';
+import {VStack} from '@astryxdesign/core/VStack';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Text} from '@astryxdesign/core/Text';
+import {Link} from '@astryxdesign/core/Link';
+import {Icon} from '@astryxdesign/core/Icon';
+import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
+import {MoreMenu} from '@astryxdesign/core/MoreMenu';
+import {groupConsumed, liveGroups, membersOf, personName, type BudgetRow} from '@/lib/data';
+import {usd} from '@/lib/format';
+import {useBudgets} from '@/lib/store';
+import {useUi} from '@/lib/ui';
+import {Consumed, usageCaption} from '@/components/budgets/parts';
+import {EntityAvatar} from '@/components/EntityAvatar';
+import {MoreIcon, ViewIcon} from '@/components/icons';
+
+// One row per group, seen from the group's side: which budgets apply to it and how its pool is doing
+// (Eyal K, 2026-12-06: "a screen that shows me all my groups, and the budgets that apply to each").
+type GroupRow = {
+  id: string;
+  name: string;
+  owner: string;
+  members: number;
+  perUser: BudgetRow | null;
+  pool: BudgetRow | null;
+  own: BudgetRow[];
+  thisMonth: number;
+  lastMonth: number;
+};
+
+export function GroupsTab() {
+  const ui = useUi();
+  const {budgets} = useBudgets();
+  const rows = useMemo<GroupRow[]>(
+    () =>
+      liveGroups.map(g => {
+        const own = budgets.filter(b => b.groupIds.includes(g.id));
+        // Everyone's per-user budget is the org default.
+        const perUser = own.filter(b => b.type === 'Per user').sort((a, z) => z.limitUsd - a.limitUsd)[0] ?? null;
+        return {
+          id: g.id,
+          name: g.name,
+          owner: personName(g.owner),
+          // Everyone still in the group, people who left included (they stay until someone cleans up), as on Budgets.
+          members: membersOf(g.id).length,
+          perUser,
+          pool: own.find(b => b.type === 'Shared') ?? null,
+          own,
+          thisMonth: groupConsumed(g.id, '2026-11'),
+          lastMonth: groupConsumed(g.id, '2026-10'),
+        };
+      }),
+    [budgets],
+  );
+  const open = (b: BudgetRow) => ui.openBudget(b.id);
+
+  const columns: TableColumn<GroupRow>[] = [
+    {
+      key: 'name',
+      header: 'Name',
+      width: proportional(1.4, {minWidth: 170}),
+      renderCell: r => {
+        const first = r.pool ?? r.perUser;
+        return (
+          <HStack gap={3} vAlign="center">
+            <EntityAvatar id={r.id} kind={r.id === 'g_everyone' ? 'org' : 'group'} name={r.name} />
+            <VStack gap={0} hAlign="start">
+              {first ? (
+                <Link isStandalone color="primary" weight="medium" tooltip={`View ${first.name}`} onClick={() => open(first)}>
+                  {r.name}
+                </Link>
+              ) : (
+                <Text weight="medium">{r.name}</Text>
+              )}
+              <Text type="supporting" color="secondary">
+                Owner: {r.owner}
+              </Text>
+            </VStack>
+          </HStack>
+        );
+      },
+    },
+    {
+      key: 'members',
+      header: 'Members',
+      width: proportional(0.6, {minWidth: 72}),
+      renderCell: r => <Text hasTabularNumbers>{r.members.toLocaleString('en-US')}</Text>,
+    },
+    {
+      key: 'perUser',
+      header: 'Per-user limit',
+      width: proportional(0.9, {minWidth: 100}),
+      renderCell: r =>
+        r.perUser ? (
+          <VStack gap={0}>
+            <Text hasTabularNumbers>{usd(r.perUser.limitUsd)} each</Text>
+            <Text type="supporting" color="secondary">
+              {r.perUser.hardCap ? 'Hard cap' : r.perUser.action}
+            </Text>
+          </VStack>
+        ) : (
+          <Text color="secondary">Org default applies</Text>
+        ),
+    },
+    {
+      key: 'pool',
+      header: 'Budget pool',
+      width: proportional(1.4, {minWidth: 150}),
+      renderCell: r =>
+        r.pool ? (
+          <VStack gap={0}>
+            <Consumed name={r.pool.name} percent={r.pool.consumedPercent} caption={usageCaption(r.pool.status, r.pool.consumedPercent)} />
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              {usd(r.pool.limitUsd)} shared · {r.pool.action}
+            </Text>
+          </VStack>
+        ) : (
+          <Text color="secondary">No pool</Text>
+        ),
+    },
+    {
+      key: 'thisMonth',
+      header: 'This month',
+      width: proportional(0.7, {minWidth: 72}),
+      renderCell: r => <Text hasTabularNumbers>{usd(r.thisMonth)}</Text>,
+    },
+    {
+      key: 'lastMonth',
+      header: 'Last month',
+      width: proportional(0.7, {minWidth: 72}),
+      renderCell: r => <Text hasTabularNumbers>{usd(r.lastMonth)}</Text>,
+    },
+    {
+      key: 'id',
+      header: '',
+      width: proportional(0.3, {minWidth: 40}),
+      renderCell: r => (
+        <HStack hAlign="end">
+          <MoreMenu
+            label={`More actions for ${r.name}`}
+            icon={<Icon icon={MoreIcon} />}
+            alignment="end"
+            items={
+              r.own.length
+                ? r.own.map(b => ({label: `View ${b.name}`, icon: <Icon icon={ViewIcon} />, onClick: () => open(b)}))
+                : [{label: 'No budgets yet', icon: <Icon icon={ViewIcon} />, isDisabled: true, onClick: () => {}}]
+            }
+          />
+        </HStack>
+      ),
+    },
+  ];
+
+  return <Table data={rows} columns={columns} idKey="id" hasHover />;
+}

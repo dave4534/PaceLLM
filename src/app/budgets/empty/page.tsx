@@ -9,10 +9,9 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {groups, people} from '@/lib/data';
+import {liveGroups, people} from '@/lib/data';
 import {BudgetsIcon, PlusIcon, SparkleIcon} from '@/components/icons';
 
 // The same org before any budget exists (data/new_org.json describes it).
@@ -55,7 +54,7 @@ export default function EmptyBudgetsPage() {
             <VStack gap={1}>
               <Heading level={1}>Budgets</Heading>
               <Text color="secondary">
-                No budgets yet · {people.size.toLocaleString('en-US')} people and {groups.size} groups synced
+                No budgets yet · {people.size.toLocaleString('en-US')} people and {liveGroups.length} groups synced
               </Text>
             </VStack>
             <Button variant="primary" label="Add budget" icon={<Icon icon={PlusIcon} />} onClick={soon} />
@@ -92,11 +91,6 @@ export default function EmptyBudgetsPage() {
             </VStack>
             <Card>
               <VStack gap={4}>
-                <TabList value="active" onChange={() => {}} hasDivider>
-                  <Tab value="active" label="Active (0)" />
-                  <Tab value="review" label="Needs review (0)" />
-                  <Tab value="resolved" label="Resolved by agent (0)" />
-                </TabList>
                 <EmptyState
                   icon={<Icon icon={BudgetsIcon} size="lg" color="secondary" />}
                   title="No budgets yet"

@@ -43,7 +43,7 @@ async function main() {
   const ui = (call: string, id: string) =>
     page.evaluate(([c, i]) => (window as unknown as {__paceUi: Record<string, (id: string) => void>}).__paceUi[c](i), [call, id]);
 
-  for (const path of ['/', '/budgets', '/budgets/new', '/budgets/b_eng_pu/edit', '/budgets/empty', '/blocked/p_maya']) {
+  for (const path of ['/', '/budgets', '/budgets/new', '/budgets/b_eng_pu/edit', '/budgets/empty', '/requests', '/people', '/blocked/p_maya']) {
     await visit(path);
     problems.push(...(await smallText(page, path)));
   }

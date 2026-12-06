@@ -1195,9 +1195,14 @@ def build_summaries(world, people, res, past, budgets):
             cum += person_day.get((pid, iso(d)), 0.0)
             out.append(money(cum))
         return out
+    # each person's own usage last month (October), for the Users table's "Last month" column
+    oct_person = {}
+    for r in past:
+        if r["month"] == "2026-10" and "person" in r["owner"]:
+            oct_person[r["owner"]["person"]] = oct_person.get(r["owner"]["person"], 0.0) + r["cost_usd"]
     for p in people:
         pid = p["id"]
-        row = {"person": pid, "status": None}
+        row = {"person": pid, "status": None, "consumed_last_month_usd": money(oct_person.get(pid, 0.0))}
         if p["status"] == "deactivated" or not world.groups_on(pid, TODAY):
             row.update({"status": "Deactivated", "consumed_usd": money(mtd[pid])})
             s_people.append(row)

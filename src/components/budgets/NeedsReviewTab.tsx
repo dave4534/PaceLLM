@@ -35,7 +35,7 @@ import {CallAgentDialog} from './CallAgentDialog';
 import {approvedText} from '@/lib/phone-call';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
-const kindLabel = {
+export const kindLabel = {
   more_for_person: 'Exception request',
   more_for_group: 'Group request',
   transfer: 'Transfer request',
@@ -45,7 +45,7 @@ const kindLabel = {
 
 const groupName = (r: Request) => groups.get(r.group ?? '')?.name ?? 'the group';
 
-function question(r: Request): string {
+export function question(r: Request): string {
   if (r.type === 'transfer' && r.to) {
     return `Approve moving ${usd(r.amount_usd)} from ${firstName(r.requester)} to ${firstName(r.to)}?`;
   }
@@ -76,7 +76,7 @@ export function NeedsReviewTab({
   onOpenPerson,
 }: {
   items: Request[];
-  onDecide: (id: string) => void;
+  onDecide: (id: string, outcome?: 'Approved' | 'Declined' | 'Snoozed') => void;
   onOpenPerson: (personId: string) => void;
 }) {
   const toast = useToast();
@@ -196,7 +196,7 @@ export function NeedsReviewTab({
                   label: 'Snooze 1 day',
                   icon: <Icon icon={SnoozeIcon} />,
                   onClick: () => {
-                    onDecide(r.id);
+                    onDecide(r.id, 'Snoozed');
                     toast({body: `Snoozed until tomorrow.`});
                   },
                 },
@@ -206,7 +206,7 @@ export function NeedsReviewTab({
                   icon: <Icon icon={DeclineIcon} />,
                   variant: 'destructive',
                   onClick: () => {
-                    onDecide(r.id);
+                    onDecide(r.id, 'Declined');
                     toast({body: `Declined. ${who} was told in Slack.`});
                   },
                 },
@@ -226,7 +226,7 @@ export function NeedsReviewTab({
 
   return (
     <VStack gap={6}>
-    {/* "What the agent does alone" lives only on Resolved by agent (Dave, 2026-12-03). */}
+    {/* "What the agent does alone" lives only on Decided (Dave, 2026-12-03). */}
     <VStack gap={4}>
       <HStack hAlign="between" vAlign="center" gap={3}>
         <Heading level={2}>Needs your decision ({items.length})</Heading>

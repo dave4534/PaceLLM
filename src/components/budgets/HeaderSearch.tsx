@@ -62,9 +62,8 @@ export function HeaderSearch() {
     setOpen(false);
     if (id.startsWith('b:')) ui.openBudget(id.slice(2));
     else if (id.startsWith('p:')) ui.openPerson(id.slice(2));
-    // A group has no panel of its own: show its budgets and people in the Active list instead.
+    // A group has no panel of its own: show its budgets and people in the list instead.
     else if (id.startsWith('g:')) {
-      ui.setTab('active');
       ui.setFilters({query: groups.get(id.slice(2))?.name ?? ''});
     }
   };

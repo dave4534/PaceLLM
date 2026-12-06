@@ -21,6 +21,8 @@ import {impactOf, limitSuggestion, recommend, RECOMMENDATION_MAX_WORDS} from '..
 import {usageCaption, usageVariant, USAGE_CAPTION_MAX, type UsageVariant} from '../src/lib/status-colors';
 import {budgetSuggestions} from '../src/lib/suggestions';
 import {bannerText, BANNER_MAX_WORDS} from '../src/components/overview/ToolSwitchBanner';
+import {userRows} from '../src/components/people/UsersTab';
+import {liveGroups, membersOf, groupConsumed} from '../src/lib/data';
 
 const failures: string[] = [];
 const fail = (rule: string, detail: string) => failures.push(`${rule}: ${detail}`);
@@ -155,6 +157,32 @@ for (const [id, s] of personSummaries) {
   limitSteps(tag, chart, v.budget.limitUsd);
 }
 
+// Users & groups (Dave, 2026-12-06): every Users row says what the person's side panel and the data say.
+const rows = userRows(budgets);
+const activePeople = [...personSummaries.values()].filter(s => s.status !== 'Deactivated' && people.get(s.person)?.status !== 'deactivated');
+if (rows.length !== activePeople.length) fail('Users', `the table has ${rows.length} people, the data ${activePeople.length} active`);
+for (const r of rows) {
+  const s = personSummaries.get(r.id);
+  if (!s) continue;
+  if (r.limitUsd !== s.effective_limit_usd) fail('Users', `${r.name}: limit $${r.limitUsd}, data $${s.effective_limit_usd}`);
+  if (r.percent !== s.consumed_percent) fail('Users', `${r.name}: ${r.percent}%, data ${s.consumed_percent}%`);
+  if (r.status !== s.status) fail('Users', `${r.name}: ${r.status}, data ${s.status}`);
+  if (!near(r.thisMonth, s.consumed_usd, 0.01)) fail('Users', `${r.name}: this month $${r.thisMonth}, data $${s.consumed_usd}`);
+  if (!near(r.lastMonth, s.consumed_last_month_usd, 0.01)) fail('Users', `${r.name}: last month $${r.lastMonth}, data $${s.consumed_last_month_usd}`);
+}
+// Groups: a group's pool counts the same members as the Groups table, and Everyone's month is the company's month.
+for (const g of liveGroups) {
+  const members = membersOf(g.id).length;
+  const pool = budgets.find(b => b.type === 'Shared' && b.groupIds.includes(g.id));
+  if (pool && pool.people !== members) fail('Groups', `${g.name}: ${members} members, its pool ${pool.name} applies to ${pool.people}`);
+}
+if (!near(groupConsumed('g_everyone', '2026-11'), kpis.consumed_this_month_usd, 2)) fail('Groups', `Everyone this month is $${groupConsumed('g_everyone', '2026-11')}, Consumed this month is $${kpis.consumed_this_month_usd}`);
+
+// Requests: the menu badge, the Overview card and Needs review all count the same open requests (openRequests minus decided).
+for (const f of ['src/components/Shell.tsx', 'src/app/page.tsx', 'src/app/requests/page.tsx']) {
+  if (!/openRequests\.filter\(r => !(ui\.)?decided\.includes\(r\.id\)\)/.test(readFileSync(join(root, f), 'utf8'))) fail('Requests', `${f}: counts waiting requests some other way than openRequests minus decided`);
+}
+
 // Overview: the totals, the chart and the Budgets page counts agree.
 const lastDay = daily[daily.length - 1];
 if (!near(lastDay.cumulative, kpis.consumed_this_month_usd, 2)) fail('Overview', `chart ends at $${lastDay.cumulative}, Consumed this month is $${kpis.consumed_this_month_usd}`);
@@ -281,6 +309,12 @@ for (const b of budgets) {
   if (!limitOverlay(40000).crossing) fail('Opus banner', 'the banner says December passes the limit, the forecast says it stays under');
 }
 
+// Group counts shown in page subtitles use live groups only, matching the Groups tab.
+for (const f of ['src/app/page.tsx', 'src/app/budgets/empty/page.tsx']) {
+  const src = readFileSync(join(root, f), 'utf8');
+  if (/groups\.size\} groups/.test(src)) fail('Group count', `${f}: group count must use liveGroups.length, like the Groups tab`);
+}
+
 if (failures.length) {
   console.error(`Consistency check failed: ${failures.length} problem${failures.length === 1 ? '' : 's'}\n`);
   for (const f of failures.slice(0, 60)) console.error(`  ✗ ${f}`);
@@ -288,3 +322,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(`Consistency check passed: ${budgets.length} budgets, ${personSummaries.size} people, every bar and count agrees.`);
+

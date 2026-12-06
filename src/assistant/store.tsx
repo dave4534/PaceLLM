@@ -179,7 +179,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             const d = s.decisions?.[r.id];
             if (d !== 'approve' && d !== 'decline' && d !== 'snooze') continue;
             decidedCount++;
-            live.current.ui.decide(r.id);
+            live.current.ui.decide(r.id, d === 'approve' ? 'Approved' : d === 'snooze' ? 'Snoozed' : 'Declined');
             const amount = x?.amounts?.[r.id];
             const days = x?.snoozeDays?.[r.id] ?? 1;
             note(
@@ -255,8 +255,9 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     hardCap: b.hardCap || undefined,
   });
 
+  // Details open as a side panel on Overview, Budgets, Requests and Users & groups. Elsewhere, go to Budgets first.
   const onBudgetsPage = async () => {
-    if (live.current.pathname !== '/budgets') {
+    if (!['/', '/budgets', '/requests', '/people'].includes(live.current.pathname)) {
       router.push('/budgets');
       await wait(700);
     }
@@ -380,9 +381,16 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const place = text('place');
         if (place === 'overview') router.push('/');
         else if (place === 'new budget') router.push('/budgets/new');
-        else {
+        else if (place === 'needs review' || place === 'decided') {
           u.closePanels();
-          u.setTab(place === 'needs review' ? 'review' : place === 'resolved by agent' ? 'resolved' : 'active');
+          u.setTab(place === 'decided' ? 'decided' : 'review');
+          if (live.current.pathname !== '/requests') router.push('/requests');
+        } else if (place === 'users' || place === 'groups') {
+          u.closePanels();
+          u.setPeopleTab(place);
+          if (live.current.pathname !== '/people') router.push('/people');
+        } else {
+          u.closePanels();
           if (live.current.pathname !== '/budgets') router.push('/budgets');
         }
         await wait(600);
@@ -425,9 +433,11 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         return {ok: true, opened: `Cheat sheet, ${t === 'limit breakdown' ? 'Limit breakdown' : 'Glossary'} tab`};
       }
       case 'filterBudgets': {
-        await onBudgetsPage();
+        if (live.current.pathname !== '/budgets') {
+          router.push('/budgets');
+          await wait(700);
+        }
         u.closePanels();
-        u.setTab('active');
         const all = (k: string) => (input[k] === undefined ? undefined : String(input[k]));
         u.setFilters({
           ...(all('status') !== undefined ? {status: all('status') === 'All' ? null : (all('status') as BudgetRow['status'])} : {}),
@@ -506,7 +516,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const open = openRequests.filter(r => !u.decided.includes(r.id));
         const r = open.find(x => x.requester === id);
         if (!r) return {ok: false, error: id ? `${personName(id)} has no waiting request.` : noPerson(text('person'), close).error, waiting: open.map(x => personName(x.requester))};
-        u.decide(r.id);
+        u.decide(r.id, input.decision === 'approve' ? 'Approved' : 'Declined');
         const who = firstName(r.requester);
         note(
           input.decision === 'approve'
@@ -560,7 +570,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           next = {label, name: 'draftBudget', input: {request}};
         } else if (go === 'filtered budgets') {
           next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
-        } else if (['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget'].includes(go)) {
+        } else if (['overview', 'budgets', 'needs review', 'decided', 'users', 'groups', 'new budget'].includes(go)) {
           next = {label, name: 'goTo', input: {place: go}};
         }
         return next ? {ok: true, next} : {ok: false, error: `Unknown place "${go}".`};
@@ -663,11 +673,12 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     if (path === '/budgets/new') return 'New budget form (nothing saved yet)';
     if (path.endsWith('/edit')) return `Edit budget form for ${s.byId.get(path.split('/')[2])?.name ?? 'a budget'} (nothing saved yet)`;
     if (path === '/budgets/empty') return 'Budgets page, empty state';
-    const tab = u.tab === 'active' ? 'Active' : u.tab === 'review' ? 'Needs review' : 'Resolved by agent';
+    const panel = u.personOpen && u.personId ? `, showing details for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, showing details for ${s.byId.get(u.budgetId)?.name}` : '';
+    if (path === '/requests') return `Requests page, ${u.tab === 'decided' ? 'Decided' : 'Needs review'} tab${panel}`;
+    if (path === '/people') return `Users & groups page, ${u.peopleTab === 'groups' ? 'Groups' : 'Users'} tab${panel}`;
     const f = u.filters;
     const filters = [f.status, f.kind !== 'All' && `kind ${f.kind}`, f.type !== 'All' && `type ${f.type}`, f.action !== 'All' && `action ${f.action}`, f.query && `search "${f.query}"`].filter(Boolean);
-    const panel = u.personOpen && u.personId ? `, showing details for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, showing details for ${s.byId.get(u.budgetId)?.name}` : '';
-    return `Budgets page, ${tab} tab${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
+    return `Budgets page${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
   };
 
   // A scripted answer from the data when the live model can't be reached (SPEC, section 9).

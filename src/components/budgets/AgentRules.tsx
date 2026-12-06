@@ -1,7 +1,7 @@
 'use client';
 
 // "What the agent does alone" and the Agent rules dialog (Dave, 2026-12-01): Alex sees what the
-// budget agent decides without them, and changes it. Sits at the top of Resolved by agent.
+// budget agent decides without them, and changes it. Sits at the top of Decided, on Requests.
 import {useEffect, useRef, useState} from 'react';
 import {Card} from '@astryxdesign/core/Card';
 import {Grid} from '@astryxdesign/core/Grid';

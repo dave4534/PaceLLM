@@ -69,17 +69,17 @@ export const tools: ToolDef[] = [
   // ---- Working the screen ----
   {
     name: 'goTo',
-    description: 'Open a page or a tab of the Budgets page.',
-    input_schema: obj({place: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget']}}, ['place']),
+    description: 'Open a page or a tab: Overview, Budgets, Requests (its Needs review or Decided tab), Users & groups (its Users or Groups tab), or New budget.',
+    input_schema: obj({place: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'decided', 'users', 'groups', 'new budget']}}, ['place']),
   },
   {
     name: 'openPerson',
-    description: "Open a person's details on the Budgets page, which show their effective budget and why.",
+    description: "Open a person's details, which show their effective budget and why. They open over the page Alex is on.",
     input_schema: obj({person: str("The person's name")}, ['person']),
   },
   {
     name: 'openBudget',
-    description: "Open a budget's details on the Budgets page.",
+    description: "Open a budget's details. They open over the page Alex is on.",
     input_schema: obj({budget: str('The budget name')}, ['budget']),
   },
   {name: 'closePanel', description: 'Close the open details and go back to the list.', input_schema: obj({})},
@@ -91,7 +91,7 @@ export const tools: ToolDef[] = [
   },
   {
     name: 'filterBudgets',
-    description: 'Filter or search the Active list on the Budgets page. Pass "All" or an empty search to clear a filter.',
+    description: 'Filter or search the list of budgets on the Budgets page. Pass "All" or an empty search to clear a filter.',
     input_schema: obj({
       status: {type: 'string', enum: ['All', 'Blocked', 'Exceeded', 'Near limit']},
       kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person', 'Agent']},
@@ -166,7 +166,7 @@ export const tools: ToolDef[] = [
     input_schema: obj(
       {
         label: str('The button text'),
-        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget', 'person', 'budget', 'edit budget', 'draft new budget', 'filtered budgets']},
+        go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'decided', 'users', 'groups', 'new budget', 'person', 'budget', 'edit budget', 'draft new budget', 'filtered budgets']},
         request: str('For go "draft new budget": what the new budget should be, in plain words, for example "a shared budget of $100 a month for Design"'),
         person: str('For go "person": the person\'s name'),
         budget: str('For go "budget" or "edit budget": the budget name'),
