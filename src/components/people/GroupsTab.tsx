@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo} from 'react';
+import {useMemo, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -9,7 +9,10 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {StackItem} from '@astryxdesign/core/Layout';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
-import {groupConsumed, liveGroups, membersOf, personName, type BudgetRow} from '@/lib/data';
+import {TextInput} from '@astryxdesign/core/TextInput';
+import {Selector} from '@astryxdesign/core/Selector';
+import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {groupConsumed, liveGroups, membersOf, personName, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
@@ -32,6 +35,12 @@ type GroupRow = {
   thisMonth: number;
   lastMonth: number;
 };
+
+const statuses: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit', 'Within budget'];
+
+// A group matches a Status or Action filter when any of its own budgets (per-user or pool) does.
+const hasStatus = (r: GroupRow, st: string) => r.own.some(b => b.status === st);
+const hasAction = (r: GroupRow, a: string) => r.own.some(b => b.action === a);
 
 export function GroupsTab() {
   const ui = useUi();
@@ -71,7 +80,13 @@ export function GroupsTab() {
             <EntityAvatar id={r.id} kind={r.id === 'g_everyone' ? 'org' : 'group'} name={r.name} />
             <VStack gap={0} hAlign="start">
               {first ? (
-                <Link isStandalone color="primary" weight="medium" tooltip={`View ${first.name}`} onClick={() => open(first)}>
+                <Link
+                  isStandalone
+                  color="primary"
+                  weight="medium"
+                  tooltip={`View ${first.name}`}
+                  onClick={() => open(first)}
+                >
                   {r.name}
                 </Link>
               ) : (
@@ -114,7 +129,11 @@ export function GroupsTab() {
       renderCell: r =>
         r.pool ? (
           <VStack gap={0}>
-            <Consumed name={r.pool.name} percent={r.pool.consumedPercent} caption={usageCaption(r.pool.status, r.pool.consumedPercent)} />
+            <Consumed
+              name={r.pool.name}
+              percent={r.pool.consumedPercent}
+              caption={usageCaption(r.pool.status, r.pool.consumedPercent)}
+            />
             <Text type="supporting" color="secondary" hasTabularNumbers>
               {usd(r.pool.limitUsd)} shared · {r.pool.action}
             </Text>
@@ -156,14 +175,83 @@ export function GroupsTab() {
     },
   ];
 
-  const sorted = useMemo(() => sortGroups(rows, ui.sorts.groups), [rows, ui.sorts.groups]);
+  // Search and filters sit on each tab, in the same place as on Users (Dave, 2026-12-06).
+  const [query, setQuery] = useState('');
+  const [pool, setPool] = useState('All');
+  const [status, setStatus] = useState('All');
+  const [action, setAction] = useState('All');
+  const q = query.trim().toLowerCase();
+  const sorted = useMemo(
+    () =>
+      sortGroups(
+        rows.filter(
+          r =>
+            (!q || `${r.name} ${r.owner}`.toLowerCase().includes(q)) &&
+            (pool === 'All' || (pool === 'Has pool') === !!r.pool) &&
+            (status === 'All' || hasStatus(r, status)) &&
+            (action === 'All' || hasAction(r, action)),
+        ),
+        ui.sorts.groups,
+      ),
+    [rows, q, pool, status, action, ui.sorts.groups],
+  );
   return (
     <VStack gap={4}>
-      <HStack gap={2} vAlign="center">
-        <StackItem size="fill" />
+      <HStack gap={2} vAlign="start">
+        <StackItem size="fill">
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <TextInput
+              type="search"
+              label="Search groups"
+              isLabelHidden
+              placeholder="Search groups"
+              value={query}
+              onChange={setQuery}
+            />
+            <Selector
+              label="Pool"
+              renderValue={o => `Pool: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={['All', 'Has pool', 'No pool'].map(v => ({
+                value: v,
+                label: v === 'All' ? v : `${v} (${rows.filter(r => (v === 'Has pool') === !!r.pool).length})`,
+              }))}
+              value={pool}
+              onChange={v => setPool(v ?? 'All')}
+            />
+            <Selector
+              label="Status"
+              renderValue={o => `Status: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={[
+                {value: 'All', label: 'All'},
+                ...statuses.map(st => ({value: st, label: `${st} (${rows.filter(r => hasStatus(r, st)).length})`})),
+              ]}
+              value={status}
+              onChange={v => setStatus(v ?? 'All')}
+            />
+            <Selector
+              label="Action"
+              renderValue={o => `Action: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={['All', 'Monitor', 'Block'].map(v => ({value: v, label: v}))}
+              value={action}
+              onChange={v => setAction(v ?? 'All')}
+            />
+          </HStack>
+        </StackItem>
         <SortSelector list="groups" />
       </HStack>
-      <Table data={sorted} columns={columns} idKey="id" hasHover />
+      <Table
+        data={sorted}
+        columns={columns}
+        idKey="id"
+        hasHover
+        emptyState={<EmptyState isCompact title="No groups match" description="Clear the search or the filters." />}
+      />
     </VStack>
   );
 }

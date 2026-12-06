@@ -12,7 +12,15 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {groupNamesOf, groupIdsOf, liveGroups, people, personSummaries, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {
+  groupNamesOf,
+  groupIdsOf,
+  liveGroups,
+  people,
+  personSummaries,
+  type BudgetRow,
+  type BudgetStatus,
+} from '@/lib/data';
 import {viewPerson} from '@/lib/engine';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
@@ -51,29 +59,35 @@ export function useUserRows(): UserRow[] {
 // Plain function, so scripts/check-consistency.ts checks the same rows the table shows.
 export function userRows(budgets: BudgetRow[]): UserRow[] {
   return [...people.values()]
-        .filter(p => p.status !== 'deactivated')
-        .flatMap(p => {
-          const v = viewPerson(p.id, budgets);
-          if (!v.budget) return [];
-          const b = v.budget;
-          const limitFrom =
-            v.why === 'override' ? 'Override' : v.why === 'hard_cap' ? `Hard cap · ${b.appliesTo}` : v.why === 'org_default' ? 'Org default' : b.appliesTo;
-          return [
-            {
-              id: p.id,
-              name: p.name,
-              department: p.department,
-              groups: groupNamesOf(p.id).filter(g => g !== 'Everyone'),
-              groupIds: groupIdsOf(p.id),
-              status: v.status,
-              percent: v.consumedPercent,
-              limitUsd: b.limitUsd,
-              limitFrom,
-              thisMonth: v.consumedUsd,
-              lastMonth: personSummaries.get(p.id)?.consumed_last_month_usd ?? 0,
-            },
-          ];
-        });
+    .filter(p => p.status !== 'deactivated')
+    .flatMap(p => {
+      const v = viewPerson(p.id, budgets);
+      if (!v.budget) return [];
+      const b = v.budget;
+      const limitFrom =
+        v.why === 'override'
+          ? 'Override'
+          : v.why === 'hard_cap'
+            ? `Hard cap · ${b.appliesTo}`
+            : v.why === 'org_default'
+              ? 'Org default'
+              : b.appliesTo;
+      return [
+        {
+          id: p.id,
+          name: p.name,
+          department: p.department,
+          groups: groupNamesOf(p.id).filter(g => g !== 'Everyone'),
+          groupIds: groupIdsOf(p.id),
+          status: v.status,
+          percent: v.consumedPercent,
+          limitUsd: b.limitUsd,
+          limitFrom,
+          thisMonth: v.consumedUsd,
+          lastMonth: personSummaries.get(p.id)?.consumed_last_month_usd ?? 0,
+        },
+      ];
+    });
 }
 
 export function UsersTab({all}: {all: UserRow[]}) {
@@ -98,7 +112,12 @@ export function UsersTab({all}: {all: UserRow[]}) {
   const sortedData = useMemo(() => sortUsers(rows, ui.sorts.users), [rows, ui.sorts.users]);
   const pages = Math.max(1, Math.ceil(sortedData.length / PAGE));
   const current = Math.min(page, pages);
-  const pagination = useTablePagination<UserRow>({page: current, onPageChange: setPage, totalItems: sortedData.length, pageSize: PAGE});
+  const pagination = useTablePagination<UserRow>({
+    page: current,
+    onPageChange: setPage,
+    totalItems: sortedData.length,
+    pageSize: PAGE,
+  });
   const shown = sortedData.slice((current - 1) * PAGE, current * PAGE);
   const filter = (f: () => void) => {
     f();
@@ -115,7 +134,13 @@ export function UsersTab({all}: {all: UserRow[]}) {
           <EntityAvatar id={r.id} name={r.name} />
           <VStack gap={0} hAlign="start">
             {/* A link, not a ghost button, so the name lines up with the department under it. */}
-            <Link isStandalone color="primary" weight="medium" tooltip={`View ${r.name}'s budgets`} onClick={() => ui.openPerson(r.id)}>
+            <Link
+              isStandalone
+              color="primary"
+              weight="medium"
+              tooltip={`View ${r.name}'s budgets`}
+              onClick={() => ui.openPerson(r.id)}
+            >
               {r.name}
             </Link>
             <Text type="supporting" color="secondary">
@@ -181,37 +206,46 @@ export function UsersTab({all}: {all: UserRow[]}) {
 
   return (
     <VStack gap={4}>
-      <HStack gap={2} vAlign="center" wrap="wrap">
-        <TextInput
-          type="search"
-          label="Search people"
-          isLabelHidden
-          placeholder="Search people"
-          value={query}
-          onChange={v => filter(() => setQuery(v))}
-        />
-        <Selector
-          label="Status"
-          renderValue={o => `Status: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={[
-            {value: 'All', label: 'All'},
-            ...statuses.map(st => ({value: st, label: `${st} (${all.filter(r => r.status === st).length.toLocaleString('en-US')})`})),
-          ]}
-          value={status}
-          onChange={v => filter(() => setStatus(v ?? 'All'))}
-        />
-        <Selector
-          label="Group"
-          renderValue={o => `Group: ${o.label}`}
-          isLabelHidden
-          variant="secondary"
-          options={[{value: 'All', label: 'All'}, ...liveGroups.filter(g => g.id !== 'g_everyone').map(g => ({value: g.id, label: g.name}))]}
-          value={group}
-          onChange={v => filter(() => setGroup(v ?? 'All'))}
-        />
-        <StackItem size="fill" />
+      <HStack gap={2} vAlign="start">
+        <StackItem size="fill">
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <TextInput
+              type="search"
+              label="Search people"
+              isLabelHidden
+              placeholder="Search people"
+              value={query}
+              onChange={v => filter(() => setQuery(v))}
+            />
+            <Selector
+              label="Status"
+              renderValue={o => `Status: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={[
+                {value: 'All', label: 'All'},
+                ...statuses.map(st => ({
+                  value: st,
+                  label: `${st} (${all.filter(r => r.status === st).length.toLocaleString('en-US')})`,
+                })),
+              ]}
+              value={status}
+              onChange={v => filter(() => setStatus(v ?? 'All'))}
+            />
+            <Selector
+              label="Group"
+              renderValue={o => `Group: ${o.label}`}
+              isLabelHidden
+              variant="secondary"
+              options={[
+                {value: 'All', label: 'All'},
+                ...liveGroups.filter(g => g.id !== 'g_everyone').map(g => ({value: g.id, label: g.name})),
+              ]}
+              value={group}
+              onChange={v => filter(() => setGroup(v ?? 'All'))}
+            />
+          </HStack>
+        </StackItem>
         <SortSelector list="users" />
       </HStack>
       <Table
