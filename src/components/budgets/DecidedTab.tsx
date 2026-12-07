@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -53,6 +54,7 @@ function yourWhat(r: Request, outcome: Decision['outcome']): string {
 export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => void}) {
   const toast = useToast();
   const ui = useUi();
+  const ask = useAskAbout();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
   const [by, setBy] = useState('All');
@@ -157,8 +159,9 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
               icon={<Icon icon={MoreIcon} />}
               alignment="end"
               items={[
+                ...askItems(ask, `Tell me about this decision: ${r.who.name}, ${r.what}.`),
                 {
-                  label: 'View',
+                  label: 'View budgets',
                   icon: <Icon icon={ViewIcon} />,
                   isDisabled: !person,
                   onClick: () => person && onOpenPerson(person),

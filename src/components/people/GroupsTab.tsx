@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {useMemo, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -49,6 +50,7 @@ const hasAction = (r: GroupRow, a: string) => r.own.some(b => b.action === a);
 
 export function GroupsTab() {
   const ui = useUi();
+  const ask = useAskAbout();
   const {budgets} = useBudgets();
   const rows = useMemo<GroupRow[]>(
     () =>
@@ -151,11 +153,12 @@ export function GroupsTab() {
             label={`More actions for ${r.name}`}
             icon={<Icon icon={MoreIcon} />}
             alignment="end"
-            items={
-              r.own.length
+            items={[
+              ...askItems(ask, `Tell me about the ${r.name} group's budgets.`),
+              ...(r.own.length
                 ? r.own.map(b => ({label: `View ${b.name}`, icon: <Icon icon={ViewIcon} />, onClick: () => open(b)}))
-                : [{label: 'No budgets yet', icon: <Icon icon={ViewIcon} />, isDisabled: true, onClick: () => {}}]
-            }
+                : [{label: 'No budgets yet', icon: <Icon icon={ViewIcon} />, isDisabled: true, onClick: () => {}}])
+            ]}
           />
         </HStack>
       ),

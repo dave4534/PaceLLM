@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {useMemo, useState} from 'react';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -93,6 +94,7 @@ export function userRows(budgets: BudgetRow[]): UserRow[] {
 
 export function UsersTab({all}: {all: UserRow[]}) {
   const ui = useUi();
+  const ask = useAskAbout();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('All');
   const [group, setGroup] = useState('All');
@@ -193,7 +195,7 @@ export function UsersTab({all}: {all: UserRow[]}) {
             label={`More actions for ${r.name}`}
             icon={<Icon icon={MoreIcon} />}
             alignment="end"
-            items={[{label: 'View budgets', icon: <Icon icon={ViewIcon} />, onClick: () => ui.openPerson(r.id)}]}
+            items={[...askItems(ask, `Tell me about ${r.name}'s budget.`), {label: 'View budgets', icon: <Icon icon={ViewIcon} />, onClick: () => ui.openPerson(r.id)}]}
           />
         </HStack>
       ),

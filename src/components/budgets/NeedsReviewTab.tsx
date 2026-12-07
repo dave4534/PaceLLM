@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {StackItem} from '@astryxdesign/core/Layout';
@@ -92,6 +93,7 @@ export function NeedsReviewTab({
   const toast = useToast();
   const {budgets} = useBudgets();
   const ui = useUi();
+  const ask = useAskAbout();
   const isNarrow = useIsNarrow();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('All');
@@ -221,14 +223,15 @@ export function NeedsReviewTab({
               variant="secondary"
               alignment="end"
               items={[
-                ...(isNarrow ? [{label: `Follow up with ${who} on Slack`, icon: <Icon icon={SlackIcon} />, onClick: slack}] : []),
+                ...askItems(ask, `Tell me about ${who}'s request: ${kindLabel[r.type]}, ${usd(r.amount_usd)}.`),
+                ...(isNarrow ? [{label: 'Slack follow-up', icon: <Icon icon={SlackIcon} />, onClick: slack}] : []),
                 {
-                  label: 'Approve a different amount',
+                  label: 'Change amount',
                   icon: <Icon icon={AmountIcon} />,
                   onClick: () => toast({body: 'This step comes with the edit budget screens.'}),
                 },
                 {
-                  label: `View ${who}'s budgets`,
+                  label: 'View budgets',
                   icon: <Icon icon={ViewIcon} />,
                   onClick: () => onOpenPerson(r.requester),
                 },

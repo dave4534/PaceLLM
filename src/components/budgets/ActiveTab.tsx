@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {useMemo} from 'react';
 import {useRouter} from 'next/navigation';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -51,6 +52,7 @@ export function ActiveTab({
   onDelete: (b: BudgetRow) => void;
 }) {
   const router = useRouter();
+  const ask = useAskAbout();
   const {budgets} = useBudgets();
   const {filters, setFilters, sorts} = useUi();
   const {query, status, kind} = filters;
@@ -146,6 +148,7 @@ export function ActiveTab({
             // Opening the menu fetches the edit form ahead, so Edit budget shows its skeleton at once.
             onOpenChange={o => o && router.prefetch(`/budgets/${b.id}/edit`)}
             items={[
+              ...askItems(ask, `Tell me about the ${b.name} budget.`),
               {
                 label: 'View budget',
                 icon: <Icon icon={ViewIcon} />,

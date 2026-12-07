@@ -1,5 +1,6 @@
 'use client';
 
+import {askItems, useAskAbout} from '@/assistant/ask';
 import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {useRouter} from 'next/navigation';
 import {Layout, LayoutHeader, LayoutContent, LayoutPanel} from '@astryxdesign/core/Layout';
@@ -87,6 +88,7 @@ export function BudgetEditor({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const ask = useAskAbout();
   // The form and Budget impact sit side by side only when the middle pane has room for both
   // (a form column of at least 440 px beside the 420 px panel); otherwise the panel goes under the form.
   const layoutRef = useRef<HTMLDivElement>(null);
@@ -394,6 +396,7 @@ export function BudgetEditor({
                       icon={<Icon icon={MoreIcon} />}
                       alignment="end"
                       items={[
+                        ...askItems(ask, `Tell me about the ${original.name} budget.`),
                         {
                           label: 'Delete budget',
                           icon: <Icon icon={DeleteIcon} />,
