@@ -210,7 +210,7 @@ span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#)
   bottom: 74px;
   left: 0;
   display: flex;
-  width: 360px;
+  width: 384px;
   max-width: calc(100vw - 16px);
 }
 .pace-wt-panel[data-below='true'] { top: 74px; bottom: auto; }
@@ -228,6 +228,10 @@ span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#)
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  /* The card is 24 px wider than the text (Dave, 2026-12-07): the text keeps its 312 px and the
+     scrollbar runs in the room beside it, 12 px from the card's right edge, so it never covers text. */
+  margin-right: -12px;
+  padding-right: 36px;
 }
 .pace-wt-steps {
   display: flex;
