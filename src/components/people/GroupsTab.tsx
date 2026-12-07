@@ -92,8 +92,8 @@ export function GroupsTab() {
               ) : (
                 <Text weight="medium">{r.name}</Text>
               )}
-              <Text type="supporting" color="secondary">
-                Owner: {r.owner}
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {r.members.toLocaleString('en-US')} {r.members === 1 ? 'member' : 'members'}
               </Text>
             </VStack>
           </HStack>
@@ -101,15 +101,9 @@ export function GroupsTab() {
       },
     },
     {
-      key: 'members',
-      header: 'Members',
-      width: proportional(0.6, {minWidth: 72}),
-      renderCell: r => <Text hasTabularNumbers>{r.members.toLocaleString('en-US')}</Text>,
-    },
-    {
       key: 'perUser',
       header: 'Per-user limit',
-      width: proportional(0.9, {minWidth: 100}),
+      width: proportional(1, {minWidth: 100}),
       renderCell: r =>
         r.perUser ? (
           <VStack gap={0}>
@@ -125,7 +119,7 @@ export function GroupsTab() {
     {
       key: 'pool',
       header: 'Budget pool',
-      width: proportional(1.4, {minWidth: 150}),
+      width: proportional(1.6, {minWidth: 150}),
       renderCell: r =>
         r.pool ? (
           <VStack gap={0}>
@@ -141,18 +135,6 @@ export function GroupsTab() {
         ) : (
           <Text color="secondary">No pool</Text>
         ),
-    },
-    {
-      key: 'thisMonth',
-      header: 'This month',
-      width: proportional(0.7, {minWidth: 72}),
-      renderCell: r => <Text hasTabularNumbers>{usd(r.thisMonth)}</Text>,
-    },
-    {
-      key: 'lastMonth',
-      header: 'Last month',
-      width: proportional(0.7, {minWidth: 72}),
-      renderCell: r => <Text hasTabularNumbers>{usd(r.lastMonth)}</Text>,
     },
     {
       key: 'id',
@@ -186,7 +168,7 @@ export function GroupsTab() {
       sortGroups(
         rows.filter(
           r =>
-            (!q || `${r.name} ${r.owner}`.toLowerCase().includes(q)) &&
+            (!q || r.name.toLowerCase().includes(q)) &&
             (pool === 'All' || (pool === 'Has pool') === !!r.pool) &&
             (status === 'All' || hasStatus(r, status)) &&
             (action === 'All' || hasAction(r, action)),

@@ -10,6 +10,9 @@ import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {Selector} from '@astryxdesign/core/Selector';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {StackItem} from '@astryxdesign/core/Layout';
+import {SortSelector} from '@/components/SortSelector';
+import {sortDecided} from '@/lib/sorts';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
 import {ChipIcon} from '../chip';
@@ -33,6 +36,9 @@ type Row = {
   status: string;
   by: 'You' | 'Budget agent';
   when: string;
+  // For sorting: the moment it was decided, and the name shown in Who.
+  at: number;
+  name: string;
   search: string;
   action?: AgentAction;
   decision?: Decision;
@@ -62,7 +68,7 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
       if (!r) return [];
       const name = personName(r.requester);
       const what = yourWhat(r, d.outcome);
-      return [{id: `you_${d.id}`, who: {id: r.requester, name}, what, status: d.outcome, by: 'You' as const, when: 'Today', search: `${name} ${what}`, decision: d}];
+      return [{id: `you_${d.id}`, who: {id: r.requester, name}, what, status: d.outcome, by: 'You' as const, when: 'Today', at: d.at, name, search: `${name} ${what}`, decision: d}];
     });
   const agents: Row[] = agentActions.map(a => {
     const w = actionWho(a);
@@ -73,15 +79,20 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
       status: undone.includes(a.id) ? 'Undone' : a.status,
       by: 'Budget agent' as const,
       when: timeAgo(a.date),
+      at: Date.parse(a.date),
+      name: w.name,
       search: `${w.name} ${a.type} ${a.what_happened} ${a.agent_did_short}`,
       action: a,
     };
   });
-  const rows = [...yours, ...agents].filter(
-    r =>
-      (status === 'All' || r.status === status) &&
-      (by === 'All' || r.by === by) &&
-      (!q || r.search.toLowerCase().includes(q)),
+  const rows = sortDecided(
+    [...yours, ...agents].filter(
+      r =>
+        (status === 'All' || r.status === status) &&
+        (by === 'All' || r.by === by) &&
+        (!q || r.search.toLowerCase().includes(q)),
+    ),
+    ui.sorts.decided,
   );
 
   const columns: TableColumn<Row>[] = [
@@ -180,6 +191,8 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
       {/* What the agent may do alone, and Edit rules (Dave, 2026-12-01). */}
       <AgentRulesCard />
       <VStack gap={4}>
+        <HStack gap={2} vAlign="start">
+          <StackItem size="fill">
         <HStack gap={2} vAlign="center" wrap="wrap">
           <TextInput
             type="search"
@@ -207,6 +220,9 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
             value={by}
             onChange={v => setBy(v ?? 'All')}
           />
+        </HStack>
+          </StackItem>
+          <SortSelector list="decided" />
         </HStack>
         <Table
           data={rows}

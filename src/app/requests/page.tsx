@@ -2,6 +2,7 @@
 
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
+import {HStack} from '@astryxdesign/core/HStack';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
@@ -11,7 +12,7 @@ import {agentActions, openRequests} from '@/lib/data';
 import {useUi, type Tab as RequestsTab} from '@/lib/ui';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {AgentRulesDialogHost} from '@/components/budgets/AgentRules';
-import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
+import {NeedsReviewTab, RequestActions} from '@/components/budgets/NeedsReviewTab';
 import {DecidedTab} from '@/components/budgets/DecidedTab';
 
 // Requests (Dave, 2026-12-06, from Eyal K's feedback): a request is a question waiting for an answer, not a budget,
@@ -28,10 +29,13 @@ export default function RequestsPage() {
       <Layout
         header={
           <LayoutHeader padding={6} paddingBlockEnd={4}>
-            <VStack gap={1}>
-              <Heading level={1}>Requests</Heading>
-              <Text color="secondary">Budget requests the agent couldn’t decide alone · Amounts in USD</Text>
-            </VStack>
+            <HStack hAlign="between" vAlign="start" gap={3}>
+              <VStack gap={1}>
+                <Heading level={1}>Requests</Heading>
+                <Text color="secondary">Budget requests the agent couldn’t decide alone · Amounts in USD</Text>
+              </VStack>
+              <RequestActions count={review.length} />
+            </HStack>
           </LayoutHeader>
         }
         content={

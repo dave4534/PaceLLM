@@ -39,8 +39,6 @@ import {sortBudgets} from '@/lib/sorts';
 
 const statusFilters: BudgetStatus[] = ['Blocked', 'Exceeded', 'Near limit'];
 const kinds = ['All', 'Org-wide', 'Group', 'Person', 'Agent'];
-const types = ['All', 'Per user', 'Shared'];
-const actions = ['All', 'Monitor', 'Block'];
 
 export function ActiveTab({
   onOpenBudget,
@@ -54,12 +52,10 @@ export function ActiveTab({
   const router = useRouter();
   const {budgets} = useBudgets();
   const {filters, setFilters, sorts} = useUi();
-  const {query, status, kind, type, action} = filters;
+  const {query, status, kind} = filters;
   const setQuery = (v: string) => setFilters({query: v});
   const setStatus = (v: BudgetStatus | null) => setFilters({status: v});
   const setKind = (v: string) => setFilters({kind: v});
-  const setType = (v: string) => setFilters({type: v});
-  const setAction = (v: string) => setFilters({action: v});
   const q = query.trim().toLowerCase();
 
   const open = (b: BudgetRow) =>
@@ -71,13 +67,11 @@ export function ActiveTab({
         budgets.filter(
           b =>
             (!status || b.status === status) &&
-            (kind === 'All' || b.kind === kind) &&
-            (type === 'All' || b.type === type) &&
-            (action === 'All' || b.action === action),
+            (kind === 'All' || b.kind === kind),
         ),
         sorts.budgets,
       ),
-    [budgets, status, kind, type, action, sorts.budgets],
+    [budgets, status, kind, sorts.budgets],
   );
 
   // Search answers three questions at once: which person, which group, which budget.
@@ -221,24 +215,6 @@ export function ActiveTab({
               options={kinds.map(k => ({value: k, label: k}))}
               value={kind}
               onChange={v => setKind(v ?? 'All')}
-            />
-            <Selector
-              label="Type"
-              renderValue={o => `Type: ${o.label}`}
-              isLabelHidden
-              variant="secondary"
-              options={types.map(k => ({value: k, label: k}))}
-              value={type}
-              onChange={v => setType(v ?? 'All')}
-            />
-            <Selector
-              label="Action"
-              renderValue={o => `Action: ${o.label}`}
-              isLabelHidden
-              variant="secondary"
-              options={actions.map(k => ({value: k, label: k}))}
-              value={action}
-              onChange={v => setAction(v ?? 'All')}
             />
           </HStack>
         </StackItem>

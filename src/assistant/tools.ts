@@ -95,22 +95,20 @@ export const tools: ToolDef[] = [
     input_schema: obj({
       status: {type: 'string', enum: ['All', 'Blocked', 'Exceeded', 'Near limit']},
       kind: {type: 'string', enum: ['All', 'Org-wide', 'Group', 'Person', 'Agent']},
-      type: {type: 'string', enum: ['All', 'Per user', 'Shared']},
-      action: {type: 'string', enum: ['All', 'Monitor', 'Block']},
       search: str('Text for the search box'),
     }),
   },
   {
     name: 'sortList',
     description:
-      'Change the order of a list with its Sort selector, top right: budgets (Budgets page), users or groups (Users & groups page). Each opens on "over" (most over limit or budget first).',
+      'Change the order of a list with its Sort selector, top right: budgets (Budgets page), users or groups (Users & groups page), requests (Needs review) or decided (Decided) on Requests. Budgets, users and groups open on "over" (most over first), requests on "impact", decided on "newest".',
     input_schema: obj(
       {
-        list: {type: 'string', enum: ['budgets', 'users', 'groups']},
+        list: {type: 'string', enum: ['budgets', 'users', 'groups', 'requests', 'decided']},
         by: {
           type: 'string',
-          enum: ['over', 'consumed', 'limit', 'thisMonth', 'lastMonth', 'members', 'name'],
-          description: 'budgets: over, consumed, limit, name. users: over, thisMonth, lastMonth, name. groups: over, thisMonth, members, name.',
+          enum: ['over', 'consumed', 'limit', 'thisMonth', 'lastMonth', 'members', 'impact', 'waiting', 'amount', 'newest', 'oldest', 'name'],
+          description: 'budgets: over, consumed, limit, name. users: over, thisMonth, lastMonth, name. groups: over, members, name. requests: impact, waiting, amount, name. decided: newest, oldest, name.',
         },
       },
       ['list', 'by'],

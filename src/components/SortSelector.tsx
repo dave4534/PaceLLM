@@ -15,6 +15,7 @@ export function SortSelector({list}: {list: SortList}) {
       label="Sort by"
       isLabelHidden
       variant="secondary"
+      width="max-content"
       startIcon={<Icon icon={SortIcon} />}
       renderValue={o => o.label}
       options={sortOptions[list]}

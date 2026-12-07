@@ -437,12 +437,14 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const list = text('list') as SortList;
         const by = text('by');
         if (!sortOptions[list]?.some(o => o.value === by)) return {ok: false, error: `"${by}" is not a sort for ${list}.`, options: sortOptions[list]?.map(o => o.value)};
-        const path = list === 'budgets' ? '/budgets' : '/people';
+        const path = list === 'budgets' ? '/budgets' : list === 'requests' || list === 'decided' ? '/requests' : '/people';
         if (live.current.pathname !== path) {
           router.push(path);
           await wait(700);
         }
-        if (list !== 'budgets') u.setPeopleTab(list);
+        if (list === 'users' || list === 'groups') u.setPeopleTab(list);
+        if (list === 'requests') u.setTab('review');
+        if (list === 'decided') u.setTab('decided');
         u.setSort(list, by);
         await wait(350);
         return {ok: true, list, sortedBy: sortOptions[list].find(o => o.value === by)!.label};
