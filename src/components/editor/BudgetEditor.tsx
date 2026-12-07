@@ -18,9 +18,8 @@ import {IconButton} from '@astryxdesign/core/IconButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
-import {InfoTip} from '@astryxdesign/core/InfoTip';
+import {CheckboxWithInfo} from '../CheckboxWithInfo';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
-import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {Popover} from '@astryxdesign/core/Popover';
@@ -576,16 +575,14 @@ export function BudgetEditor({
                 </VStack>
 
                 {!person && !agent && draft.type === 'Per user' && !isDefault && (
-                  // Eyal didn't follow what a hard cap does (2026-12-06), so an info button beside it explains it with an example.
-                  <HStack gap={1} vAlign="start">
-                    <CheckboxInput
-                      label="Make this a hard cap"
-                      description="No other group budget can raise it."
-                      value={draft.hardCap}
-                      onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
-                    />
-                    <InfoTip label="What is a hard cap?" content={<HardCapHelp />} />
-                  </HStack>
+                  // Eyal didn't follow what a hard cap does (2026-12-06), so an info button beside it explains it in two lines.
+                  <CheckboxWithInfo
+                    label="Make this a hard cap"
+                    description="No other group budget can raise it."
+                    info="Holds even if another group gives more. Only an override for one person can raise it."
+                    value={draft.hardCap}
+                    onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
+                  />
                 )}
               </FormSection>
 
@@ -760,19 +757,3 @@ function TwoColumns({children}: {children: ReactNode}) {
   );
 }
 
-// What a hard cap does, in plain words with one example (Eyal, 2026-12-06).
-function HardCapHelp() {
-  return (
-    <VStack gap={2}>
-      <Text weight="semibold" color="inherit">
-        A limit other groups can&apos;t raise
-      </Text>
-      <Text color="inherit">
-        Someone in several groups usually gets the highest group budget. A hard cap holds even if another group gives
-        more.
-      </Text>
-      <Text color="inherit">Example: Omri is in Contractors ($30 hard cap) and Engineering ($150). Omri gets $30.</Text>
-      <Text color="inherit">Two hard caps: the lower one wins. Only an override for one person can raise it.</Text>
-    </VStack>
-  );
-}

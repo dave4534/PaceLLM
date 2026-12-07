@@ -103,6 +103,13 @@
   color: var(--color-text-error);
 }
 
+/* Info buttons (Dave, 2026-12-07): every info icon sits 12 px after its label's text. Astryx puts a field's
+   label and its info button (labelTooltip) side by side with a 4 px gap and has no setting for it, so this widens
+   that one gap wherever a field label has an info button. The extra :not()s match StyleX's own weight. */
+span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#):not(#\#) {
+  gap: 12px;
+}
+
 /* The Budget impact panel sits on the gray page, not on white like Pace Assistant.
    LayoutPanel has one theme target for every panel, so this picks it by its label. */
 .astryx-layout-panel[aria-label='Budget impact'] {
