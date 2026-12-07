@@ -2,7 +2,7 @@
 
 // Users & groups shows who is blocked; this banner points at the requests that could unblock them (Dave, 2026-12-07:
 // option B's title and actions, option A's supporting text). It counts the same waiting requests as the menu badge,
-// and goes away when none are left.
+// and goes away when none are left. Its buttons keep the Banner's own action style (Dave, 2026-12-07).
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -33,8 +33,8 @@ export function RequestsBanner() {
       collapsible={false}
       endContent={
         <HStack gap={2}>
-          <Button size="sm" variant="primary" label="Review requests" onClick={review} />
-          <Button size="sm" variant="tertiary" label="Remind me later" onClick={() => setLater(true)} />
+          <Button size="sm" label="Review requests" onClick={review} />
+          <Button size="sm" label="Remind me later" onClick={() => setLater(true)} />
         </HStack>
       }
     />
