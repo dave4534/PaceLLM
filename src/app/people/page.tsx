@@ -11,6 +11,7 @@ import {useUi, type PeopleTab} from '@/lib/ui';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {UsersTab, useUserRows} from '@/components/people/UsersTab';
 import {GroupsTab} from '@/components/people/GroupsTab';
+import {RequestsBanner} from '@/components/people/RequestsBanner';
 
 // Users & groups (Dave, 2026-12-06, from Eyal K's feedback): Budgets shows the rules; this page shows the same
 // budgets from the other side, per person and per group, so the admin sees who really has what.
@@ -32,17 +33,20 @@ export default function PeoplePage() {
         }
         content={
           <LayoutContent padding={6}>
-            <Card>
-              <VStack gap={4}>
-                <VStack className="pace-sticky-tabs">
-                  <TabList value={tab} onChange={v => ui.setPeopleTab(v as PeopleTab)} hasDivider>
-                    <Tab value="users" label={`Users (${users.length.toLocaleString('en-US')})`} />
-                    <Tab value="groups" label={`Groups (${liveGroups.length})`} />
-                  </TabList>
+            <VStack gap={6}>
+              <RequestsBanner />
+              <Card>
+                <VStack gap={4}>
+                  <VStack className="pace-sticky-tabs">
+                    <TabList value={tab} onChange={v => ui.setPeopleTab(v as PeopleTab)} hasDivider>
+                      <Tab value="users" label={`Users (${users.length.toLocaleString('en-US')})`} />
+                      <Tab value="groups" label={`Groups (${liveGroups.length})`} />
+                    </TabList>
+                  </VStack>
+                  {tab === 'users' ? <UsersTab all={users} /> : <GroupsTab />}
                 </VStack>
-                {tab === 'users' ? <UsersTab all={users} /> : <GroupsTab />}
-              </VStack>
-            </Card>
+              </Card>
+            </VStack>
           </LayoutContent>
         }
       />
