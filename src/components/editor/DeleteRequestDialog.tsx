@@ -43,8 +43,8 @@ export function DeleteRequestDialog({
   const n = budget.people;
   const who = n === 1 ? '1 person' : `${n.toLocaleString('en-US')} people`;
   const fallback =
-    budget.type === 'Shared'
-      ? `If approved, ${who} stop counting toward this shared budget. Their own limits stay the same.`
+    budget.type === 'Shared pool'
+      ? `If approved, ${who} stop counting toward this shared pool. Their own limits stay the same.`
       : n === 0
         ? 'It applies to no one right now.'
         : `If approved, ${who} ${n === 1 ? 'falls' : 'fall'} back to their next budget, mostly the org default.`;

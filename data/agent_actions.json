@@ -262,7 +262,7 @@
       "source": "a_ticket_triage"
     },
     "what_happened": "Ticket triage agent spent $160 today, 6 times its usual. No budget blocks it.",
-    "what_the_agent_did": "Alerted Alex in Slack. Suggested: add a Customer support · Shared budget.",
+    "what_the_agent_did": "Alerted Alex in Slack. Suggested: add a Customer support · Shared pool.",
     "status": "Alerted",
     "basis": "No Block budget",
     "request": null,
@@ -366,7 +366,7 @@
     "about": {
       "budget": "b_ds_shared"
     },
-    "what_happened": "Data science · Shared passed 90%.",
+    "what_happened": "Data science · Shared pool passed 90%.",
     "what_the_agent_did": "Alerted Alex in Slack. Suggested: raise the pool for the last week.",
     "status": "Alerted",
     "basis": "Pool at 90%",
@@ -381,7 +381,7 @@
     "about": {
       "source": "a_log_summarizer"
     },
-    "what_happened": "Log summarizer agent looped on a failing log stream and used up Platform squad · Shared.",
+    "what_happened": "Log summarizer agent looped on a failing log stream and used up Platform squad · Shared pool.",
     "what_the_agent_did": "Alerted Alex in Slack. Suggested: pause the agent and raise the pool for Platform squad.",
     "status": "Alerted",
     "basis": "Runaway agent",
@@ -411,7 +411,7 @@
     "about": {
       "budget": "b_ds_shared"
     },
-    "what_happened": "Yusuf Evans asked for $3000 more every month for Data science · Shared.",
+    "what_happened": "Yusuf Evans asked for $3000 more every month for Data science · Shared pool.",
     "what_the_agent_did": "Sent to Needs review.",
     "status": "Escalated",
     "basis": "Lasting change",

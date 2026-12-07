@@ -3,7 +3,7 @@
 // 2. A hard cap from any of their groups. Several: the lowest wins.
 // 3. The highest per-user budget among their groups. Equal amounts: Monitor wins.
 // 4. The org default.
-// Shared budgets never compete: every one the person belongs to counts their usage.
+// Shared pools never compete: every one the person belongs to counts their usage.
 import {
   agentConsumed,
   budgetById as baseById,
@@ -34,7 +34,7 @@ export function coveredPeople(b: {groupIds: string[]; personIds: string[]}): str
 export function resolve(personId: string, list: BudgetRow[]): Resolution {
   const mine = list.filter(b => covers(b, personId));
   const own = mine.filter(b => b.type === 'Per user');
-  const shared = mine.filter(b => b.type === 'Shared');
+  const shared = mine.filter(b => b.type === 'Shared pool');
   const overrides = own.filter(b => b.source === 'override').sort((a, z) => z.limitUsd - a.limitUsd);
   const caps = own.filter(b => b.source === 'group' && b.hardCap).sort((a, z) => a.limitUsd - z.limitUsd);
   const groupBudgets = own
@@ -113,9 +113,9 @@ export function refreshRow(b: BudgetRow, list: BudgetRow[]): BudgetRow {
     };
   }
   const ids = coveredPeople(b);
-  if (b.type === 'Shared') {
+  if (b.type === 'Shared pool') {
     const base = baseById.get(b.id);
-    // A new shared budget counts usage from the day it is created, so it starts at zero.
+    // A new shared pool counts usage from the day it is created, so it starts at zero.
     const consumedUsd = base ? base.consumedUsd : 0;
     return {
       ...b,
@@ -163,7 +163,7 @@ export function impactOf(before: BudgetRow[], after: BudgetRow[], draft: BudgetR
   let increase = 0;
   const old = before.find(b => b.id === draft.id);
 
-  if (draft.type === 'Shared') {
+  if (draft.type === 'Shared pool') {
     const consumed = old
       ? old.consumedUsd
       : draft.agentIds?.length

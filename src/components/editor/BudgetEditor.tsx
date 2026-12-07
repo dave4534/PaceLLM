@@ -231,12 +231,12 @@ export function BudgetEditor({
     toast({
       body:
         mode === 'edit'
-          ? `Changes saved. ${row.type === 'Shared' ? `${who} count toward ${row.name}.` : `Effective budgets updated for ${who}.`}`
+          ? `Changes saved. ${row.type === 'Shared pool' ? `${who} count toward ${row.name}.` : `Effective budgets updated for ${who}.`}`
           : agent
             ? `${row.name} created. Only ${targetName(draft.target)}'s usage counts.`
           : person
             ? `Override set: ${firstName(draft.target!.id)}, ${usd(row.limitUsd)}.`
-            : `${row.name} created. ${row.type === 'Shared' ? `${who} share it.` : `Effective budgets updated for ${who}.`}`,
+            : `${row.name} created. ${row.type === 'Shared pool' ? `${who} share it.` : `Effective budgets updated for ${who}.`}`,
     });
     leave();
   };
@@ -313,7 +313,7 @@ export function BudgetEditor({
                   <Heading level={1}>{mode === 'edit' ? 'Edit budget' : 'New budget'}</Heading>
                   {original && (
                     <Text color="secondary">
-                      {original.type === 'Shared'
+                      {original.type === 'Shared pool'
                         ? `${original.name} · ${usd(original.consumedUsd)} of ${usd(original.limitUsd)} consumed this month`
                         : `${original.name} · ${usd(original.limitUsd)} each · Resets Dec 1`}
                     </Text>
@@ -473,7 +473,7 @@ export function BudgetEditor({
                 </Grid>
               </FormSection>
 
-              <FormSection title="Limit" description="How much can be consumed each month, and whether it is split or shared.">
+              <FormSection title="Limit" description="How much can be consumed each month, and whether it is split per person or a shared pool.">
                 {!agent && (
                 <VStack gap={1}>
                   {changed('type') && (
@@ -485,7 +485,7 @@ export function BudgetEditor({
                     label="Type"
                     orientation="horizontal"
                     value={person ? 'Per user' : draft.type}
-                    onChange={v => set({type: v as Draft['type'], ...(v === 'Shared' ? {hardCap: false} : {})})}
+                    onChange={v => set({type: v as Draft['type'], ...(v === 'Shared pool' ? {hardCap: false} : {})})}
                     isDisabled={person || mode === 'edit'}
                     disabledMessage={person ? 'A budget for one person is always their own.' : "A budget's type can't change. Create a new budget instead."}>
                     <RadioListItem
@@ -494,8 +494,8 @@ export function BudgetEditor({
                       description={draft.limit ? `Each person gets their own ${usd(draft.limit)}` : 'Each person gets their own amount'}
                     />
                     <RadioListItem
-                      value="Shared"
-                      label="Shared"
+                      value="Shared pool"
+                      label="Shared pool"
                       description={draft.limit ? `The whole group shares ${usd(draft.limit)}` : 'The whole group shares one amount'}
                     />
                   </RadioList>

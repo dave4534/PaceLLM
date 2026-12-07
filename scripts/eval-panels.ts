@@ -155,7 +155,7 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
         const nameBox = name?.getBoundingClientRect();
         for (const chip of cell?.querySelectorAll('[class*="token"], [class*="Token"]') ?? []) {
           if (nameBox && chip.getBoundingClientRect().top < nameBox.bottom - 2) found.push(`chip "${chip.textContent?.trim()}" sits beside the name, not under it`);
-          if (chip.textContent?.trim() === 'Shared' && table !== document.querySelector('.pace-side-panel table')) found.push('a "Shared" chip repeats the section name');
+          if (chip.textContent?.trim() === 'Shared pool' && table !== document.querySelector('.pace-side-panel table')) found.push('a "Shared pool" chip repeats the section name');
         }
       }
     }

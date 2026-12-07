@@ -37,7 +37,7 @@ export function BudgetDetail({
   const b = budget;
   // The agent's suggestion for this budget (Dave, 2026-12-01): an inline alert at the top of the panel.
   const tip = limitSuggestion(b, budgets);
-  const shared = b.type === 'Shared';
+  const shared = b.type === 'Shared pool';
   const owner = groups.get(b.groupIds[0] ?? '')?.owner;
 
   // One person's own limit (an override) reads as a limit, with the person underneath (Dave, 2026-12-01).

@@ -58,7 +58,7 @@ export function GroupsTab() {
           // Everyone still in the group, people who left included (they stay until someone cleans up), as on Budgets.
           members: membersOf(g.id).length,
           perUser,
-          pool: own.find(b => b.type === 'Shared') ?? null,
+          pool: own.find(b => b.type === 'Shared pool') ?? null,
           own,
           thisMonth: groupConsumed(g.id, '2026-11'),
           lastMonth: groupConsumed(g.id, '2026-10'),
@@ -118,7 +118,7 @@ export function GroupsTab() {
     },
     {
       key: 'pool',
-      header: 'Budget pool',
+      header: 'Shared pool',
       width: proportional(1.6, {minWidth: 150}),
       renderCell: r =>
         r.pool ? (
@@ -129,11 +129,11 @@ export function GroupsTab() {
               caption={usageCaption(r.pool.status, r.pool.consumedPercent)}
             />
             <Text type="supporting" color="secondary" hasTabularNumbers>
-              {usd(r.pool.limitUsd)} shared · {r.pool.action}
+              {usd(r.pool.limitUsd)} shared pool · {r.pool.action}
             </Text>
           </VStack>
         ) : (
-          <Text color="secondary">No pool</Text>
+          <Text color="secondary">No shared pool</Text>
         ),
     },
     {
@@ -169,7 +169,7 @@ export function GroupsTab() {
         rows.filter(
           r =>
             (!q || r.name.toLowerCase().includes(q)) &&
-            (pool === 'All' || (pool === 'Has pool') === !!r.pool) &&
+            (pool === 'All' || (pool === 'Yes') === !!r.pool) &&
             (status === 'All' || hasStatus(r, status)) &&
             (action === 'All' || hasAction(r, action)),
         ),
@@ -191,13 +191,13 @@ export function GroupsTab() {
               onChange={setQuery}
             />
             <Selector
-              label="Pool"
-              renderValue={o => `Pool: ${o.label}`}
+              label="Shared pool"
+              renderValue={o => `Shared pool: ${o.label}`}
               isLabelHidden
               variant="secondary"
-              options={['All', 'Has pool', 'No pool'].map(v => ({
+              options={['All', 'Yes', 'No'].map(v => ({
                 value: v,
-                label: v === 'All' ? v : `${v} (${rows.filter(r => (v === 'Has pool') === !!r.pool).length})`,
+                label: v === 'All' ? v : `${v} (${rows.filter(r => (v === 'Yes') === !!r.pool).length})`,
               }))}
               value={pool}
               onChange={v => setPool(v ?? 'All')}

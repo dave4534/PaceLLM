@@ -9,7 +9,7 @@ import {percent} from './format';
 import {DEC_1, consumptionSeries, daily, forecastSeries, fromCumulative, type ConsumptionSeries} from './overview';
 
 const dayOf = (iso: string) => Number(iso.slice(8, 10));
-// Shares are measured against Everyone · Shared, which counts every request, so the company's own
+// Shares are measured against Everyone · Shared pool, which counts every request, so the company's own
 // card lands exactly on the Overview's December forecast.
 const everyoneDaily = budgetById.get('b_everyone_shared')?.daily ?? [];
 const cumulativeAt = (day: number) => {
@@ -54,7 +54,7 @@ export function budgetShare(b: BudgetRow): number {
 export function budgetDecember(b: BudgetRow): BudgetForecast {
   const share = budgetShare(b);
   const series = companyDecember.map((c, i) => ({day: i + 1, usd: Math.round(c * share)}));
-  const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
+  const limitUsd = b.type === 'Shared pool' ? b.limitUsd : b.allowanceUsd;
   const forecastUsd = series[series.length - 1].usd;
   return {
     id: b.id,
@@ -100,7 +100,7 @@ export type LimitAdvice = {
 };
 
 export function limitAdvice(b: BudgetRow, list: BudgetRow[]): LimitAdvice {
-  if (b.type === 'Shared') {
+  if (b.type === 'Shared pool') {
     const f = budgetDecember(b);
     return {id: b.id, name: b.name, type: b.type, limitUsd: b.limitUsd, forecastUsd: f.forecastUsd, suggestedUsd: niceCeil(f.forecastUsd * 1.05), people: b.people, overNow: 0, overSuggested: 0};
   }
@@ -123,7 +123,7 @@ export function limitAdvice(b: BudgetRow, list: BudgetRow[]): LimitAdvice {
 
 // The side panel's consumption chart: November so far, then the dashed forecast, against the limit.
 export function budgetConsumption(b: BudgetRow): ConsumptionSeries {
-  const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
+  const limitUsd = b.type === 'Shared pool' ? b.limitUsd : b.allowanceUsd;
   return consumptionSeries(fromCumulative(b.daily), limitUsd, budgetShare(b));
 }
 

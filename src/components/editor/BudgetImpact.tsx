@@ -102,7 +102,7 @@ export function BudgetImpact({
 
   const target = targetName(draft.target);
   const n = impact.covered.length;
-  const shared = row.type === 'Shared';
+  const shared = row.type === 'Shared pool';
   const person = draft.target?.kind === 'person';
   const agent = draft.target?.kind === 'agent';
   const owner = agent ? agentOwnerName(draft.target!.id) : '';

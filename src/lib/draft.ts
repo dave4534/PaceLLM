@@ -11,7 +11,7 @@ export type Draft = {
   name: string;
   nameEdited: boolean;
   target: Target | null;
-  type: 'Per user' | 'Shared';
+  type: 'Per user' | 'Shared pool';
   limit: number | null;
   hardCap: boolean;
   action: 'Monitor' | 'Block';
@@ -70,9 +70,9 @@ export function alertAudience(d: Pick<Draft, 'type' | 'action'>): string {
 // The standard alert message (language guidelines, decision 18). Words in braces fill in for each person.
 // The first sentence is the subject line.
 export function standardMessage(d: Pick<Draft, 'type' | 'action' | 'target'>): string {
-  const shared = d.type === 'Shared' && d.target?.kind === 'group';
+  const shared = d.type === 'Shared pool' && d.target?.kind === 'group';
   const subject = shared
-    ? `${poss(targetName(d.target))} shared AI budget is {percent}% consumed.`
+    ? `${poss(targetName(d.target))} shared pool is {percent}% consumed.`
     : `You've consumed {percent}% of your monthly AI budget.`;
   const reset = shared ? 'It resets {reset date}.' : 'Your budget resets {reset date}.';
   const atLimit =
@@ -93,7 +93,7 @@ export function fillMessage(template: string, percent: number, limit: number): s
 
 export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): BudgetRow {
   const person = d.target?.kind === 'person';
-  // An agent's budget is one amount for that agent's own usage, so it works like a shared budget with no people.
+  // An agent's budget is one amount for that agent's own usage, so it works like a shared pool with no people.
   const agent = d.target?.kind === 'agent';
   const row: BudgetRow = {
     id: d.id,
@@ -105,7 +105,7 @@ export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): Budget
     personIds: person && d.target ? [d.target.id] : [],
     ...(agent && d.target ? {agentIds: [d.target.id]} : {}),
     people: 0,
-    type: person ? 'Per user' : agent ? 'Shared' : d.type,
+    type: person ? 'Per user' : agent ? 'Shared pool' : d.type,
     limitUsd: d.limit ?? 0,
     consumedUsd: original?.consumedUsd ?? 0,
     allowanceUsd: 0,

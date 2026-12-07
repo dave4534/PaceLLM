@@ -88,7 +88,7 @@ export function ActiveTab({
     {
       key: 'name',
       header: 'Name',
-      width: proportional(2, {minWidth: 180}),
+      width: proportional(2.5, {minWidth: 240}),
       renderCell: b => (
         <HStack gap={3} vAlign="center">
           <KindMark budget={b} />
@@ -116,7 +116,7 @@ export function ActiveTab({
     {
       key: 'consumedPercent',
       header: 'Consumed',
-      width: proportional(2, {minWidth: 220}), // fits a 30-character caption on one line; weight 2 so its floor doesn't make the table wider than before
+      width: proportional(1.6, {minWidth: 200}), // fits the longest caption ("Exceeded · highest 112%") on one line
       renderCell: b => (
         <Consumed
           name={b.name}
@@ -280,7 +280,7 @@ export function ActiveTab({
                         description={`${membersOf(g.id).length.toLocaleString('en-US')} people · ${own.length} ${own.length === 1 ? 'budget' : 'budgets'} · Owner: ${personName(g.owner)}`}
                         startContent={<EntityAvatar id={g.id} kind="group" name={g.name} />}
                         isDisabled={own.length === 0}
-                        onClick={() => own[0] && onOpenBudget(own.find(b => b.type === 'Shared') ?? own[0])}
+                        onClick={() => own[0] && onOpenBudget(own.find(b => b.type === 'Shared pool') ?? own[0])}
                       />
                     );
                   })}

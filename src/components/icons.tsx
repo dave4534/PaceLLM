@@ -75,7 +75,6 @@ import {
   HandPalm,
   Prohibit,
   ArrowsDownUp,
-  Scales,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -176,8 +175,6 @@ export const CustomizeIcon = regular(SquaresFour);
 // Overflow menu items (Dave, 2026-12-01): every item in every row menu has a regular icon on its left.
 export const ViewIcon = regular(Eye);
 export const SortIcon = regular(ArrowsDownUp);
-// A rule decided it, not AI (Eyal K, 2026-12-06; Dave picked scales, 2026-12-07). The sparkle stays for real AI.
-export const RuleIcon = regular(Scales);
 export const DeleteIcon = regular(Trash);
 export const LinkIcon = regular(LinkSimple);
 export const UndoIcon = regular(ArrowUUpLeft);

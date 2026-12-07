@@ -176,7 +176,7 @@ export function PersonDetail({
       header: 'Name',
       width: proportional(2.8, {minWidth: 210}),
       renderCell: r => (
-        // No "Shared" chip: the section already says these are shared (Dave, 2026-12-01).
+        // No "Shared pool" chip: the section already says these are shared (Dave, 2026-12-01).
         <VStack gap={1}>
           <Text weight="semibold">{r.budget.name}</Text>
           {r.first && (
@@ -217,7 +217,7 @@ export function PersonDetail({
               <PanelConsumption name={name} series={personConsumption(personId, budgets)} />
               <Card>
                 <VStack gap={3}>
-                  {/* Same heading as Consumption, Per-user limit and Shared budgets (Dave, 2026-12-01). */}
+                  {/* Same heading as Consumption, Per-user limit and Shared pools (Dave, 2026-12-01). */}
                   <Heading level={2}>Effective budget</Heading>
                   {/* Same inline banner as Overall consumption on Overview, in the status colour. */}
                   {banner && (
@@ -282,14 +282,14 @@ export function PersonDetail({
                 <VStack gap={3}>
                   <VStack gap={1}>
                     <HStack gap={1} vAlign="center">
-                      <Heading level={2}>Shared budgets</Heading>
+                      <Heading level={2}>Shared pools</Heading>
                       <Button
                         variant="ghost"
                         size="sm"
                         isIconOnly
                         icon={<Icon icon={InfoIcon} />}
-                        label="About shared budgets"
-                        tooltip={`${who}'s usage counts toward every shared budget of their groups, on top of their per-user limit.`}
+                        label="About shared pools"
+                        tooltip={`${who}'s usage counts toward every shared pool of their groups, on top of their per-user limit.`}
                       />
                     </HStack>
                     <Text color="secondary">All apply at once</Text>

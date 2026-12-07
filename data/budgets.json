@@ -27,7 +27,7 @@
   },
   {
     "id": "b_everyone_shared",
-    "name": "Everyone · Shared",
+    "name": "Everyone · Shared pool",
     "type": "shared",
     "source": "group",
     "targets": {
@@ -131,7 +131,7 @@
   },
   {
     "id": "b_ds_shared",
-    "name": "Data science · Shared",
+    "name": "Data science · Shared pool",
     "type": "shared",
     "source": "group",
     "targets": {
@@ -183,7 +183,7 @@
   },
   {
     "id": "b_sales_shared",
-    "name": "Sales and marketing · Shared",
+    "name": "Sales and marketing · Shared pool",
     "type": "shared",
     "source": "group",
     "targets": {
@@ -235,7 +235,7 @@
   },
   {
     "id": "b_platform_shared",
-    "name": "Platform squad · Shared",
+    "name": "Platform squad · Shared pool",
     "type": "shared",
     "source": "group",
     "targets": {

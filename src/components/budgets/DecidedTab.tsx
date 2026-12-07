@@ -5,7 +5,6 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Token} from '@astryxdesign/core/Token';
 import {Table, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -15,11 +14,10 @@ import {SortSelector} from '@/components/SortSelector';
 import {sortDecided} from '@/lib/sorts';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {useToast} from '@astryxdesign/core/Toast';
-import {ChipIcon} from '../chip';
 import {actionWho, agentActions, firstName, personName, requests, timeAgo, type AgentAction, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {useUi, type Decision} from '@/lib/ui';
-import {MoreIcon, RuleIcon, UndoIcon, ViewIcon} from '../icons';
+import {MoreIcon, UndoIcon, ViewIcon} from '../icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {AgentRulesCard} from './AgentRules';
 
@@ -132,8 +130,9 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
       header: 'Basis',
       width: proportional(1.4, {minWidth: 140}),
       renderCell: r =>
+        // Plain text, no chip or icon (Dave, 2026-12-07): the basis is a fact, not a status.
         r.action ? (
-          <Token size="sm" color="blue" icon={<ChipIcon icon={RuleIcon} />} label={r.action.basis} />
+          <Text>{r.action.basis}</Text>
         ) : (
           <Text color="secondary">Your decision</Text>
         ),

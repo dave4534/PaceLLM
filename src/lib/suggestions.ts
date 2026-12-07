@@ -18,7 +18,7 @@ export type BudgetSuggestion = {
   name: string;
   detail: string; // one short line under the name, e.g. "New team · 8 people"
   limit: number;
-  type: 'Per user' | 'Shared';
+  type: 'Per user' | 'Shared pool';
   action: 'Monitor' | 'Block';
   alertPercent: number;
   why: string; // the inline note: "Suggested because ...", 65 characters at most (Dave, 2026-12-01)

@@ -106,7 +106,7 @@ for (const b of budgets) {
   if (band && band !== usageVariant(b.consumedPercent)) fail('Budget colour', `${tag}: status ${b.status} but its bar at ${b.consumedPercent}% is ${usageVariant(b.consumedPercent)}`);
   if (b.status === 'Blocked' && b.action !== 'Block') fail('Budget status', `${tag}: Blocked, but its action is ${b.action}`);
   if (b.status === 'Exceeded' && b.action !== 'Monitor') fail('Budget status', `${tag}: Exceeded, but its action is ${b.action}`);
-  if (b.type === 'Shared') {
+  if (b.type === 'Shared pool') {
     const last = b.daily[b.daily.length - 1];
     if (last !== undefined && !near(last, b.consumedUsd, 5)) fail('Budget chart', `${tag}: its chart ends at $${last}, its total is $${b.consumedUsd}`);
     if (percent(b.consumedUsd, b.limitUsd) !== b.consumedPercent) fail('Budget percent', `${tag}: $${b.consumedUsd} of $${b.limitUsd} is not ${b.consumedPercent}%`);
@@ -118,7 +118,7 @@ for (const b of budgets) {
   const series = budgetConsumption(b);
   const assistant = budgetDecember(b);
   if (!near(series.decemberUsd, assistant.forecastUsd, 2)) fail('Forecast', `${tag}: chart forecasts $${Math.round(series.decemberUsd)}, Pace Assistant $${assistant.forecastUsd}`);
-  limitSteps(tag, series, b.type === 'Shared' ? b.limitUsd : b.allowanceUsd);
+  limitSteps(tag, series, b.type === 'Shared pool' ? b.limitUsd : b.allowanceUsd);
 }
 
 // People: the side panel, the Budgets search, the Overview and the generated data agree.
@@ -136,10 +136,10 @@ for (const [id, s] of personSummaries) {
   const personCaption = usageCaption(v.status, v.consumedPercent);
   if (personCaption.length > USAGE_CAPTION_MAX) fail('Bar caption', `${tag}: "${personCaption}" is ${personCaption.length} characters, ${USAGE_CAPTION_MAX} at most`);
   if (v.status !== s.status) fail('Person status', `${tag}: data says ${s.status}, the app shows ${v.status}`);
-  // A person's own bar is coloured by their own limit. "Blocked" by a shared budget is told in words.
+  // A person's own bar is coloured by their own limit. "Blocked" by a shared pool is told in words.
   if (v.status === 'Blocked') {
     for (const b of v.blocking) {
-      const p = b.type === 'Shared' ? b.consumedPercent : v.consumedPercent;
+      const p = b.type === 'Shared pool' ? b.consumedPercent : v.consumedPercent;
       if (p < 100) fail('Person blocked', `${tag}: blocked by ${b.name}, which is only at ${p}%`);
     }
   } else if (bandOfStatus[v.status] !== usageVariant(v.consumedPercent)) {
@@ -173,7 +173,7 @@ for (const r of rows) {
 // Groups: a group's pool counts the same members as the Groups table, and Everyone's month is the company's month.
 for (const g of liveGroups) {
   const members = membersOf(g.id).length;
-  const pool = budgets.find(b => b.type === 'Shared' && b.groupIds.includes(g.id));
+  const pool = budgets.find(b => b.type === 'Shared pool' && b.groupIds.includes(g.id));
   if (pool && pool.people !== members) fail('Groups', `${g.name}: ${members} members, its pool ${pool.name} applies to ${pool.people}`);
 }
 if (!near(groupConsumed('g_everyone', '2026-11'), kpis.consumed_this_month_usd, 2)) fail('Groups', `Everyone this month is $${groupConsumed('g_everyone', '2026-11')}, Consumed this month is $${kpis.consumed_this_month_usd}`);
@@ -187,7 +187,7 @@ for (const f of ['src/components/Shell.tsx', 'src/app/requests/page.tsx']) {
 const lastDay = daily[daily.length - 1];
 if (!near(lastDay.cumulative, kpis.consumed_this_month_usd, 2)) fail('Overview', `chart ends at $${lastDay.cumulative}, Consumed this month is $${kpis.consumed_this_month_usd}`);
 const everyone = budgets.find(b => b.id === 'b_everyone_shared');
-if (everyone && !near(everyone.consumedUsd, kpis.consumed_this_month_usd, 2)) fail('Overview', `Everyone · Shared is $${everyone.consumedUsd}, Consumed this month is $${kpis.consumed_this_month_usd}`);
+if (everyone && !near(everyone.consumedUsd, kpis.consumed_this_month_usd, 2)) fail('Overview', `Everyone · Shared pool is $${everyone.consumedUsd}, Consumed this month is $${kpis.consumed_this_month_usd}`);
 if (everyone) {
   const company = limitOverlay(everyone.limitUsd);
   if (company.rows.filter(r => r.cumulative !== undefined).length !== daily.length) fail('Overview', 'the chart does not show every day of November');

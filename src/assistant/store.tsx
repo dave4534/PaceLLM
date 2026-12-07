@@ -250,7 +250,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     appliesTo: b.appliesTo,
     people: b.people,
     limit: `${usd(b.limitUsd)}${b.type === 'Per user' && b.people > 1 ? ' each' : ''}`,
-    consumed: b.type === 'Shared' ? `${usd(b.consumedUsd)} (${b.consumedPercent}%)` : `highest person at ${b.consumedPercent}%`,
+    consumed: b.type === 'Shared pool' ? `${usd(b.consumedUsd)} (${b.consumedPercent}%)` : `highest person at ${b.consumedPercent}%`,
     status: b.status,
     action: b.action,
     hardCap: b.hardCap || undefined,
@@ -290,7 +290,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           ...brief(b),
           owner: b.groupIds[0] ? personName(groups.get(b.groupIds[0])?.owner ?? '') : undefined,
           alerts: b.alerts.map(a => `at ${a.at_percent}% to ${a.to}`),
-          forecast: b.type === 'Shared' ? {ranOutOn: f.ranOut, endsMonthAt: usd(f.projectedUsd), limitThatCoversTheMonth: usd(f.neededUsd)} : undefined,
+          forecast: b.type === 'Shared pool' ? {ranOutOn: f.ranOut, endsMonthAt: usd(f.projectedUsd), limitThatCoversTheMonth: usd(f.neededUsd)} : undefined,
           topConsumers: topConsumers(b).map(t => `${t.name} ${usd(t.consumedUsd)}`),
         };
       }
@@ -323,7 +323,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           count: open.length,
           requests: open.map(r => ({
             from: personName(r.requester),
-            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : r.type === 'raise_budget' ? `lasting raise for ${groups.get(r.group ?? '')?.name} · Shared` : r.type === 'new_budget' ? `new monthly budget for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
+            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : r.type === 'raise_budget' ? `lasting raise for ${groups.get(r.group ?? '')?.name} · Shared pool` : r.type === 'new_budget' ? `new monthly budget for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
             amount: usd(r.amount_usd),
             reason: r.reason,
             whyItNeedsAlex: escalationReason(r),
@@ -344,7 +344,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           from: `${usd(b.limitUsd)}, ${b.action}`,
           to: `${usd(row.limitUsd)}, ${row.action}`,
           peopleCovered: i.covered.length,
-          effectiveBudgets: row.type === 'Shared' ? 'unchanged (shared budgets do not change effective budgets)' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+          effectiveBudgets: row.type === 'Shared pool' ? 'unchanged (shared pools do not change effective budgets)' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
           blockedRightAway: i.alreadyOver.length,
           extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
           needsFinanceSignOff: i.monthlyIncreaseUsd > 1000,
@@ -371,7 +371,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           unusedSpend: `${usd(kpis.idle_unused_usd)}: what's left of the budgets of the ${kpis.idle_people} people who consumed under 10% of theirs`,
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
           exceeded: usd(exceeded(s.budgets).usd),
-          decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared limit`,
+          decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared pool limit`,
           claudeCodeSwitch: `Nobody set a company default model for Claude Code, so each person gets the tool's own default. Its ${toolSwitch.since} update made that ${modelName(toolSwitch.to_model)} instead of ${modelName(toolSwitch.from_model)} for ${toolSwitch.people} engineers. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request: ${usd(toolSwitch.extra_usd_since)} extra since then, about ${usd(switchWeekdayUsd)} a working day and ${usd(switchDecemberUsd)} more in December, already in the December forecast. No budget or model rule caught it, because the model is allowed and each person is still within their limit. The fix is the Overview banner's "Switch to Sonnet" (press it with pressControl), which sends Claude Code's requests to ${modelName(toolSwitch.from_model)} again.`,
           topGroups: topGroups.slice(0, 5).map(r => `${r.name} ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
           topAgents: topAgents.map(r => `${r.name} agent, owned by ${r.detail}: ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
@@ -480,7 +480,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
         const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
         const other = g ? s.budgets.find(b => b.source !== 'override' && b.type !== d.type && b.groupIds.includes(g.id)) : undefined;
-        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared' : 'per-user'} budget is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
+        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared pool' : 'per-user budget'} is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
         u.closePanels();
         u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
@@ -492,7 +492,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           formOpen: 'New budget, filled in. Nothing is saved.',
           budgetImpact: {
             peopleCovered: i.covered.length,
-            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            effectiveBudgets: row.type === 'Shared pool' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
             blockedRightAway: i.alreadyOver.length,
             liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
           },
@@ -520,7 +520,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           formOpen: `Edit budget for ${b.name}, with the changes filled in. Nothing is saved.`,
           budgetImpact: {
             peopleCovered: i.covered.length,
-            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            effectiveBudgets: row.type === 'Shared pool' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
             blockedRightAway: i.alreadyOver.length,
             extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
             needsFinanceSignOff: signOff,
@@ -583,7 +583,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           next = {label, name: 'draftEdit', input: {budget: b.name}};
         } else if (go === 'draft new budget') {
           const request = text('request').trim();
-          if (!request) return {ok: false, error: 'Give the request for the new budget, in Alex\'s words with the change that makes it possible (for example "a shared budget of $100 for Design").'};
+          if (!request) return {ok: false, error: 'Give the request for the new budget, in Alex\'s words with the change that makes it possible (for example "a shared pool of $100 for Design").'};
           next = {label, name: 'draftBudget', input: {request}};
         } else if (go === 'filtered budgets') {
           next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
@@ -632,7 +632,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             }
           } else {
             rows = list
-              .filter(b => b.type === 'Shared' && b.people > 0)
+              .filter(b => b.type === 'Shared pool' && b.people > 0)
               .map(budgetDecember)
               .filter(f => f.percent >= 80)
               .sort((a, z) => z.percent - a.percent)
@@ -646,14 +646,14 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         }
         if (view === 'company') {
           const everyone = list.find(b => b.id === 'b_everyone_shared');
-          if (!everyone) return {ok: false, error: 'Everyone · Shared is not in the list.'};
+          if (!everyone) return {ok: false, error: 'Everyone · Shared pool is not in the list.'};
           const f = budgetDecember(everyone);
-          return {ok: true, card: card([everyone.id]), december: `${usd(f.forecastUsd)} forecast against the ${usd(f.limitUsd)} Everyone · Shared limit`, passesItOn: dec(f.runsOutDay)};
+          return {ok: true, card: card([everyone.id]), december: `${usd(f.forecastUsd)} forecast against the ${usd(f.limitUsd)} Everyone · Shared pool limit`, passesItOn: dec(f.runsOutDay)};
         }
         const {budget: b, close} = findBudget(names[0] ?? '');
         if (!b) return noBudget(names[0] ?? '', close);
         if (view === 'budget') {
-          if (b.type !== 'Shared') return {ok: false, error: `${b.name} is per user, so it has no single line to run out. Use view "people" or "limit".`};
+          if (b.type !== 'Shared pool') return {ok: false, error: `${b.name} is per user, so it has no single line to run out. Use view "people" or "limit".`};
           const f = budgetDecember(b);
           return {ok: true, card: card([b.id]), december: `${usd(f.forecastUsd)} forecast against ${usd(f.limitUsd)}`, runsOutOn: dec(f.runsOutDay), atLimit: b.action};
         }

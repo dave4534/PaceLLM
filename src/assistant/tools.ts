@@ -24,20 +24,20 @@ export const tools: ToolDef[] = [
       'List budgets, optionally filtered. Returns name, type (Per user or Shared), who it applies to, limit, consumed, status and action for each. Use for questions like "which budgets are blocked" or "who burned the most".',
     input_schema: obj({
       status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit', 'Within budget']},
-      type: {type: 'string', enum: ['Per user', 'Shared']},
+      type: {type: 'string', enum: ['Per user', 'Shared pool']},
       search: str('Part of a budget, group or person name'),
     }),
   },
   {
     name: 'getBudget',
     description:
-      'Everything about one budget: limit, consumed, status, action, alerts, a forecast for shared budgets (when it ran out, where the month ends, the limit that would cover the month) and its top consumers.',
-    input_schema: obj({budget: str('The budget name, for example "Platform squad · Shared"')}, ['budget']),
+      'Everything about one budget: limit, consumed, status, action, alerts, a forecast for shared pools (when it ran out, where the month ends, the limit that would cover the month) and its top consumers.',
+    input_schema: obj({budget: str('The budget name, for example "Platform squad · Shared pool"')}, ['budget']),
   },
   {
     name: 'getPerson',
     description:
-      "One person's effective budget and the reason it applies: which budget wins, which ones it replaced, every shared budget they count against, what blocks them now and what will block them first.",
+      "One person's effective budget and the reason it applies: which budget wins, which ones it replaced, every shared pool they count against, what blocks them now and what will block them first.",
     input_schema: obj({person: str('The person\'s name')}, ['person']),
   },
   {
@@ -86,7 +86,7 @@ export const tools: ToolDef[] = [
   {
     name: 'openCheatSheet',
     description:
-      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, per-user limit where only one applies, shared budgets that all apply at once). Pass tab \"closed\" to close it.",
+      "Open the Cheat sheet on the Budgets page: Glossary (every budget term in one line) or Limit breakdown (how to read a person's details: effective budget, per-user limit where only one applies, shared pools that all apply at once). Pass tab \"closed\" to close it.",
     input_schema: obj({tab: {type: 'string', enum: ['glossary', 'limit breakdown', 'closed']}}, ['tab']),
   },
   {
@@ -121,7 +121,7 @@ export const tools: ToolDef[] = [
     input_schema: obj(
       {
         request: str(
-          "What Alex wants, as one self-contained sentence in Alex's own words where possible, with any details from earlier in the chat: who it is for (a group, or a person for an override), the monthly amount in dollars, per user or shared, Monitor or Block at the limit, alert percents, hard cap. Example: \"Marketing gets $2,000 a month each, warn at 80%, block at the limit.\"",
+          "What Alex wants, as one self-contained sentence in Alex's own words where possible, with any details from earlier in the chat: who it is for (a group, or a person for an override), the monthly amount in dollars, per user or shared pool, Monitor or Block at the limit, alert percents, hard cap. Example: \"Marketing gets $2,000 a month each, warn at 80%, block at the limit.\"",
         ),
       },
       ['request'],
@@ -176,12 +176,12 @@ export const tools: ToolDef[] = [
   {
     name: 'suggestNext',
     description:
-      'Put a "take me there" button under your answer. Pressing it opens the place where Alex can act on or see what you talked about, without asking you again. Call it twice (two buttons) only when Alex has a real choice between two ways forward. Label: a short action, verb first, 30 characters at most, for example "Review 7 requests", "See 16 blocked budgets", "Open Maya\'s details", "Open Platform squad · Shared".',
+      'Put a "take me there" button under your answer. Pressing it opens the place where Alex can act on or see what you talked about, without asking you again. Call it twice (two buttons) only when Alex has a real choice between two ways forward. Label: a short action, verb first, 30 characters at most, for example "Review 7 requests", "See 16 blocked budgets", "Open Maya\'s details", "Open Platform squad · Shared pool".',
     input_schema: obj(
       {
         label: str('The button text'),
         go: {type: 'string', enum: ['overview', 'budgets', 'needs review', 'decided', 'users', 'groups', 'new budget', 'person', 'budget', 'edit budget', 'draft new budget', 'filtered budgets']},
-        request: str('For go "draft new budget": what the new budget should be, in plain words, for example "a shared budget of $100 a month for Design"'),
+        request: str('For go "draft new budget": what the new budget should be, in plain words, for example "a shared pool of $100 a month for Design"'),
         person: str('For go "person": the person\'s name'),
         budget: str('For go "budget" or "edit budget": the budget name'),
         status: {type: 'string', enum: ['Blocked', 'Exceeded', 'Near limit'], description: 'For go "filtered budgets"'},
@@ -197,7 +197,7 @@ export const tools: ToolDef[] = [
   {
     name: 'showForecast',
     description:
-      'Draw a December forecast chart in the chat. The app fills in every number, so pass only which view and which names. Views: "people" = where each person lands in December against their own limit, one bar each (pass names, or top: N for the top N by consumption this month, 10 at most, 6 when no number was asked); "budgets" = where shared budgets land against their limits (pass names, or none for every shared budget that will pass or come near its limit); "budget" = one shared budget\'s December as a line against its limit, with the day it runs out (one name); "company" = the whole company\'s December against the Everyone · Shared limit; "limit" = what to set one budget to for December: the limit now, the forecast and a suggested limit (one name). Returns the numbers so you can write the one-sentence answer.',
+      'Draw a December forecast chart in the chat. The app fills in every number, so pass only which view and which names. Views: "people" = where each person lands in December against their own limit, one bar each (pass names, or top: N for the top N by consumption this month, 10 at most, 6 when no number was asked); "budgets" = where shared pools land against their limits (pass names, or none for every shared pool that will pass or come near its limit); "budget" = one shared pool\'s December as a line against its limit, with the day it runs out (one name); "company" = the whole company\'s December against the Everyone · Shared pool limit; "limit" = what to set one budget to for December: the limit now, the forecast and a suggested limit (one name). Returns the numbers so you can write the one-sentence answer.',
     input_schema: obj(
       {
         view: {type: 'string', enum: ['people', 'budgets', 'budget', 'company', 'limit']},

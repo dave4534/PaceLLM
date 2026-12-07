@@ -58,7 +58,7 @@ export function question(r: Request): string {
     return `Approve ${usd(r.amount_usd)} more for ${groupName(r)} this month?`;
   }
   if (r.type === 'raise_budget') {
-    return `Raise ${groupName(r)}'s shared budget by ${usd(r.amount_usd)} a month?`;
+    return `Raise ${groupName(r)}'s shared pool by ${usd(r.amount_usd)} a month?`;
   }
   if (r.type === 'new_budget') {
     return `Add a ${usd(r.amount_usd)} monthly budget for ${groupName(r)}?`;

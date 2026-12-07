@@ -61,15 +61,15 @@ export function ForecastCard({view, ids}: {view: ForecastView; ids: string[]}) {
   }
 
   if (view === 'budgets') {
-    // Every row is a shared budget, so the card drops the " · Shared" ending to keep names on one line.
+    // Every row is a shared pool, so the card drops the " · Shared pool" ending to keep names on one line.
     const rows = ids
       .flatMap(id => (byId.get(id) ? [budgetDecember(byId.get(id)!)] : []))
-      .map(r => ({...r, name: r.name.replace(/ · Shared$/, ''), consumedUsd: r.forecastUsd}));
+      .map(r => ({...r, name: r.name.replace(/ · Shared pool$/, ''), consumedUsd: r.forecastUsd}));
     const over = rows.filter(r => r.percent > 100).length;
     return (
       <Card padding={3}>
         <VStack gap={3}>
-          <Title title="December forecast · Shared budgets" detail={`${over} of ${rows.length} pass their limit`} />
+          <Title title="December forecast · Shared pool budgets" detail={`${over} of ${rows.length} pass their limit`} />
           <BudgetBulletChart rows={rows} nameWidth={100} valueWidth={128} />
         </VStack>
       </Card>

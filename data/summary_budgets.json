@@ -49,7 +49,7 @@
   },
   {
     "budget": "b_everyone_shared",
-    "name": "Everyone · Shared",
+    "name": "Everyone · Shared pool",
     "type": "shared",
     "applies_to_people": 1199,
     "consumed_usd": 47367.25,
@@ -235,7 +235,7 @@
   },
   {
     "budget": "b_ds_shared",
-    "name": "Data science · Shared",
+    "name": "Data science · Shared pool",
     "type": "shared",
     "applies_to_people": 80,
     "consumed_usd": 14399.8,
@@ -325,7 +325,7 @@
   },
   {
     "budget": "b_sales_shared",
-    "name": "Sales and marketing · Shared",
+    "name": "Sales and marketing · Shared pool",
     "type": "shared",
     "applies_to_people": 210,
     "consumed_usd": 2900.0,
@@ -415,7 +415,7 @@
   },
   {
     "budget": "b_platform_shared",
-    "name": "Platform squad · Shared",
+    "name": "Platform squad · Shared pool",
     "type": "shared",
     "applies_to_people": 35,
     "consumed_usd": 4120.0,

@@ -29,7 +29,7 @@ export type BudgetRow = {
   personIds: string[];
   agentIds?: string[]; // a budget on an agent's own usage
   people: number;
-  type: 'Per user' | 'Shared';
+  type: 'Per user' | 'Shared pool';
   limitUsd: number;
   consumedUsd: number;
   allowanceUsd: number;
@@ -150,7 +150,7 @@ function toRow(b: RawBudget): BudgetRow {
     groupIds,
     personIds,
     people: s?.applies_to_people ?? 0,
-    type: b.type === 'shared' ? 'Shared' : 'Per user',
+    type: b.type === 'shared' ? 'Shared pool' : 'Per user',
     limitUsd: b.limit_usd,
     consumedUsd: consumed,
     allowanceUsd: allowance,
@@ -178,7 +178,7 @@ export function countByStatus(rows: BudgetRow[], status: BudgetStatus): number {
   return rows.filter(r => r.status === status).length;
 }
 
-// ---- Shared budget detail: forecast and top consumers ----
+// ---- Shared pool detail: forecast and top consumers ----
 
 export type Forecast = {
   ranOut: string | null; // "Nov 26" when the pool already reached its limit
