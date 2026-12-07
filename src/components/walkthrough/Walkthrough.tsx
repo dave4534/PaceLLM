@@ -27,7 +27,7 @@ const RestartIcon = regular(ArrowCounterClockwise);
 
 const MARGIN = 8; // keeps the face off the window edge
 const GAP = 16; // between the face and the card
-const CARD_WIDTH = 360;
+const CARD_WIDTH = 384; // 360 plus 24 px for the scrollbar beside the text
 const START_GAP = 32; // between the face and the element it starts above
 const FACE = 58; // 40 px face, 8 px around it, 1 px ring
 const DEFAULT_BADGE_AFTER_MS = 45_000;
