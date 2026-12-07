@@ -160,19 +160,6 @@ export function UsersTab({all}: {all: UserRow[]}) {
       renderCell: r => <Text maxLines={2}>{r.groups.join(', ') || 'Everyone only'}</Text>,
     },
     {
-      key: 'status',
-      header: 'Status',
-      width: proportional(0.9, {minWidth: 150}),
-      renderCell: r => <StatusChip status={r.status} />,
-    },
-    {
-      key: 'percent',
-      header: 'Effective budget',
-      width: proportional(1.5, {minWidth: 170}),
-      // The status has its own column now, so the caption under the bar is the number alone.
-      renderCell: r => <UsageCell name={r.name} percent={r.percent} />,
-    },
-    {
       key: 'limitUsd',
       header: 'Limit',
       width: proportional(0.9, {minWidth: 100}),
@@ -184,6 +171,19 @@ export function UsersTab({all}: {all: UserRow[]}) {
           </Text>
         </VStack>
       ),
+    },
+    {
+      key: 'percent',
+      header: 'Consumed',
+      width: proportional(1.5, {minWidth: 170}),
+      // The status has its own column now, so the caption under the bar is the number alone.
+      renderCell: r => <UsageCell name={r.name} percent={r.percent} />,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: proportional(0.9, {minWidth: 150}),
+      renderCell: r => <StatusChip status={r.status} />,
     },
     {
       key: 'id',

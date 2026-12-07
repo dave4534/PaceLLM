@@ -111,12 +111,6 @@ export function GroupsTab() {
       },
     },
     {
-      key: 'status',
-      header: 'Status',
-      width: proportional(0.9, {minWidth: 150}),
-      renderCell: r => (r.status ? <StatusChip status={r.status} /> : <Text color="secondary">No group budget</Text>),
-    },
-    {
       key: 'perUser',
       header: 'Per-user limit',
       width: proportional(1, {minWidth: 100}),
@@ -142,6 +136,12 @@ export function GroupsTab() {
         ) : (
           <Text color="secondary">No shared pool</Text>
         ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: proportional(0.9, {minWidth: 150}),
+      renderCell: r => (r.status ? <StatusChip status={r.status} /> : <Text color="secondary">No group budget</Text>),
     },
     {
       key: 'id',
