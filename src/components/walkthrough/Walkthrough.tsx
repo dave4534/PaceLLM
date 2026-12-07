@@ -114,6 +114,8 @@ function Blocks({blocks, onImage}: {blocks: WalkthroughBlock[]; onImage: (src: s
             </Text>
           );
         if ('photo' in b) return <Avatar key={i} src={b.photo} alt={b.alt} size={96} tooltip={false} />;
+        // Astryx has no plain image; listed in docs/composed-parts.md.
+        if ('gif' in b) return <img key={i} className="pace-wt-gif" src={b.gif} alt={b.alt} width={b.width} height={b.height} />;
         return (
           <HStack key={i} gap={2} vAlign="start">
             <span className="pace-wt-bullet-icon">
