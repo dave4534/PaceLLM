@@ -19,7 +19,7 @@ import {ChipIcon} from '../chip';
 import {actionWho, agentActions, firstName, personName, requests, timeAgo, type AgentAction, type Request} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {useUi, type Decision} from '@/lib/ui';
-import {MoreIcon, SparkleIcon, UndoIcon, ViewIcon} from '../icons';
+import {MoreIcon, RuleIcon, UndoIcon, ViewIcon} from '../icons';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {AgentRulesCard} from './AgentRules';
 
@@ -133,7 +133,7 @@ export function DecidedTab({onOpenPerson}: {onOpenPerson: (personId: string) => 
       width: proportional(1.4, {minWidth: 140}),
       renderCell: r =>
         r.action ? (
-          <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label={r.action.basis} />
+          <Token size="sm" color="blue" icon={<ChipIcon icon={RuleIcon} />} label={r.action.basis} />
         ) : (
           <Text color="secondary">Your decision</Text>
         ),
