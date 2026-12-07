@@ -19,6 +19,7 @@ import {useUi} from '@/lib/ui';
 import {Consumed, usageCaption} from '@/components/budgets/parts';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
+import {StatusChip, statusRank} from '@/components/StatusChip';
 import {sortGroups} from '@/lib/sorts';
 import {MoreIcon, ViewIcon} from '@/components/icons';
 
@@ -32,6 +33,10 @@ type GroupRow = {
   perUser: BudgetRow | null;
   pool: BudgetRow | null;
   own: BudgetRow[];
+  // The worst status among the group's own budgets (per-user and pool); null when the group has none.
+  status: BudgetStatus | null;
+  // For "Most over budget": worst status, then the fullest budget (lib/sorts.ts).
+  overScore: number;
   thisMonth: number;
   lastMonth: number;
 };
@@ -51,6 +56,7 @@ export function GroupsTab() {
         const own = budgets.filter(b => b.groupIds.includes(g.id));
         // Everyone's per-user budget is the org default.
         const perUser = own.filter(b => b.type === 'Per user').sort((a, z) => z.limitUsd - a.limitUsd)[0] ?? null;
+        const status = own.length ? own.map(b => b.status).sort((a, z) => statusRank[z] - statusRank[a])[0] : null;
         return {
           id: g.id,
           name: g.name,
@@ -60,6 +66,8 @@ export function GroupsTab() {
           perUser,
           pool: own.find(b => b.type === 'Shared pool') ?? null,
           own,
+          status,
+          overScore: status ? statusRank[status] * 10000 + Math.max(...own.map(b => b.consumedPercent)) : -1,
           thisMonth: groupConsumed(g.id, '2026-11'),
           lastMonth: groupConsumed(g.id, '2026-10'),
         };
@@ -99,6 +107,12 @@ export function GroupsTab() {
           </HStack>
         );
       },
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: proportional(0.9, {minWidth: 150}),
+      renderCell: r => (r.status ? <StatusChip status={r.status} /> : <Text color="secondary">No group budget</Text>),
     },
     {
       key: 'perUser',

@@ -14,12 +14,12 @@ export const sortOptions: Record<SortList, {value: string; label: string}[]> = {
   ],
   users: [
     {value: 'over', label: 'Most over budget'},
-    {value: 'thisMonth', label: 'Most consumed this month'},
-    {value: 'lastMonth', label: 'Most consumed last month'},
+    {value: 'limit', label: 'Highest limit'},
     {value: 'name', label: 'Name A to Z'},
   ],
   groups: [
     {value: 'over', label: 'Most over budget'},
+    {value: 'perUser', label: 'Highest per-user limit'},
     {value: 'members', label: 'Most members'},
     {value: 'name', label: 'Name A to Z'},
   ],
@@ -51,17 +51,29 @@ export function sortBudgets(rows: BudgetRow[], by: string): BudgetRow[] {
   return [...rows].sort((a, z) => (k ? k(z) - k(a) || z.consumedUsd - a.consumedUsd : 0) || byName(a, z));
 }
 
-type PersonLike = {name: string; percent: number; thisMonth: number; lastMonth: number};
+type PersonLike = {name: string; percent: number; limitUsd: number; thisMonth: number};
 export function sortUsers<T extends PersonLike>(rows: T[], by: string): T[] {
-  const key: Record<string, (r: T) => number> = {over: r => r.percent, thisMonth: r => r.thisMonth, lastMonth: r => r.lastMonth};
+  const key: Record<string, (r: T) => number> = {over: r => r.percent, limit: r => r.limitUsd};
   const k = key[by];
   return [...rows].sort((a, z) => (k ? k(z) - k(a) || z.thisMonth - a.thisMonth : 0) || byName(a, z));
 }
 
-// A group is "over budget" by its shared pool. Groups with no pool follow, by this month's spend.
-type GroupLike = {name: string; members: number; thisMonth: number; pool: {consumedPercent: number} | null};
+// A group is "over budget" by its worst status first (the Status column), then by the fullest of its own budgets.
+// Groups with no budget of their own come last.
+type GroupLike = {
+  name: string;
+  members: number;
+  thisMonth: number;
+  pool: {consumedPercent: number} | null;
+  overScore: number;
+  perUser: {limitUsd: number} | null;
+};
 export function sortGroups<T extends GroupLike>(rows: T[], by: string): T[] {
-  const key: Record<string, (r: T) => number> = {over: r => r.pool?.consumedPercent ?? -1, thisMonth: r => r.thisMonth, members: r => r.members};
+  const key: Record<string, (r: T) => number> = {
+    over: r => r.overScore,
+    perUser: r => r.perUser?.limitUsd ?? -1,
+    members: r => r.members,
+  };
   const k = key[by];
   return [...rows].sort((a, z) => (k ? k(z) - k(a) || z.thisMonth - a.thisMonth : 0) || byName(a, z));
 }

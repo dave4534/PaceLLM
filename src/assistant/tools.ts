@@ -107,8 +107,8 @@ export const tools: ToolDef[] = [
         list: {type: 'string', enum: ['budgets', 'users', 'groups', 'requests', 'decided']},
         by: {
           type: 'string',
-          enum: ['over', 'consumed', 'limit', 'thisMonth', 'lastMonth', 'members', 'impact', 'waiting', 'amount', 'newest', 'oldest', 'name'],
-          description: 'budgets: over, consumed, limit, name. users: over, thisMonth, lastMonth, name. groups: over, members, name. requests: impact, waiting, amount, name. decided: newest, oldest, name.',
+          enum: ['over', 'consumed', 'limit', 'perUser', 'members', 'impact', 'waiting', 'amount', 'newest', 'oldest', 'name'],
+          description: 'budgets: over, consumed, limit, name. users: over, limit, name. groups: over, perUser, members, name. requests: impact, waiting, amount, name. decided: newest, oldest, name.',
         },
       },
       ['list', 'by'],

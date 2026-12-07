@@ -25,7 +25,8 @@ import {viewPerson} from '@/lib/engine';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
-import {Consumed, usageCaption} from '@/components/budgets/parts';
+import {Consumed} from '@/components/budgets/parts';
+import {StatusChip} from '@/components/StatusChip';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
 import {sortUsers} from '@/lib/sorts';
@@ -157,10 +158,17 @@ export function UsersTab({all}: {all: UserRow[]}) {
       renderCell: r => <Text maxLines={2}>{r.groups.join(', ') || 'Everyone only'}</Text>,
     },
     {
+      key: 'status',
+      header: 'Status',
+      width: proportional(0.9, {minWidth: 150}),
+      renderCell: r => <StatusChip status={r.status} />,
+    },
+    {
       key: 'percent',
       header: 'Effective budget',
       width: proportional(1.5, {minWidth: 170}),
-      renderCell: r => <Consumed name={r.name} percent={r.percent} caption={usageCaption(r.status, r.percent)} />,
+      // The status has its own column now, so the caption under the bar is the number alone.
+      renderCell: r => <Consumed name={r.name} percent={r.percent} caption={`${r.percent}% consumed`} />,
     },
     {
       key: 'limitUsd',
@@ -174,18 +182,6 @@ export function UsersTab({all}: {all: UserRow[]}) {
           </Text>
         </VStack>
       ),
-    },
-    {
-      key: 'thisMonth',
-      header: 'This month',
-      width: proportional(0.7, {minWidth: 80}),
-      renderCell: r => <Text hasTabularNumbers>{usd(r.thisMonth)}</Text>,
-    },
-    {
-      key: 'lastMonth',
-      header: 'Last month',
-      width: proportional(0.7, {minWidth: 80}),
-      renderCell: r => <Text hasTabularNumbers>{usd(r.lastMonth)}</Text>,
     },
     {
       key: 'id',
