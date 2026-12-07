@@ -303,6 +303,9 @@ def build_memberships(people, rng):
 # ---------------------------------------------------------------------------
 def budget(bid, name, btype, source, targets, limit, action, alerts, created, hard_cap=False, deleted=None,
            expires=None, from_request=None, created_by="p_alex", note=None):
+    # A one-person budget says it is an override, like "Engineering · Per user" says its type (Eyal and Dave, 2026-12-07).
+    if source == "override" and not name.endswith(" · Override"):
+        name = name + " · Override"
     return {"id": bid, "name": name, "type": btype, "source": source, "targets": targets, "limit_usd": limit,
             "action": action, "hard_cap": hard_cap, "alerts": alerts, "created_at": created, "created_by": created_by,
             "deleted_at": deleted, "expires_at": expires, "from_request": from_request, "note": note}

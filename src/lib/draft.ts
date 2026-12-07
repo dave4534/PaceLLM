@@ -100,8 +100,9 @@ export function targetName(t: Target | null): string {
 export function autoName(d: Draft): string {
   if (!d.target) return '';
   // An agent's name already says what it is, so its budget is named after it alone.
-  // A budget for one person is named after the person alone (Dave, 2026-12-01).
-  if (d.target.kind === 'agent' || isOverride(d)) return targetName(d.target);
+  if (d.target.kind === 'agent') return targetName(d.target);
+  // A budget for one person says it is an override, so the row doesn't read like a user (Eyal and Dave, 2026-12-07).
+  if (isOverride(d)) return `${targetName(d.target)} · Override`;
   return `${targetsName(d)} · ${d.type}`;
 }
 
