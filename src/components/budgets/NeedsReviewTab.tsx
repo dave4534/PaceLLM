@@ -198,7 +198,7 @@ export function NeedsReviewTab({
         const slack = () => toast({body: `Opened a Slack thread with ${who}.`});
         return (
           <HStack gap={2} vAlign="center" hAlign="end">
-            {/* Under 1440 px the Slack button moves into the menu, so the row fits (Dave, 2026-12-07). */}
+            {/* Under 1750 px the Slack button moves into the menu, so the row fits (Dave, 2026-12-07). */}
             {!isNarrow && (
               <Button
                 label={`Follow up with ${who} on Slack`}
