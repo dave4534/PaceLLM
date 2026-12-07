@@ -1,7 +1,7 @@
 // The budget agent's phone call (Dave, 2026-12-01): when a request needs Alex and Alex is away
 // from the screen, the agent rings Alex and asks for a yes or no by voice. Every fact it says comes
 // from the same data and suggestion Needs review shows, so the call never disagrees with the screen.
-import {budgets, escalationReason, firstName, groups, openRequests, personName, type Request} from './data';
+import {agentActions, budgets, escalationReason, firstName, groups, openRequests, personName, type Request} from './data';
 import kpisJson from '../../data/summary_kpis.json';
 import {recommend} from './recommend';
 import {usd} from './format';
@@ -51,6 +51,12 @@ export type CallExtras = {
 };
 
 /** The company's month in two spoken sentences, so the agent can answer "how are we doing overall?". */
+/** What the agent already decided on its own (Decided tab), most recent first, so Alex can ask about it. */
+function agentDecisions(): string {
+  const list = agentActions.filter(a => !a.undone).slice(0, 15);
+  return list.map(a => `- ${a.date}: ${a.what_happened} You: ${a.what_the_agent_did} (${a.status}; rule: ${a.basis})`).join('\n');
+}
+
 function companyFacts(): string {
   const over = budgets.filter(b => b.status === 'Exceeded' || b.status === 'Blocked').map(b => b.name);
   const near = budgets.filter(b => b.status === 'Near limit').map(b => b.name);
@@ -80,6 +86,9 @@ The ${list.length} waiting requests, most urgent first (use only these facts; ne
 ${items}
 
 The company this month: ${companyFacts()}
+
+What you already handled on your own this month (only bring these up if Alex asks, like "what did you approve without me?"; they can't be changed on the call, but Alex can undo any of them in Pace):
+${agentDecisions()}
 
 Your manner:
 - Calm, dry and brief, like a senior colleague who respects Alex's time. Not chirpy, not salesy.
