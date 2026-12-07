@@ -1,5 +1,6 @@
 'use client';
 
+import {sortOptions, type SortList} from '@/lib/sorts';
 // Pace Assistant in the browser: one continuous chat, the tool runner, and the notes the app posts itself.
 // Behaviour follows the AI Chat Kit's SPEC.md; the parts are rebuilt for this product.
 import {recommend} from '@/lib/recommend';
@@ -82,7 +83,7 @@ type Out = Record<string, unknown> & {ok: boolean};
 
 // Offer, don't take (Dave, 2026-12-02): moving the screen changes Alex's context, so the assistant only does it
 // when Alex asked for an action. A plain question gets a "take me there" button instead (suggestNext).
-const SCREEN_TOOLS = new Set(['goTo', 'openPerson', 'openBudget', 'closePanel', 'filterBudgets', 'openCheatSheet', 'pressControl', 'typeInField', 'draftBudget', 'draftEdit', 'decideRequest']);
+const SCREEN_TOOLS = new Set(['goTo', 'openPerson', 'openBudget', 'closePanel', 'filterBudgets', 'sortList', 'openCheatSheet', 'pressControl', 'typeInField', 'draftBudget', 'draftEdit', 'decideRequest']);
 const ACTION_WORDS =
   /\b(open|go|take|navigate|bring|show me the (page|tab|list|form)|filter|search|draft|create|add|make|set( up)?|edit|change|raise|lower|increase|decrease|approve|decline|deny|reject|press|click|tap|type|fill|undo|delete|remove|close|switch|sort|do it|go ahead|yes|yep|sure|please do|save|submit|send|start|call|duplicate|override|use)\b/i;
 export const asksForAction = (prompt: string) => ACTION_WORDS.test(prompt);
@@ -179,7 +180,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             const d = s.decisions?.[r.id];
             if (d !== 'approve' && d !== 'decline' && d !== 'snooze') continue;
             decidedCount++;
-            live.current.ui.decide(r.id);
+            live.current.ui.decide(r.id, d === 'approve' ? 'Approved' : d === 'snooze' ? 'Snoozed' : 'Declined');
             const amount = x?.amounts?.[r.id];
             const days = x?.snoozeDays?.[r.id] ?? 1;
             note(
@@ -249,14 +250,15 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     appliesTo: b.appliesTo,
     people: b.people,
     limit: `${usd(b.limitUsd)}${b.type === 'Per user' && b.people > 1 ? ' each' : ''}`,
-    consumed: b.type === 'Shared' ? `${usd(b.consumedUsd)} (${b.consumedPercent}%)` : `highest person at ${b.consumedPercent}%`,
+    consumed: b.type === 'Shared pool' ? `${usd(b.consumedUsd)} (${b.consumedPercent}%)` : `highest person at ${b.consumedPercent}%`,
     status: b.status,
     action: b.action,
     hardCap: b.hardCap || undefined,
   });
 
+  // Details open as a side panel on Overview, Budgets, Requests and Users & groups. Elsewhere, go to Budgets first.
   const onBudgetsPage = async () => {
-    if (live.current.pathname !== '/budgets') {
+    if (!['/', '/budgets', '/requests', '/people'].includes(live.current.pathname)) {
       router.push('/budgets');
       await wait(700);
     }
@@ -288,7 +290,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           ...brief(b),
           owner: b.groupIds[0] ? personName(groups.get(b.groupIds[0])?.owner ?? '') : undefined,
           alerts: b.alerts.map(a => `at ${a.at_percent}% to ${a.to}`),
-          forecast: b.type === 'Shared' ? {ranOutOn: f.ranOut, endsMonthAt: usd(f.projectedUsd), limitThatCoversTheMonth: usd(f.neededUsd)} : undefined,
+          forecast: b.type === 'Shared pool' ? {ranOutOn: f.ranOut, endsMonthAt: usd(f.projectedUsd), limitThatCoversTheMonth: usd(f.neededUsd)} : undefined,
           topConsumers: topConsumers(b).map(t => `${t.name} ${usd(t.consumedUsd)}`),
         };
       }
@@ -321,7 +323,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           count: open.length,
           requests: open.map(r => ({
             from: personName(r.requester),
-            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : r.type === 'raise_budget' ? `lasting raise for ${groups.get(r.group ?? '')?.name} · Shared` : r.type === 'new_budget' ? `new monthly budget for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
+            kind: r.type === 'transfer' ? `move to ${personName(r.to ?? '')}` : r.type === 'more_for_group' ? `more for ${groups.get(r.group ?? '')?.name}` : r.type === 'raise_budget' ? `lasting raise for ${groups.get(r.group ?? '')?.name} · Shared pool` : r.type === 'new_budget' ? `new monthly budget for ${groups.get(r.group ?? '')?.name}` : 'more for themselves',
             amount: usd(r.amount_usd),
             reason: r.reason,
             whyItNeedsAlex: escalationReason(r),
@@ -342,7 +344,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           from: `${usd(b.limitUsd)}, ${b.action}`,
           to: `${usd(row.limitUsd)}, ${row.action}`,
           peopleCovered: i.covered.length,
-          effectiveBudgets: row.type === 'Shared' ? 'unchanged (shared budgets do not change effective budgets)' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+          effectiveBudgets: row.type === 'Shared pool' ? 'unchanged (shared pools do not change effective budgets)' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
           blockedRightAway: i.alreadyOver.length,
           extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
           needsFinanceSignOff: i.monthlyIncreaseUsd > 1000,
@@ -369,7 +371,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           unusedSpend: `${usd(kpis.idle_unused_usd)}: what's left of the budgets of the ${kpis.idle_people} people who consumed under 10% of theirs`,
           unusedPerUserAllowance: usd(kpis.unused_individual_allowance_usd),
           exceeded: usd(exceeded(s.budgets).usd),
-          decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared limit`,
+          decemberForecast: `${usd(decemberForecastUsd)} for December, from a normal November week plus the ${growthPercent}% growth since October (${usd(weekdayPaceUsd)} a weekday, ${usd(weekendPaceUsd)} a weekend day), against the ${usd(s.budgets.find(b => b.id === 'b_everyone_shared')?.limitUsd ?? 40000)} Everyone · Shared pool limit`,
           claudeCodeSwitch: `Nobody set a company default model for Claude Code, so each person gets the tool's own default. Its ${toolSwitch.since} update made that ${modelName(toolSwitch.to_model)} instead of ${modelName(toolSwitch.from_model)} for ${toolSwitch.people} engineers. Same work, ${toolSwitch.cost_per_request_change_percent}% more per request: ${usd(toolSwitch.extra_usd_since)} extra since then, about ${usd(switchWeekdayUsd)} a working day and ${usd(switchDecemberUsd)} more in December, already in the December forecast. No budget or model rule caught it, because the model is allowed and each person is still within their limit. The fix is the Overview banner's "Switch to Sonnet" (press it with pressControl), which sends Claude Code's requests to ${modelName(toolSwitch.from_model)} again.`,
           topGroups: topGroups.slice(0, 5).map(r => `${r.name} ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
           topAgents: topAgents.map(r => `${r.name} agent, owned by ${r.detail}: ${usd(r.usd)} (${r.change === null ? 'new' : `${r.change > 0 ? '+' : ''}${r.change}% vs Oct`})`),
@@ -380,9 +382,16 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const place = text('place');
         if (place === 'overview') router.push('/');
         else if (place === 'new budget') router.push('/budgets/new');
-        else {
+        else if (place === 'needs review' || place === 'decided') {
           u.closePanels();
-          u.setTab(place === 'needs review' ? 'review' : place === 'resolved by agent' ? 'resolved' : 'active');
+          u.setTab(place === 'decided' ? 'decided' : 'review');
+          if (live.current.pathname !== '/requests') router.push('/requests');
+        } else if (place === 'users' || place === 'groups') {
+          u.closePanels();
+          u.setPeopleTab(place);
+          if (live.current.pathname !== '/people') router.push('/people');
+        } else {
+          u.closePanels();
           if (live.current.pathname !== '/budgets') router.push('/budgets');
         }
         await wait(600);
@@ -424,10 +433,28 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         await wait(450);
         return {ok: true, opened: `Cheat sheet, ${t === 'limit breakdown' ? 'Limit breakdown' : 'Glossary'} tab`};
       }
+      case 'sortList': {
+        const list = text('list') as SortList;
+        const by = text('by');
+        if (!sortOptions[list]?.some(o => o.value === by)) return {ok: false, error: `"${by}" is not a sort for ${list}.`, options: sortOptions[list]?.map(o => o.value)};
+        const path = list === 'budgets' ? '/budgets' : list === 'requests' || list === 'decided' ? '/requests' : '/people';
+        if (live.current.pathname !== path) {
+          router.push(path);
+          await wait(700);
+        }
+        if (list === 'users' || list === 'groups') u.setPeopleTab(list);
+        if (list === 'requests') u.setTab('review');
+        if (list === 'decided') u.setTab('decided');
+        u.setSort(list, by);
+        await wait(350);
+        return {ok: true, list, sortedBy: sortOptions[list].find(o => o.value === by)!.label};
+      }
       case 'filterBudgets': {
-        await onBudgetsPage();
+        if (live.current.pathname !== '/budgets') {
+          router.push('/budgets');
+          await wait(700);
+        }
         u.closePanels();
-        u.setTab('active');
         const all = (k: string) => (input[k] === undefined ? undefined : String(input[k]));
         u.setFilters({
           ...(all('status') !== undefined ? {status: all('status') === 'All' ? null : (all('status') as BudgetRow['status'])} : {}),
@@ -471,7 +498,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const g = target.kind === 'group' ? groups.get(target.id) : undefined;
         const existing = target.kind === 'agent' ? s.budgets.find(b => b.agentIds?.includes(target.id)) : g && !d.more?.length ? s.budgets.find(b => b.source !== 'override' && b.type === d.type && b.groupIds.includes(target.id)) : undefined;
         const other = g ? s.budgets.find(b => b.source !== 'override' && b.type !== d.type && b.groupIds.includes(g.id)) : undefined;
-        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared' : 'per-user'} budget is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
+        if (existing) return {ok: false, error: `${targetName(target)} already has a ${target.kind === 'agent' ? '' : `${d.type} `}budget: ${existing.name} (${usd(existing.limitUsd)}). Nothing was drafted. Do not switch to another action on your own. Tell Alex in one sentence that this budget already exists, then offer the ways forward as suggestNext buttons: ${other ? `the other type is taken too (${other.name})` : `a new ${d.type === 'Per user' ? 'shared pool' : 'per-user budget'} is still possible ("draft new budget")`}, or change ${existing.name} to the new amount ("edit budget").`, existing: existing.name};
         u.closePanels();
         u.handDraft({draft: d, brief: {text: request, source: result.source, via: 'chat', reasons: result.draft.reasons}});
         router.push(`/budgets/new?mode=manual&k=${uid()}`);
@@ -483,7 +510,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           formOpen: 'New budget, filled in. Nothing is saved.',
           budgetImpact: {
             peopleCovered: i.covered.length,
-            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            effectiveBudgets: row.type === 'Shared pool' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
             blockedRightAway: i.alreadyOver.length,
             liftsHardCap: i.liftsHardCap.map(l => `${firstName(l.person)} above ${l.cap.appliesTo}'s ${usd(l.cap.limitUsd)} hard cap`),
           },
@@ -511,7 +538,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           formOpen: `Edit budget for ${b.name}, with the changes filled in. Nothing is saved.`,
           budgetImpact: {
             peopleCovered: i.covered.length,
-            effectiveBudgets: row.type === 'Shared' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
+            effectiveBudgets: row.type === 'Shared pool' ? 'unchanged' : `up for ${i.up.length}, down for ${i.down.length}, same for ${i.same.length}`,
             blockedRightAway: i.alreadyOver.length,
             extraSpendPerMonth: usd(i.monthlyIncreaseUsd),
             needsFinanceSignOff: signOff,
@@ -524,7 +551,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         const open = openRequests.filter(r => !u.decided.includes(r.id));
         const r = open.find(x => x.requester === id);
         if (!r) return {ok: false, error: id ? `${personName(id)} has no waiting request.` : noPerson(text('person'), close).error, waiting: open.map(x => personName(x.requester))};
-        u.decide(r.id);
+        u.decide(r.id, input.decision === 'approve' ? 'Approved' : 'Declined');
         const who = firstName(r.requester);
         note(
           input.decision === 'approve'
@@ -574,11 +601,11 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           next = {label, name: 'draftEdit', input: {budget: b.name}};
         } else if (go === 'draft new budget') {
           const request = text('request').trim();
-          if (!request) return {ok: false, error: 'Give the request for the new budget, in Alex\'s words with the change that makes it possible (for example "a shared budget of $100 for Design").'};
+          if (!request) return {ok: false, error: 'Give the request for the new budget, in Alex\'s words with the change that makes it possible (for example "a shared pool of $100 for Design").'};
           next = {label, name: 'draftBudget', input: {request}};
         } else if (go === 'filtered budgets') {
           next = {label, name: 'filterBudgets', input: {status: text('status') || 'All'}};
-        } else if (['overview', 'budgets', 'needs review', 'resolved by agent', 'new budget'].includes(go)) {
+        } else if (['overview', 'budgets', 'needs review', 'decided', 'users', 'groups', 'new budget'].includes(go)) {
           next = {label, name: 'goTo', input: {place: go}};
         }
         return next ? {ok: true, next} : {ok: false, error: `Unknown place "${go}".`};
@@ -623,7 +650,7 @@ export function AssistantProvider({children}: {children: ReactNode}) {
             }
           } else {
             rows = list
-              .filter(b => b.type === 'Shared' && b.people > 0)
+              .filter(b => b.type === 'Shared pool' && b.people > 0)
               .map(budgetDecember)
               .filter(f => f.percent >= 80)
               .sort((a, z) => z.percent - a.percent)
@@ -637,14 +664,14 @@ export function AssistantProvider({children}: {children: ReactNode}) {
         }
         if (view === 'company') {
           const everyone = list.find(b => b.id === 'b_everyone_shared');
-          if (!everyone) return {ok: false, error: 'Everyone · Shared is not in the list.'};
+          if (!everyone) return {ok: false, error: 'Everyone · Shared pool is not in the list.'};
           const f = budgetDecember(everyone);
-          return {ok: true, card: card([everyone.id]), december: `${usd(f.forecastUsd)} forecast against the ${usd(f.limitUsd)} Everyone · Shared limit`, passesItOn: dec(f.runsOutDay)};
+          return {ok: true, card: card([everyone.id]), december: `${usd(f.forecastUsd)} forecast against the ${usd(f.limitUsd)} Everyone · Shared pool limit`, passesItOn: dec(f.runsOutDay)};
         }
         const {budget: b, close} = findBudget(names[0] ?? '');
         if (!b) return noBudget(names[0] ?? '', close);
         if (view === 'budget') {
-          if (b.type !== 'Shared') return {ok: false, error: `${b.name} is per user, so it has no single line to run out. Use view "people" or "limit".`};
+          if (b.type !== 'Shared pool') return {ok: false, error: `${b.name} is per user, so it has no single line to run out. Use view "people" or "limit".`};
           const f = budgetDecember(b);
           return {ok: true, card: card([b.id]), december: `${usd(f.forecastUsd)} forecast against ${usd(f.limitUsd)}`, runsOutOn: dec(f.runsOutDay), atLimit: b.action};
         }
@@ -681,11 +708,12 @@ export function AssistantProvider({children}: {children: ReactNode}) {
     if (path === '/budgets/new') return 'New budget form (nothing saved yet)';
     if (path.endsWith('/edit')) return `Edit budget form for ${s.byId.get(path.split('/')[2])?.name ?? 'a budget'} (nothing saved yet)`;
     if (path === '/budgets/empty') return 'Budgets page, empty state';
-    const tab = u.tab === 'active' ? 'Active' : u.tab === 'review' ? 'Needs review' : 'Resolved by agent';
+    const panel = u.personOpen && u.personId ? `, showing details for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, showing details for ${s.byId.get(u.budgetId)?.name}` : '';
+    if (path === '/requests') return `Requests page, ${u.tab === 'decided' ? 'Decided' : 'Needs review'} tab${panel}`;
+    if (path === '/people') return `Users & groups page, ${u.peopleTab === 'groups' ? 'Groups' : 'Users'} tab${panel}`;
     const f = u.filters;
     const filters = [f.status, f.kind !== 'All' && `kind ${f.kind}`, f.type !== 'All' && `type ${f.type}`, f.action !== 'All' && `action ${f.action}`, f.query && `search "${f.query}"`].filter(Boolean);
-    const panel = u.personOpen && u.personId ? `, showing details for ${personName(u.personId)}` : u.budgetOpen && u.budgetId ? `, showing details for ${s.byId.get(u.budgetId)?.name}` : '';
-    return `Budgets page, ${tab} tab${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
+    return `Budgets page${filters.length ? `, filtered by ${filters.join(', ')}` : ''}${panel}`;
   };
 
   // A scripted answer from the data when the live model can't be reached (SPEC, section 9).

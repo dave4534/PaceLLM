@@ -42,11 +42,17 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   if (!mounted) return null; // browser only: the saved state lives in localStorage
 
-  const onBudgets = (tab: 'active' | 'review' | 'resolved') => {
+  const onBudgets = () => {
+    ui.closePanels();
+    ui.setCheatSheet(null);
+    router.push('/budgets');
+  };
+  // Requests have their own page (Dave, 2026-12-06).
+  const onRequests = (tab: 'review' | 'decided') => {
     ui.closePanels();
     ui.setCheatSheet(null);
     ui.setTab(tab);
-    router.push('/budgets');
+    router.push('/requests');
   };
 
   const showPlace = (id: PlaceId) => {
@@ -61,17 +67,17 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
         return;
       case 'suggestions':
         ui.setFilters(noFilters);
-        onBudgets('active');
+        onBudgets();
         return;
       case 'blocked-filter':
         ui.setFilters({...noFilters, status: 'Blocked'});
-        onBudgets('active');
+        onBudgets();
         return;
       case 'needs-review':
-        onBudgets('review');
+        onRequests('review');
         return;
       case 'resolved':
-        onBudgets('resolved');
+        onRequests('decided');
         return;
       case 'forecast-overall':
         ui.closePanels();
@@ -86,7 +92,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
         router.push(`/budgets/${sample.id}/edit`);
         return;
       case 'cheat-sheet':
-        onBudgets('active');
+        onBudgets();
         ui.setCheatSheet('breakdown');
         return;
       case 'ai-chat':
@@ -94,7 +100,7 @@ export function WalkthroughHost({openAssistant}: {openAssistant: () => void}) {
         focusLater(() => document.querySelector('[role="complementary"] textarea'));
         return;
       case 'phone-agent':
-        onBudgets('review');
+        onRequests('review');
         // Opens the Call agent dialog itself, through its own button on Needs review.
         focusLater(() => buttonNamed('Review via call'), el => el.click());
         return;

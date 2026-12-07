@@ -17,6 +17,7 @@ import {
   Plugs,
   ListMagnifyingGlass,
   UsersThree,
+  Tray,
   Key,
   GearSix,
   MagnifyingGlass,
@@ -73,6 +74,8 @@ import {
   ArrowFatLinesUp,
   HandPalm,
   Prohibit,
+  ArrowsDownUp,
+  Scales,
 } from '@phosphor-icons/react';
 
 function fill(Glyph: PhosphorIcon): ComponentType<SVGProps<SVGSVGElement>> {
@@ -98,6 +101,7 @@ export const nav = {
   models: {icon: regular(Cube), selected: fill(Cube)},
   providers: {icon: regular(Plugs), selected: fill(Plugs)},
   logs: {icon: regular(ListMagnifyingGlass), selected: fill(ListMagnifyingGlass)},
+  requests: {icon: regular(Tray), selected: fill(Tray)},
   people: {icon: regular(UsersThree), selected: fill(UsersThree)},
   keys: {icon: regular(Key), selected: fill(Key)},
   settings: {icon: regular(GearSix), selected: fill(GearSix)},
@@ -171,6 +175,9 @@ export const CustomizeIcon = regular(SquaresFour);
 
 // Overflow menu items (Dave, 2026-12-01): every item in every row menu has a regular icon on its left.
 export const ViewIcon = regular(Eye);
+export const SortIcon = regular(ArrowsDownUp);
+// What the budget agent suggests comes from its rules, not AI (Eyal K, 2026-12-06), so no sparkle (Dave, 2026-12-07).
+export const RuleIcon = regular(Scales);
 export const DeleteIcon = regular(Trash);
 export const LinkIcon = regular(LinkSimple);
 export const UndoIcon = regular(ArrowUUpLeft);

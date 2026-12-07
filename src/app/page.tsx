@@ -14,7 +14,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {countByStatus, groups, type BudgetRow, type BudgetStatus} from '@/lib/data';
+import {countByStatus, liveGroups, type BudgetRow, type BudgetStatus} from '@/lib/data';
 import {percent, tokens, usd} from '@/lib/format';
 import {atRisk, budgetBars, byProvider, exceeded, kpis, limitOverlay, statChange, topAgents, topGroups, topModels, topUsers} from '@/lib/overview';
 import {useBudgets} from '@/lib/store';
@@ -59,7 +59,6 @@ export default function OverviewPage() {
 
   const showStatus = (status: BudgetStatus) => {
     ui.closePanels();
-    ui.setTab('active');
     ui.setFilters({...noFilters, status});
     router.push('/budgets');
   };
@@ -96,7 +95,7 @@ export default function OverviewPage() {
             <VStack gap={1}>
               <Heading level={1}>Overview</Heading>
               <Text color="secondary">
-                {people} people • {groups.size} groups • {ranges[range].dates}
+                {people} people • {liveGroups.length} groups • {ranges[range].dates}
               </Text>
             </VStack>
             <HStack gap={2} vAlign="center">
@@ -233,7 +232,7 @@ export default function OverviewPage() {
 
               <Card height="100%">
                 <VStack gap={3}>
-                  <CardTitle title="Top users by consumption" action={<ViewAll of="users" />} />
+                  <CardTitle title="Top users by consumption" action={<ViewAll of="users" href="/people" />} />
                   {users.map(u => {
                     const pct = percent(u.consumedUsd, u.limitUsd);
                     return (

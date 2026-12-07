@@ -158,7 +158,7 @@ export function briefToDraft(d: BriefDraft): Partial<Draft> {
   const target = findTarget(d);
   return {
     target,
-    type: target?.kind === 'person' ? 'Per user' : d.type === 'shared' ? 'Shared' : 'Per user',
+    type: target?.kind === 'person' ? 'Per user' : d.type === 'shared' ? 'Shared pool' : 'Per user',
     limit: d.limitUsd && d.limitUsd > 0 ? Math.round(d.limitUsd) : null,
     hardCap: d.hardCap && d.type === 'per_user' && target?.kind === 'group',
     action: d.action === 'monitor' ? 'Monitor' : 'Block',

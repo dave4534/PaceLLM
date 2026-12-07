@@ -98,7 +98,7 @@ export function BudgetImpact({
 
   const target = targetsName(draft);
   const n = impact.covered.length;
-  const shared = row.type === 'Shared';
+  const shared = row.type === 'Shared pool';
   const person = isOverride(draft);
   const agent = draft.target?.kind === 'agent';
   const owner = agent ? agentOwnerName(draft.target!.id) : '';

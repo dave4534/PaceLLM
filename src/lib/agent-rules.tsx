@@ -1,7 +1,7 @@
 'use client';
 
 // What the budget agent may decide alone (Dave, 2026-12-01). The defaults are the policy in
-// data/org.json (agent_policy). Alex can change them in the Agent rules dialog on Resolved by agent.
+// data/org.json (agent_policy). Alex can change them in the Agent rules dialog on Requests, Decided tab.
 // Held in browser memory only, like every other edit in this prototype.
 import {createContext, useContext, useMemo, useState, type ReactNode} from 'react';
 import orgJson from '../../data/org.json';

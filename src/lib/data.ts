@@ -9,6 +9,7 @@ import actionsJson from '../../data/agent_actions.json';
 import orgJson from '../../data/org.json';
 import alertsSentJson from '../../data/alerts_sent.json';
 import summaryKpisJson from '../../data/summary_kpis.json';
+import summaryGroupsJson from '../../data/summary_groups.json';
 import {percent} from './format';
 
 export type BudgetStatus =
@@ -28,7 +29,7 @@ export type BudgetRow = {
   personIds: string[];
   agentIds?: string[]; // a budget on an agent's own usage
   people: number;
-  type: 'Per user' | 'Shared';
+  type: 'Per user' | 'Shared pool';
   limitUsd: number;
   consumedUsd: number;
   allowanceUsd: number;
@@ -66,7 +67,7 @@ type RawSummary = {
   daily_cumulative_usd?: number[];
 };
 type RawPerson = {id: string; name: string; title: string; department: string; status: string};
-type RawGroup = {id: string; name: string; built_in: boolean; owner: string};
+type RawGroup = {id: string; name: string; built_in: boolean; owner: string; deleted_at?: string | null};
 
 export type PersonSummary = {
   person: string;
@@ -79,6 +80,7 @@ export type PersonSummary = {
   replaced?: {budget: string; limit_usd: number}[];
   shared_budgets?: string[];
   consumed_usd: number;
+  consumed_last_month_usd: number; // October, for the Users table
   consumed_percent?: number;
   blocking_budgets?: string[];
   blocks_first?: string | null;
@@ -104,6 +106,16 @@ for (const m of memberships) {
   groupsOfPerson.set(m.person, [...(groupsOfPerson.get(m.person) ?? []), m.group]);
   peopleOfGroup.set(m.group, [...(peopleOfGroup.get(m.group) ?? []), m.person]);
 }
+
+// Each group's true usage per month (every request counts against every group it belongs to), for the Groups table.
+const groupMonths = new Map(
+  (summaryGroupsJson as {group: string; consumed_usd_by_month: Record<string, number>}[]).map(g => [g.group, g.consumed_usd_by_month]),
+);
+export function groupConsumed(groupId: string, month: '2026-10' | '2026-11'): number {
+  return groupMonths.get(groupId)?.[month] ?? 0;
+}
+// Groups that still exist (Hackathon was deleted on Nov 18).
+export const liveGroups = rawGroups.filter(g => !g.deleted_at);
 
 export function personName(id: string): string {
   return people.get(id)?.name ?? id;
@@ -138,7 +150,7 @@ function toRow(b: RawBudget): BudgetRow {
     groupIds,
     personIds,
     people: s?.applies_to_people ?? 0,
-    type: b.type === 'shared' ? 'Shared' : 'Per user',
+    type: b.type === 'shared' ? 'Shared pool' : 'Per user',
     limitUsd: b.limit_usd,
     consumedUsd: consumed,
     allowanceUsd: allowance,
@@ -166,7 +178,7 @@ export function countByStatus(rows: BudgetRow[], status: BudgetStatus): number {
   return rows.filter(r => r.status === status).length;
 }
 
-// ---- Shared budget detail: forecast and top consumers ----
+// ---- Shared pool detail: forecast and top consumers ----
 
 export type Forecast = {
   ranOut: string | null; // "Nov 26" when the pool already reached its limit
@@ -254,7 +266,7 @@ export const openRequests = requests.filter(
   r => r.status === 'needs_your_decision' || r.status === 'waiting_for_owner',
 );
 
-// ---- Agent actions (Resolved by agent) ----
+// ---- Agent actions (Decided, on Requests) ----
 
 export type AgentAction = {
   id: string;
@@ -307,7 +319,7 @@ export function escalationTag(r: Request): string {
   return 'Outside agent policy';
 }
 
-// Who an agent action is about, for the Resolved by agent tab (Dave, 2026-12-01): the person who
+// Who an agent action is about, for the Decided tab (Dave, 2026-12-01): the person who
 // asked when there was a request, otherwise the person, agent or group it concerns.
 const sourceNames = new Map(
   // Agents drop the word "agent", as in the Overview's Top agents: the avatar already says it.

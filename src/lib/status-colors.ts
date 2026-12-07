@@ -19,7 +19,7 @@ export const USAGE_BAR_PX = 6;
 
 // THE rule for every usage bar and chart mark (Dave, 2026-12-01): its colour comes only from its own
 // consumed against its own limit. Red from 100%, mustard from 80%, green below. A status such as
-// "Blocked by a shared budget" is told in words next to the bar, never by recolouring the bar.
+// "Blocked by a shared pool" is told in words next to the bar, never by recolouring the bar.
 // scripts/check-consistency.ts fails the build if a bar picks its colour any other way.
 export const NEAR_PERCENT = 80;
 export const OVER_PERCENT = 100;

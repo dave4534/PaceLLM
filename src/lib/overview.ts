@@ -113,9 +113,9 @@ const more = kpisJson as unknown as MoreKpis;
 
 export const changeVs = (now: number, before: number | undefined) => (before ? Math.round(((now - before) / before) * 100) : null);
 
-// Consumption past a limit: people past their own budget, plus shared budgets past theirs.
+// Consumption past a limit: people past their own budget, plus shared pools past theirs.
 export function exceeded(list: BudgetRow[]) {
-  const pools = list.filter(b => b.type === 'Shared' && b.consumedUsd > b.limitUsd);
+  const pools = list.filter(b => b.type === 'Shared pool' && b.consumedUsd > b.limitUsd);
   const poolsUsd = pools.reduce((s, b) => s + (b.consumedUsd - b.limitUsd), 0);
   return {usd: more.over_individual_limits_usd + poolsUsd, pools: pools.sort((a, z) => z.consumedUsd - z.limitUsd - (a.consumedUsd - a.limitUsd))};
 }
@@ -198,7 +198,7 @@ export function budgetBars(list: BudgetRow[]): BudgetBar[] {
   return list
     .filter(b => b.kind !== 'Person' && b.people > 0 && b.status !== 'Applies to no one')
     .map(b => {
-      const limitUsd = b.type === 'Shared' ? b.limitUsd : b.allowanceUsd;
+      const limitUsd = b.type === 'Shared pool' ? b.limitUsd : b.allowanceUsd;
       const perUser = overByBudget.get(b.id);
       return {
         id: b.id,
@@ -206,8 +206,8 @@ export function budgetBars(list: BudgetRow[]): BudgetBar[] {
         consumedUsd: b.consumedUsd,
         limitUsd,
         percent: percent(b.consumedUsd, limitUsd),
-        unusedUsd: b.type === 'Shared' ? Math.max(0, b.limitUsd - b.consumedUsd) : perUser?.unused ?? Math.max(0, limitUsd - b.consumedUsd),
-        overUsd: b.type === 'Shared' ? Math.max(0, b.consumedUsd - b.limitUsd) : perUser?.over ?? 0,
+        unusedUsd: b.type === 'Shared pool' ? Math.max(0, b.limitUsd - b.consumedUsd) : perUser?.unused ?? Math.max(0, limitUsd - b.consumedUsd),
+        overUsd: b.type === 'Shared pool' ? Math.max(0, b.consumedUsd - b.limitUsd) : perUser?.over ?? 0,
         status: b.status,
         budget: b,
       };

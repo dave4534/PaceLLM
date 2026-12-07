@@ -312,18 +312,18 @@ PERSON_ALERT = [{"at_percent": 80, "to": "the person"}]
 BASE_BUDGETS = [
     budget("b_org_default", "Org default", "per_user", "default", {"groups": ["g_everyone"]}, 50, "block", PERSON_ALERT, "2026-06-01",
            note="Each person's own monthly baseline. Built in: can be edited, never deleted."),
-    budget("b_everyone_shared", "Everyone · Shared", "shared", "group", {"groups": ["g_everyone"]}, 40000, "monitor",
+    budget("b_everyone_shared", "Everyone · Shared pool", "shared", "group", {"groups": ["g_everyone"]}, 40000, "monitor",
            [{"at_percent": 80, "to": "admins"}], "2026-06-01", note="One pool the whole company draws from."),
     budget("b_eng_pu", "Engineering · Per user", "per_user", "group", {"groups": ["g_engineering"]}, 150, "block", PERSON_ALERT, "2026-06-01"),
     budget("b_design_pu", "Design · Per user", "per_user", "group", {"groups": ["g_design"]}, 80, "block", PERSON_ALERT, "2026-06-01"),
     budget("b_ds_pu", "Data science · Per user", "per_user", "group", {"groups": ["g_datasci"]}, 250, "block", PERSON_ALERT, "2026-06-01"),
-    budget("b_ds_shared", "Data science · Shared", "shared", "group", {"groups": ["g_datasci"]}, 15000, "block",
+    budget("b_ds_shared", "Data science · Shared pool", "shared", "group", {"groups": ["g_datasci"]}, 15000, "block",
            [{"at_percent": 90, "to": "every member"}], "2026-06-01"),
     budget("b_sales_pu", "Sales and marketing · Per user", "per_user", "group", {"groups": ["g_salesmkt"]}, 30, "monitor", PERSON_ALERT, "2026-06-01"),
-    budget("b_sales_shared", "Sales and marketing · Shared", "shared", "group", {"groups": ["g_salesmkt"]}, 2000, "monitor",
+    budget("b_sales_shared", "Sales and marketing · Shared pool", "shared", "group", {"groups": ["g_salesmkt"]}, 2000, "monitor",
            [{"at_percent": 80, "to": "admins"}], "2026-11-20", note="Added mid-month; usage since Nov 1 counts."),
     budget("b_platform_pu", "Platform squad · Per user", "per_user", "group", {"groups": ["g_platform"]}, 200, "block", PERSON_ALERT, "2026-06-01"),
-    budget("b_platform_shared", "Platform squad · Shared", "shared", "group", {"groups": ["g_platform"]}, 4000, "block",
+    budget("b_platform_shared", "Platform squad · Shared pool", "shared", "group", {"groups": ["g_platform"]}, 4000, "block",
            [{"at_percent": 90, "to": "every member"}], "2026-06-01"),
     budget("b_dataguild_pu", "Data guild · Per user", "per_user", "group", {"groups": ["g_dataguild"]}, 80, "monitor", PERSON_ALERT, "2026-06-01"),
     budget("b_contractors_pu", "Contractors · Per user", "per_user", "group", {"groups": ["g_contractors"]}, 30, "block", PERSON_ALERT,
@@ -751,7 +751,7 @@ def main():
         return plans
 
     scale = {"ds": 0.75, "platform": 0.55, "sales": 0.9, "rest": 0.55, "cc": 1.0}
-    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 47000.0}  # 118% of the $40,000 Everyone · Shared limit (raised from 111% for Claude Code's 140 heavy users, Dave 2026-12-02)
+    targets = {"ds": 0.96 * 15000, "platform_pre": 3250.0, "sales": 2900.0, "everyone": 47000.0}  # 118% of the $40,000 Everyone · Shared pool limit (raised from 111% for Claude Code's 140 heavy users, Dave 2026-12-02)
     world_people = people
     src_plans = source_plans(rng, vacationers)
     extra = []
@@ -1015,7 +1015,7 @@ def requests_and_actions(world, people, extra, res, rng):
     reqs.append({"id": "r_platform_pool", "created_at": "2026-11-27", "source": "slack", "requester": "p_maya", "type": "more_for_group",
                  "group": "g_platform", "budget": "b_platform_shared", "amount_usd": 1000, "reason": "The log summarizer drained our pool; the squad is blocked.",
                  "duration": "until Dec 1", "approver": owner, "approver_ok": None, "status": "waiting_for_owner", "decided_at": None, "result_budget": None})
-    # Bigger requests than one person's (Dave, 2026-11-30): a lasting raise for a group's shared budget,
+    # Bigger requests than one person's (Dave, 2026-11-30): a lasting raise for a group's shared pool,
     # and a new budget for a team that has none. The agent never decides either alone.
     ds_owner = [g for g in GROUPS if g["id"] == "g_datasci"][0]["owner"]
     support_owner = [g for g in GROUPS if g["id"] == "g_support"][0]["owner"]
@@ -1031,7 +1031,7 @@ def requests_and_actions(world, people, extra, res, rng):
                      "status": "needs_your_decision", "decided_at": None, "result_budget": None})
         acts.append({"id": "act_" + rid, "date": day, "type": "Budget change" if typ == "raise_budget" else "New budget",
                      "about": {"budget": bud} if bud else {"group": grp},
-                     "what_happened": "%s asked for %s." % (by[pid]["name"], "$%d more every month for Data science · Shared" % amt
+                     "what_happened": "%s asked for %s." % (by[pid]["name"], "$%d more every month for Data science · Shared pool" % amt
                                                          if typ == "raise_budget" else "a $%d monthly budget for Customer support" % amt),
                      "what_the_agent_did": "Sent to Needs review.", "status": "Escalated", "basis": basis, "request": rid, "undone": False})
     # Repeated exceptions: one data scientist got one every month
@@ -1069,12 +1069,12 @@ def requests_and_actions(world, people, extra, res, rng):
     ds90 = [a["date"] for a in res["alerts"] if a["budget"] == "b_ds_shared"][0]
     incidents = [
         ("2026-11-20", "Spike", {"source": "a_ticket_triage"}, "Ticket triage agent spent $160 today, 6 times its usual. No budget blocks it.",
-         "Alerted Alex in Slack. Suggested: add a Customer support · Shared budget.", "Alerted", "No Block budget"),
+         "Alerted Alex in Slack. Suggested: add a Customer support · Shared pool.", "Alerted", "No Block budget"),
         ("2026-11-24", "Spike", {"person": "p_sam"}, "Sam Ortiz is consuming 80% more than his August to October average.",
          "Alerted Alex in Slack. Suggested: check with Sam.", "Alerted", "Usage spike"),
-        (ds90, "Pool running out", {"budget": "b_ds_shared"}, "Data science · Shared passed 90%.",
+        (ds90, "Pool running out", {"budget": "b_ds_shared"}, "Data science · Shared pool passed 90%.",
          "Alerted Alex in Slack. Suggested: raise the pool for the last week.", "Alerted", "Pool at 90%"),
-        ("2026-11-26", "Runaway agent", {"source": "a_log_summarizer"}, "Log summarizer agent looped on a failing log stream and used up Platform squad · Shared.",
+        ("2026-11-26", "Runaway agent", {"source": "a_log_summarizer"}, "Log summarizer agent looped on a failing log stream and used up Platform squad · Shared pool.",
          "Alerted Alex in Slack. Suggested: pause the agent and raise the pool for Platform squad.", "Alerted", "Runaway agent"),
         ("2026-11-27", "Runaway agent", {"source": "a_campaign"}, "Jill's campaign agent looped while she is away. Her $150 override blocked it.",
          "Alerted Alex and Jill in Slack. Suggested: pause the agent until Jill is back.", "Alerted", "Runaway agent"),
@@ -1118,7 +1118,7 @@ def build_change_log(world, extra, requests):
          "note": "Holds Noah below Engineering's $150 after October's spike."},
         {"date": "2026-11-12", "who": "p_alex", "what": "membership_changed", "person": "p_erik",
          "old": {"groups": ["g_datasci"]}, "new": {"groups": ["g_engineering"]},
-         "note": "Erik's effective budget went from Data science's $250 to Engineering's $150. His usage before Nov 12 stays in Data science · Shared."},
+         "note": "Erik's effective budget went from Data science's $250 to Engineering's $150. His usage before Nov 12 stays in Data science · Shared pool."},
         {"date": "2026-11-15", "who": "p_alex", "what": "membership_added", "person": "p_sofia", "group": "g_platform",
          "note": "Sofia's effective budget went from Engineering's $150 to Platform squad's $200. The Platform pool counts her usage from today."},
         {"date": "2026-11-18", "who": "p_alex", "what": "group_deleted", "group": "g_hackathon", "budget": "b_hackathon_pu",
@@ -1195,9 +1195,14 @@ def build_summaries(world, people, res, past, budgets):
             cum += person_day.get((pid, iso(d)), 0.0)
             out.append(money(cum))
         return out
+    # each person's own usage last month (October), for the Users table's "Last month" column
+    oct_person = {}
+    for r in past:
+        if r["month"] == "2026-10" and "person" in r["owner"]:
+            oct_person[r["owner"]["person"]] = oct_person.get(r["owner"]["person"], 0.0) + r["cost_usd"]
     for p in people:
         pid = p["id"]
-        row = {"person": pid, "status": None}
+        row = {"person": pid, "status": None, "consumed_last_month_usd": money(oct_person.get(pid, 0.0))}
         if p["status"] == "deactivated" or not world.groups_on(pid, TODAY):
             row.update({"status": "Deactivated", "consumed_usd": money(mtd[pid])})
             s_people.append(row)
@@ -1267,7 +1272,7 @@ def build_summaries(world, people, res, past, budgets):
                         "allowance_usd": b["limit_usd"] * len(covered),
                         "highest_person_percent": max([r["consumed_percent"] for r in covered], default=0),
                         # Each person counted against this budget's own limit (Dave, 2026-12-01): someone stopped by a
-                        # shared budget is not "Blocked" here unless they also reached this limit.
+                        # shared pool is not "Blocked" here unless they also reached this limit.
                         "people_by_status": {s: sum(1 for r in covered if own_status(b, r) == s) for s in ("Blocked", "Exceeded", "Near limit", "Within budget")},
                         "active": active(b, TODAY) and not (b["deleted_at"])})
             hp = row["highest_person_percent"]
@@ -1435,12 +1440,12 @@ def verify(world, people, res, summaries, budgets, requests):
     c.append(("16 Applies to no one (Ben's override, AI pilot)", sb["b_ov_ben"]["applies_to_people"] == 0 and sb["b_aipilot_pu"]["applies_to_people"] == 0, ""))
     c.append(("17 Two overrides, highest wins (Jonas)", "b_ov_jonas_300" in ids("p_jonas"), ""))
     sales_by_19 = sum(r["cost_usd"] for r in recs if r["date"] <= "2026-11-19" and counts_in_pool(world, r, "g_salesmkt"))
-    c.append(("18 Shared budget added below usage (Sales)", sales_by_19 > 2000 and sb["b_sales_shared"]["status"] == "Exceeded",
+    c.append(("18 Shared pool added below usage (Sales)", sales_by_19 > 2000 and sb["b_sales_shared"]["status"] == "Exceeded",
               "$%d by Nov 19, %s%% now" % (sales_by_19, sb["b_sales_shared"]["consumed_percent"])))
     c.append(("19 Empty group (AI pilot)", not any(m["group"] == "g_aipilot" for m in world.ms), ""))
     c.append(("20 Deleted group (Hackathon)", sp["p_lior"]["effective_budget"] == "b_design_pu" and any(
         r["owner"].get("person") == "p_lior" for r in recs if r["date"] < "2026-11-18"), ""))
-    c.append(("21 Everyone · Shared", sb["b_everyone_shared"]["status"] == "Exceeded", "%s%%" % sb["b_everyone_shared"]["consumed_percent"]))
+    c.append(("21 Everyone · Shared pool", sb["b_everyone_shared"]["status"] == "Exceeded", "%s%%" % sb["b_everyone_shared"]["consumed_percent"]))
     c.append(("22 Person- and group-owned agents", SOURCE["a_code_review"]["owner"] == {"person": "p_ava"} and SOURCE["a_log_summarizer"]["owner"] == {"group": "g_platform"}, ""))
     c.append(("23 Agent no budget blocks (Ticket triage)", all(b["action"] != "block" for b in budgets if b["type"] == "shared" and
               ("g_support" in b["targets"]["groups"] or "g_everyone" in b["targets"]["groups"])), ""))

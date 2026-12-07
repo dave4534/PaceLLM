@@ -139,14 +139,14 @@ export function suggestionsFrom(
   // 3. The group budget with the most room left, where no one came close to the limit.
   const quiet = rows
     .filter(b => b.kind === 'Group' && b.status === 'Within budget' && b.people > 1 && b.consumedPercent < 60)
-    .sort((a, z) => Number(z.type === 'Shared') - Number(a.type === 'Shared') || a.consumedPercent - z.consumedPercent);
+    .sort((a, z) => Number(z.type === 'Shared pool') - Number(a.type === 'Shared pool') || a.consumedPercent - z.consumedPercent);
   for (const b of quiet.slice(0, 1)) {
     const add = (level: Level, title: string, body: string) =>
       out.push({id: b.id, level, title, body, primary: 'Review', onPrimary: () => onOpen(b)});
     add(
       'info',
       cta('Lower', b),
-      b.type === 'Shared'
+      b.type === 'Shared pool'
         ? `Only ${b.consumedPercent}% consumed. ${usd(b.limitUsd - b.consumedUsd)} went unused this month.`
         : `No one is past ${b.consumedPercent}%. The limit may be higher than needed.`,
     );

@@ -264,7 +264,7 @@ export function BlockedChart({onOpen}: {onOpen: () => void}) {
   );
 }
 
-// A shared budget's month so far against its limit, with the stretch where it blocked people shaded (wireframe E).
+// A shared pool's month so far against its limit, with the stretch where it blocked people shaded (wireframe E).
 export function BudgetForecastChart({budget}: {budget: BudgetRow}) {
   const points = budget.daily.map((v, i) => ({day: i + 1, consumed: Math.round(v)}));
   if (points.length < 2) return null;
@@ -298,7 +298,7 @@ export function BudgetForecastChart({budget}: {budget: BudgetRow}) {
   );
 }
 
-// One shared budget's December forecast against its limit: a dashed line, blue until it passes the limit,
+// One shared pool's December forecast against its limit: a dashed line, blue until it passes the limit,
 // with the blocked stretch shaded when the budget blocks. Used by Pace Assistant's forecast card.
 export function DecemberLineChart({name, series, limitUsd, runsOutDay, blocks}: {name: string; series: {day: number; usd: number}[]; limitUsd: number; runsOutDay: number | null; blocks: boolean}) {
   const end = series[series.length - 1];

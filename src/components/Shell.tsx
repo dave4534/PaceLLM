@@ -19,6 +19,8 @@ import {AssistantPanel} from './AssistantPanel';
 import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {useUi} from '@/lib/ui';
+import {Badge} from '@astryxdesign/core/Badge';
+import {openRequests} from '@/lib/data';
 import {ResizeHandle, useResizable} from '@astryxdesign/core/Resizable';
 import {nav, AssistantIcon} from './icons';
 import {AssistantDock, useAssistantDock} from '@/lib/assistant-dock';
@@ -26,8 +28,8 @@ import {useScrollbarsWhileScrolling} from '@/lib/scrollbars';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {WalkthroughHost} from '@/components/walkthrough/WalkthroughHost';
 
-// Menu names follow the wireframes. Only Overview and Budgets open;
-// the rest show a hover state and do nothing (Dave's call).
+// Menu names follow the wireframes. Overview, Budgets, Requests and Users & groups open (Requests and
+// Users & groups added 2026-12-06, from Eyal K's feedback); the rest show a hover state and do nothing (Dave's call).
 const noop = () => {};
 
 // The logo reloads the whole site on the Overview (Dave, 2026-12-02), like a browser refresh, so every page
@@ -48,8 +50,13 @@ export function Shell({children}: {children: ReactNode}) {
 
 function ShellFrame({children}: {children: ReactNode}) {
   const path = usePathname();
-  const onBudgets = path.startsWith('/budgets');
   const ui = useUi();
+  const onBudgets = path.startsWith('/budgets');
+  const onRequests = path.startsWith('/requests');
+  const onPeople = path.startsWith('/people');
+  const onOverview = path === '/';
+  // Requests still waiting for Alex, the same count as the Needs review tab and the Overview card.
+  const waiting = openRequests.filter(r => !ui.decided.includes(r.id)).length;
   const dock = useAssistantDock();
   useScrollbarsWhileScrolling();
   const assistantSize = useResizable({defaultSize: 340, minSize: 300, maxSize: 560, autoSaveId: 'pace-assistant'});
@@ -85,14 +92,23 @@ function ShellFrame({children}: {children: ReactNode}) {
             </VStack>
           }>
           <SideNavSection title="Gateway">
-            <SideNavItem label="Overview" href="/" isSelected={!onBudgets} onClick={ui.closePanels} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
+            <SideNavItem label="Overview" href="/" isSelected={onOverview} onClick={ui.closePanels} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
             <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={nav.budgets.icon} />} selectedIcon={<Icon icon={nav.budgets.selected} />} onClick={ui.closePanels} />
+            <SideNavItem
+              label="Requests"
+              href="/requests"
+              isSelected={onRequests}
+              icon={<Icon icon={nav.requests.icon} />}
+              selectedIcon={<Icon icon={nav.requests.selected} />}
+              endContent={waiting > 0 ? <Badge label={waiting} /> : undefined}
+              onClick={ui.closePanels}
+            />
+            <SideNavItem label="Users & groups" href="/people" isSelected={onPeople} icon={<Icon icon={nav.people.icon} />} selectedIcon={<Icon icon={nav.people.selected} />} onClick={ui.closePanels} />
             <SideNavItem label="Models" icon={<Icon icon={nav.models.icon} />} selectedIcon={<Icon icon={nav.models.selected} />} onClick={noop} />
             <SideNavItem label="Providers" icon={<Icon icon={nav.providers.icon} />} selectedIcon={<Icon icon={nav.providers.selected} />} onClick={noop} />
             <SideNavItem label="Logs" icon={<Icon icon={nav.logs.icon} />} selectedIcon={<Icon icon={nav.logs.selected} />} onClick={noop} />
           </SideNavSection>
           <SideNavSection title="Access">
-            <SideNavItem label="People & groups" icon={<Icon icon={nav.people.icon} />} selectedIcon={<Icon icon={nav.people.selected} />} onClick={noop} />
             <SideNavItem label="API keys" icon={<Icon icon={nav.keys.icon} />} selectedIcon={<Icon icon={nav.keys.selected} />} onClick={noop} />
           </SideNavSection>
         </SideNav>

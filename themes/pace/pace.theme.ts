@@ -66,7 +66,8 @@ export const paceTheme = defineTheme({
     // Figtree at 14 px: a 17 px line holds 3 px above the capitals and 4 px under the baseline,
     // and each letter carries 1 px of its own space at the sides. So the padding is 8 minus those.
     // Height 8 + 10 (capitals) + 8 = 26 px. Applies to every chip, with the lighter coloured backgrounds above.
-    token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '5px 7px 4px 7px'}, ...chipBackgrounds},
+    // Icon to text: 6 px, 2 px more than Astryx's 4 (Dave, 2026-12-07: too tight).
+    token: {base: {fontSize: '14px', lineHeight: '17px', height: 'auto', padding: '5px 7px 4px 7px', gap: '6px'}, ...chipBackgrounds},
     // Tokenizer (Applies to, alert recipients): 4 px of space around every chip, to the field's edge and between
     // chips (Dave, 2026-12-07). With 26 px chips, a field holding chips is 36 px; empty, it keeps its 32 px minimum.
     tokenizer: {base: {paddingBlock: '4px', paddingInlineStart: '4px', columnGap: '4px', rowGap: '4px'}},
@@ -76,8 +77,9 @@ export const paceTheme = defineTheme({
     // Pace Assistant's message box, like Claude's (Dave, 2026-12-01): 20 px corners instead of 28.
     // The thin border comes from elevation="none" on the composer.
     'chat-composer': {base: {'--radius-chat': '20px'}},
-    // Badges (counts) keep their size. Figtree's lowercase sits low, so 2 px under the text lifts it to the optical centre.
-    badge: {base: {paddingBlockEnd: '2px'}},
+    // Badges (counts) keep their size. They hold digits, which are as tall as capitals, so no extra padding:
+    // the digits sit in the middle (measured, Dave 2026-12-06: 2 px under the text had lifted them 2 px high).
+    badge: {base: {paddingBlock: '0px'}},
     text: {
       // The big number on an Overview stat: display-3 plus 4 px (33 px), bold.
       'type:stat': {fontSize: '2.0625rem', fontWeight: '700', lineHeight: '1.25'},

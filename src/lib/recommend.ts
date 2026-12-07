@@ -46,8 +46,8 @@ export function recommend(r: Request, list: BudgetRow[] = budgets): Recommendati
       const of = s.why === 'hard_cap' ? 'their cap' : 'their limit';
       return {decision: 'decline', pick: 'Decline', text: `Decline. ${firstName(who)} has consumed only ${used}% of ${of}.`};
     }
-    // More on their own budget won't help while a shared budget still blocks them.
-    const sharedBlock = (s.blocking_budgets ?? []).map(id => budgetById.get(id)).find(b => b?.type === 'Shared');
+    // More on their own budget won't help while a shared pool still blocks them.
+    const sharedBlock = (s.blocking_budgets ?? []).map(id => budgetById.get(id)).find(b => b?.type === 'Shared pool');
     if (sharedBlock) {
       return {decision: 'approve', pick: 'Raise both budgets', text: `Raise ${sharedBlock.name} too, or ${firstName(who)} stays blocked.`};
     }
@@ -78,7 +78,7 @@ export function impactOf(r: Request, list: BudgetRow[] = budgets): Impact {
 }
 
 // ---- Side panel suggestion (Dave, 2026-12-01) ----
-// A shared budget that is blocked, past its limit or near it, and whose December forecast needs more,
+// A shared pool that is blocked, past its limit or near it, and whose December forecast needs more,
 // gets an inline alert at the top of its side panel: what is wrong, the limit to set, and two actions.
 // The limit is the same one Pace Assistant's "what to set it to" forecast suggests (limitAdvice).
 export const SIGN_OFF_ABOVE = 1000; // raising by more than this a month needs finance sign-off
@@ -92,7 +92,7 @@ export type LimitSuggestion = {
 };
 
 export function limitSuggestion(b: BudgetRow, list: BudgetRow[] = budgets): LimitSuggestion | null {
-  if (b.type !== 'Shared' || !['Blocked', 'Exceeded', 'Near limit'].includes(b.status)) return null;
+  if (b.type !== 'Shared pool' || !['Blocked', 'Exceeded', 'Near limit'].includes(b.status)) return null;
   const advice = limitAdvice(b, list);
   if (advice.suggestedUsd <= b.limitUsd) return null;
   const f = usd(advice.forecastUsd);

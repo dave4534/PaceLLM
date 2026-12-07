@@ -49,7 +49,7 @@ const noSubscription = () => () => {};
 // Starter questions, shown as bordered rows with an icon (after Cloudflare's AI panel, Dave 2026-12-01).
 const starters = [
   {label: 'Why is Maya Cohen blocked?', icon: PersonIcon},
-  {label: 'Which shared budgets are over their limit?', icon: BudgetsIcon},
+  {label: 'Which shared pools are over their limit?', icon: BudgetsIcon},
   {label: 'What needs my decision today?', icon: FlagIcon},
 ];
 

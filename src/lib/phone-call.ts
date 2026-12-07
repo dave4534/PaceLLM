@@ -16,7 +16,7 @@ export function askFor(r: Request): string {
   const who = personName(r.requester);
   if (r.type === 'transfer' && r.to) return `${who} wants to move ${usd(r.amount_usd)} of their budget to ${personName(r.to)}.`;
   if (r.type === 'more_for_group') return `${who} asks for ${usd(r.amount_usd)} more for ${groupName(r)} this month.`;
-  if (r.type === 'raise_budget') return `${who} asks to raise ${groupName(r)}'s shared budget by ${usd(r.amount_usd)} a month.`;
+  if (r.type === 'raise_budget') return `${who} asks to raise ${groupName(r)}'s shared pool by ${usd(r.amount_usd)} a month.`;
   if (r.type === 'new_budget') return `${who} asks for a ${usd(r.amount_usd)} monthly budget for ${groupName(r)}.`;
   return `${who} asks for ${usd(r.amount_usd)} more this month.`;
 }
@@ -26,7 +26,7 @@ export function approvedText(r: Request): string {
   const who = firstName(r.requester);
   if (r.type === 'transfer' && r.to) return `${usd(r.amount_usd)} moved from ${who} to ${firstName(r.to)} until Dec 1.`;
   if (r.type === 'more_for_group') return `${groupName(r)} raised by ${usd(r.amount_usd)} until Dec 1.`;
-  if (r.type === 'raise_budget') return `${groupName(r)} · Shared raised by ${usd(r.amount_usd)} a month from Dec 1.`;
+  if (r.type === 'raise_budget') return `${groupName(r)} · Shared pool raised by ${usd(r.amount_usd)} a month from Dec 1.`;
   if (r.type === 'new_budget') return `Added a ${usd(r.amount_usd)} monthly budget for ${groupName(r)} from Dec 1.`;
   return `Approved: ${usd(r.amount_usd)} more for ${who} until Dec 1.`;
 }

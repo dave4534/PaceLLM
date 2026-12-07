@@ -81,13 +81,13 @@ export function CardTitle({title, detail, action}: {title: string; detail?: stri
 }
 
 // "View all" on a list card: a text link with no box around it, so it lines up with the card's right edge (Dave, 2026-12-01).
-// Not part of this prototype: it does nothing.
-export function ViewAll({of}: {of: string}) {
+// With href it opens that page (Requests, Users & groups); without, it is not part of this prototype and does nothing.
+export function ViewAll({of, href}: {of: string; href?: string}) {
   return (
     // 4 px from the top centres it on the first line of the title.
     <HStack paddingBlockStart={1}>
       <Text textWrap="nowrap">
-        <Link isStandalone color="primary" weight="medium" tooltip={`View all ${of}`} onClick={() => {}}>
+        <Link isStandalone color="primary" weight="medium" tooltip={`View all ${of}`} {...(href ? {href} : {onClick: () => {}})}>
           View all
         </Link>
       </Text>

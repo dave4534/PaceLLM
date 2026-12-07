@@ -23,8 +23,8 @@ export function DeleteBudgetDialog({
   const n = budget.people;
   const who = n === 1 ? '1 person' : `${n.toLocaleString('en-US')} people`;
   const body =
-    budget.type === 'Shared'
-      ? `${who} stop counting toward this shared budget. Their own limits stay the same. This can't be undone.`
+    budget.type === 'Shared pool'
+      ? `${who} stop counting toward this shared pool. Their own limits stay the same. This can't be undone.`
       : n === 0
         ? `It applies to no one right now. This can't be undone.`
         : `${who} ${n === 1 ? 'falls' : 'fall'} back to their next budget, mostly the org default. This can't be undone.`;
@@ -41,7 +41,7 @@ export function DeleteBudgetDialog({
         onClose();
         toast({
           body:
-            budget.type === 'Shared'
+            budget.type === 'Shared pool'
               ? `${budget.name} deleted.`
               : `${budget.name} deleted. ${who} moved to their next budget.`,
         });

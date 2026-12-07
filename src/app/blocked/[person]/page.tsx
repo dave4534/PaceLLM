@@ -23,7 +23,7 @@ import {poss, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {Consumed} from '@/components/budgets/parts';
 
-// People who show the different cases: a shared budget, their own budget, both, Monitor, and not blocked.
+// People who show the different cases: a shared pool, their own budget, both, Monitor, and not blocked.
 const demo = ['p_maya', 'p_daniel', 'p_alex', 'p_sofia', 'p_tamar', 'p_noa'];
 
 export default function BlockedPage({params}: {params: Promise<{person: string}>}) {
@@ -48,7 +48,7 @@ export default function BlockedPage({params}: {params: Promise<{person: string}>
   const v = viewPerson(id, budgets);
   const own = v.budget;
   const left = own ? Math.max(own.limitUsd - v.consumedUsd, 0) : 0;
-  const shared = v.blocking.filter(b => b.type === 'Shared');
+  const shared = v.blocking.filter(b => b.type === 'Shared pool');
   const ownBlocks = own ? v.blocking.some(b => b.id === own.id) : false;
   const blocked = v.blocking.length > 0;
   const first = shared[0];
@@ -59,8 +59,8 @@ export default function BlockedPage({params}: {params: Promise<{person: string}>
     : ownBlocks && !first
       ? "Request blocked: you've reached your monthly AI budget"
       : ownBlocks && first
-        ? `Request blocked: you've reached your monthly AI budget and ${poss(first.appliesTo)} shared AI budget`
-        : `Request blocked: you've reached ${poss(first.appliesTo)} shared AI budget`;
+        ? `Request blocked: you've reached your monthly AI budget and ${poss(first.appliesTo)} shared pool`
+        : `Request blocked: you've reached ${poss(first.appliesTo)} shared pool`;
 
   const body = !blocked || !own
     ? ''
@@ -68,7 +68,7 @@ export default function BlockedPage({params}: {params: Promise<{person: string}>
       ? `You've consumed your ${usd(own.limitUsd)} for November. Access resumes Dec 1.`
       : ownBlocks && first
         ? `You've consumed your ${usd(own.limitUsd)} for November, and ${first.appliesTo} has consumed its ${usd(first.limitUsd)}. Access resumes Dec 1.`
-        : `${first.appliesTo} has consumed its ${usd(first.limitUsd)} for November. Access resumes Dec 1. Your own budget still has ${usd(left)} left, but shared budgets count too.`;
+        : `${first.appliesTo} has consumed its ${usd(first.limitUsd)} for November. Access resumes Dec 1. Your own budget still has ${usd(left)} left, but shared pools count too.`;
 
   return (
     <Layout

@@ -36,14 +36,14 @@ type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
 
 // One row per term: the term in a word or two, and up to 10 words on how it works in Pace.
 export const GLOSSARY: {icon: Glyph; term: string; text: string}[] = [
-  {icon: EffectiveIcon, term: 'Effective budget', text: "A person's limit now: per-user limit plus shared budgets."},
+  {icon: EffectiveIcon, term: 'Effective budget', text: "A person's limit now: per-user limit plus shared pools."},
   {icon: PerUserIcon, term: 'Per-user limit', text: 'Each person gets their own allowance. Only one applies.'},
   {icon: OrderIcon, term: 'Priority order', text: 'Override, then hard cap, then highest group, then org default.'},
   {icon: OverrideIcon, term: 'Override', text: 'A limit set on one person. It beats every group.'},
   {icon: HardCapIcon, term: 'Hard cap', text: 'A group limit no other group can raise. Lowest wins.'},
   {icon: HighestIcon, term: 'Highest group', text: 'In several groups, the highest per-user limit applies.'},
   {icon: OrgIcon, term: 'Org default', text: 'The fallback limit for anyone with no other limit.'},
-  {icon: PeopleIcon, term: 'Shared', text: 'One allowance the whole group spends together.'},
+  {icon: PeopleIcon, term: 'Shared pool', text: 'One allowance the whole group spends together.'},
   {icon: ActionIcon, term: 'Monitor or Block', text: 'At the limit: log it and continue, or stop requests.'},
   {icon: BlocksFirstIcon, term: 'Blocks first', text: 'The Block budget that will stop this person soonest.'},
 ];
@@ -150,14 +150,14 @@ function Breakdown() {
         </Card>
       </Section>
 
-      <Section title="Shared budgets" note="All apply at once. Usage counts toward each, and each stops at its own limit.">
+      <Section title="Shared pools" note="All apply at once. Usage counts toward each, and each stops at its own limit.">
         <Card>
           <VStack gap={4}>
             {SHARED.map((s, i) => (
               <BarRow
                 key={s.id}
-                avatar={<EntityAvatar id={s.id} kind="group" name={`Shared budget ${i + 1}`} />}
-                label={`Shared budget ${i + 1}`}
+                avatar={<EntityAvatar id={s.id} kind="group" name={`Shared pool ${i + 1}`} />}
+                label={`Shared pool ${i + 1}`}
                 value={percent(s.consumed, s.limit)}
               />
             ))}

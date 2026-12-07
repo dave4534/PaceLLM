@@ -114,9 +114,9 @@ export const walkthroughSteps: WalkthroughStep<PlaceId>[] = [
     ],
     places: [
       {id: 'suggestions', label: 'Budgets view suggestions'},
-      {id: 'blocked-filter', label: 'Blocked filter in Active'},
+      {id: 'blocked-filter', label: 'Blocked filter in Budgets'},
       {id: 'needs-review', label: 'Needs review'},
-      {id: 'resolved', label: 'Resolved by agent'},
+      {id: 'resolved', label: 'Decided requests'},
     ],
   },
   {

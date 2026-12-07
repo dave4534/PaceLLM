@@ -9,12 +9,10 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {Badge} from '@astryxdesign/core/Badge';
-import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {useRouter} from 'next/navigation';
-import {agentActions, openRequests, type BudgetRow} from '@/lib/data';
+import {type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
-import {useUi, type Tab as BudgetTab} from '@/lib/ui';
+import {useUi} from '@/lib/ui';
 import {DeleteBudgetDialog} from '@/components/budgets/DeleteBudgetDialog';
 import {DetailPanels} from '@/components/budgets/DetailPanels';
 import {CheatSheetIcon, PlusIcon} from '@/components/icons';
@@ -24,15 +22,12 @@ import {AgentRulesDialogHost} from '@/components/budgets/AgentRules';
 import {useAgentRules} from '@/lib/agent-rules';
 import {HeaderSearch} from '@/components/budgets/HeaderSearch';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
-import {NeedsReviewTab} from '@/components/budgets/NeedsReviewTab';
-import {ResolvedTab} from '@/components/budgets/ResolvedTab';
 
 export default function BudgetsPage() {
   const router = useRouter();
   const {budgets} = useBudgets();
   const {openDialog} = useAgentRules();
   const ui = useUi();
-  const {tab, decided} = ui;
   const [doomed, setDoomed] = useState<BudgetRow | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const askDelete = (b: BudgetRow) => {
@@ -49,7 +44,6 @@ export default function BudgetsPage() {
     () => 'white' as const,
   );
 
-  const review = openRequests.filter(r => !decided.includes(r.id));
   const openBudget = (b: BudgetRow) => ui.openBudget(b.id);
   const openPerson = ui.openPerson;
 
@@ -61,7 +55,7 @@ export default function BudgetsPage() {
             <HStack hAlign="between" vAlign="start" gap={4}>
               <VStack gap={1}>
                 <Heading level={1}>Budgets</Heading>
-                <Text color="secondary">All budgets reset Dec 1 · Amounts in USD</Text>
+                <Text color="secondary">{budgets.length} budgets · All reset Dec 1 · Amounts in USD</Text>
               </VStack>
               <HStack gap={2} vAlign="center">
                 <HeaderSearch />
@@ -86,32 +80,11 @@ export default function BudgetsPage() {
           // The whole page scrolls under the top bar. Suggested actions scroll with it, unchanged (Dave, 2026-12-01).
           <LayoutContent padding={6} ref={scroller}>
             <VStack gap={5}>
-              {tab === 'active' && <SuggestedActions onOpen={openBudget} onRules={openDialog} look={suggestionLook} />}
+              <SuggestedActions onOpen={openBudget} onRules={openDialog} look={suggestionLook} />
+              {/* Only budgets live here. Requests moved to their own page (Dave, 2026-12-06, from Eyal K's feedback),
+                  so the list needs no tabs. */}
               <Card>
-                <VStack gap={4}>
-                  {/* The tabs stay at the top while the page scrolls (Dave, 2026-12-03), on a white band with the card's
-                      24 px above them, so they look the same stuck as at rest (globals.css .pace-sticky-tabs). */}
-                  <VStack className="pace-sticky-tabs">
-                  <TabList value={tab} onChange={v => ui.setTab(v as BudgetTab)} hasDivider>
-                    <Tab value="active" label={`Active (${budgets.length})`} />
-                    <Tab
-                      value="review"
-                      label="Needs review"
-                      endContent={review.length > 0 ? <Badge label={review.length} /> : undefined}
-                    />
-                    <Tab value="resolved" label={`Resolved by agent (${agentActions.length})`} />
-                  </TabList>
-                  </VStack>
-                  {tab === 'active' && <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />}
-                  {tab === 'review' && (
-                    <NeedsReviewTab
-                      items={review}
-                      onDecide={ui.decide}
-                      onOpenPerson={openPerson}
-                    />
-                  )}
-                  {tab === 'resolved' && <ResolvedTab onOpenPerson={openPerson} />}
-                </VStack>
+                <ActiveTab onOpenBudget={openBudget} onOpenPerson={openPerson} onDelete={askDelete} />
               </Card>
             </VStack>
           </LayoutContent>
