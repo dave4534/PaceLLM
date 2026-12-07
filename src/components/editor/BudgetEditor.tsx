@@ -579,7 +579,7 @@ export function BudgetEditor({
                   <CheckboxWithInfo
                     label="Make this a hard cap"
                     description="No other group budget can raise it."
-                    info="Holds even if another group gives more. Only an override for one person can raise it."
+                    info="Holds even if another group gives more. Only an override can raise it."
                     value={draft.hardCap}
                     onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
                   />
