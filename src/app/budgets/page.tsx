@@ -20,7 +20,6 @@ import {CheatSheet} from '@/components/budgets/CheatSheet';
 import {SuggestedActions} from '@/components/budgets/SuggestedActions';
 import {AgentRulesDialogHost} from '@/components/budgets/AgentRules';
 import {useAgentRules} from '@/lib/agent-rules';
-import {HeaderSearch} from '@/components/budgets/HeaderSearch';
 import {ActiveTab} from '@/components/budgets/ActiveTab';
 
 export default function BudgetsPage() {
@@ -58,7 +57,6 @@ export default function BudgetsPage() {
                 <Text color="secondary">{budgets.length} budgets · All reset Dec 1</Text>
               </VStack>
               <HStack gap={2} vAlign="center">
-                <HeaderSearch />
                 {/* The cheat sheet: a glossary of terms and how to read a person's limits (Dave, 2026-12-01). */}
                 <Button
                   label="Cheat sheet"

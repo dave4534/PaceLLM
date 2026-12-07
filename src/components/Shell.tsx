@@ -15,6 +15,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Link} from '@astryxdesign/core/Link';
 import {PaceLogo} from './PaceLogo';
+import {HeaderSearch} from './budgets/HeaderSearch';
 import {AssistantPanel} from './AssistantPanel';
 import {AssistantProvider} from '@/assistant/store';
 import {IconButton} from '@astryxdesign/core/IconButton';
@@ -71,11 +72,16 @@ function ShellFrame({children}: {children: ReactNode}) {
         <SideNav
           header={
             // The full logo (Dave, 2026-12-01), 22 px tall (80% of the first 28); its top lines up with the top of the page header buttons (24 px down), linking to the Overview.
-            <HStack paddingInline={2} paddingBlockStart={4} vAlign="center">
-              <Link href="/" label="PaceLLM, reload on Overview" color="primary" onClick={reloadHome}>
-                <PaceLogo height={22} width={113} />
-              </Link>
-            </HStack>
+            // Search sits under the logo (Dave, 2026-12-07): 20 px below it and 16 px above the Gateway section.
+            // The nav adds 20 px of its own above the "Gateway" label; pulling up 4 px leaves the 16 px Dave asked for.
+            <VStack gap={5} paddingBlockStart={4} style={{marginBlockEnd: 'calc(-1 * var(--spacing-1))'}}>
+              <HStack paddingInline={2} vAlign="center">
+                <Link href="/" label="PaceLLM, reload on Overview" color="primary" onClick={reloadHome}>
+                  <PaceLogo height={22} width={113} />
+                </Link>
+              </HStack>
+              <HeaderSearch />
+            </VStack>
           }
           footer={
             <VStack gap={2}>

@@ -1,8 +1,9 @@
 'use client';
 
-// Search (Dave, 2026-12-01): a search field left of Cheat sheet. Clicking it or pressing ⌘K opens a
+// Search (Dave, 2026-12-01; in the left menu under the logo since 2026-12-07). Clicking it or pressing ⌘K opens a
 // command palette that finds a budget, a person or a group.
 import {useEffect, useMemo, useState} from 'react';
+import {usePathname, useRouter} from 'next/navigation';
 import {HStack} from '@astryxdesign/core/HStack';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
@@ -21,6 +22,8 @@ type Entry = SearchableItem<{kind: Kind; ref: string; sub: string}>;
 
 export function HeaderSearch() {
   const ui = useUi();
+  const path = usePathname();
+  const router = useRouter();
   const {budgets} = useBudgets();
   const [isOpen, setOpen] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
@@ -65,6 +68,7 @@ export function HeaderSearch() {
     // A group has no panel of its own: show its budgets and people in the list instead.
     else if (id.startsWith('g:')) {
       ui.setFilters({query: groups.get(id.slice(2))?.name ?? ''});
+      if (path !== '/budgets') router.push('/budgets');
     }
   };
 
@@ -83,7 +87,7 @@ export function HeaderSearch() {
         onBlur={() => setKeyboard(false)}
         data-keyboard={keyboard}
         height={32}
-        width={200}
+        width="100%"
         className="pace-header-search"
         vAlign="center"
         style={{
