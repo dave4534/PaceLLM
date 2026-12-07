@@ -540,7 +540,8 @@ export const paceTheme = {
         "fontSize": "14px",
         "lineHeight": "17px",
         "height": "auto",
-        "padding": "5px 7px 4px 7px"
+        "padding": "5px 7px 4px 7px",
+        "gap": "6px"
       },
       "color:red": {
         "backgroundColor": "#ffd8d4"

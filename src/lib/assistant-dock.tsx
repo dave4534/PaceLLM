@@ -1,6 +1,6 @@
 'use client';
 
-// Whether Pace Assistant's panel is open. It opens by default (Dave, 2026-12-01), except under 1280 px, but the New budget
+// Whether Pace Assistant's panel is open. It opens by default (Dave, 2026-12-01), except under 1440 px, but the New budget
 // brief has its own AI, so the panel folds away while the brief is on screen and comes back after,
 // if it was open before. The admin can still open it on the brief with the sparkle.
 import {NARROW_QUERY} from './narrow';
@@ -32,7 +32,7 @@ export function AssistantDock({children}: {children: ReactNode}) {
     if (folds.current === 0 && reopen.current) set(true);
     if (folds.current === 0) reopen.current = false;
   }, [set]);
-  // Under 1280 px the chat would squeeze the page, so it starts closed there (Dave, 2026-12-07).
+  // Under 1440 px the chat would squeeze the page, so it starts closed there (Dave, 2026-12-07).
   // Checked once, after the first paint, so the admin's own open or close is never undone.
   useEffect(() => {
     const id = requestAnimationFrame(() => {
