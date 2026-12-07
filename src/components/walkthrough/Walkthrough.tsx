@@ -171,7 +171,8 @@ export function Walkthrough<P extends string>({
   const [seen, setSeen] = useState(initial.seen);
   // Every page load starts on step 1.
   const [step, setStep] = useState(0);
-  const [pos, setPos] = useState<Point | null>(() => (initial.pos ? clampToWindow(initial.pos) : null));
+  // A dragged position lasts for this visit only: every page load starts above Settings again.
+  const [pos, setPos] = useState<Point | null>(null);
   const [lightbox, setLightbox] = useState<{images: string[]; index: number} | null>(null);
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState({below: false, alignRight: false, maxHeight: 480});
