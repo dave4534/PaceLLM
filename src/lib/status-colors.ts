@@ -35,7 +35,7 @@ export function colorForPercent(percent: number): string {
   return {error: statusColor.over, warning: statusColor.near, success: statusColor.within}[usageVariant(percent)];
 }
 
-// The words under a usage bar in a table row or a Pace Assistant card (Dave, 2026-12-01): 30 characters
+// The words under a usage bar in a Pace Assistant card (Dave, 2026-12-01; table cells use UsageCell): 30 characters
 // at most, so they stay on one line at 14 px. "Consumed" is the column's name, so it is left out.
 // For example "Within budget · highest 74%". scripts/check-consistency.ts checks every budget and person.
 export const USAGE_CAPTION_MAX = 30;

@@ -32,7 +32,8 @@ import {useBudgets} from '@/lib/store';
 import {resolve} from '@/lib/engine';
 import {useUi} from '@/lib/ui';
 import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DeleteIcon} from '../icons';
-import {Consumed, KindMark, usageCaption} from './parts';
+import {KindMark} from './parts';
+import {UsageCell} from '@/components/UsageCell';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
 import {sortBudgets} from '@/lib/sorts';
@@ -116,13 +117,9 @@ export function ActiveTab({
     {
       key: 'consumedPercent',
       header: 'Consumed',
-      width: proportional(1.6, {minWidth: 200}), // fits the longest caption ("Exceeded · highest 112%") on one line
+      width: proportional(1.6, {minWidth: 200}),
       renderCell: b => (
-        <Consumed
-          name={b.name}
-          percent={b.consumedPercent}
-          caption={usageCaption(b.status, b.consumedPercent, b.type === 'Per user' && b.people > 1)}
-        />
+        <UsageCell name={b.name} percent={b.consumedPercent} />
       ),
     },
     {

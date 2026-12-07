@@ -16,7 +16,7 @@ import {groupConsumed, liveGroups, membersOf, personName, type BudgetRow, type B
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
-import {Consumed, usageCaption} from '@/components/budgets/parts';
+import {UsageCell} from '@/components/UsageCell';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
 import {StatusChip, statusRank} from '@/components/StatusChip';
@@ -136,16 +136,7 @@ export function GroupsTab() {
       width: proportional(1.6, {minWidth: 150}),
       renderCell: r =>
         r.pool ? (
-          <VStack gap={0}>
-            <Consumed
-              name={r.pool.name}
-              percent={r.pool.consumedPercent}
-              caption={usageCaption(r.pool.status, r.pool.consumedPercent)}
-            />
-            <Text type="supporting" color="secondary" hasTabularNumbers>
-              {usd(r.pool.limitUsd)} shared pool · {r.pool.action}
-            </Text>
-          </VStack>
+          <UsageCell name={r.pool.name} percent={r.pool.consumedPercent} />
         ) : (
           <Text color="secondary">No shared pool</Text>
         ),

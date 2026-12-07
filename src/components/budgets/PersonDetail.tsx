@@ -23,6 +23,7 @@ import {PanelConsumption} from './PanelParts';
 import {percent, tokens, usd} from '@/lib/format';
 import {ChevronIcon, InfoIcon, SlackIcon, WarningIcon} from '../icons';
 import {Consumed} from './parts';
+import {UsageCell} from '@/components/UsageCell';
 import {EntityAvatar} from '@/components/EntityAvatar';
 
 // The fixed order from Policy logic.md: the first level that has a limit wins.
@@ -149,11 +150,7 @@ export function PersonDetail({
       header: 'Consumed',
       width: proportional(2, {minWidth: 130}),
       renderCell: r => (
-          <Consumed
-            name={r.budget.name}
-            percent={percent(r.consumed, r.budget.limitUsd)}
-            caption={`${usd(r.consumed)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
-          />
+          <UsageCell name={r.budget.name} percent={percent(r.consumed, r.budget.limitUsd)} />
         ),
     },
     // A View button to the right of each bar, as on the Overview (Dave, 2026-12-01).
@@ -192,11 +189,7 @@ export function PersonDetail({
       header: 'Consumed',
       width: proportional(2, {minWidth: 130}),
       renderCell: r => (
-        <Consumed
-          name={r.budget.name}
-          percent={r.budget.consumedPercent}
-          caption={`${usd(r.budget.consumedUsd)} / ${usd(r.budget.limitUsd)} · ${r.budget.action} at limit`}
-        />
+        <UsageCell name={r.budget.name} percent={r.budget.consumedPercent} />
       ),
     },
     // A View button to the right of each bar, as on the Overview (Dave, 2026-12-01).

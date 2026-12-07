@@ -25,7 +25,7 @@ import {viewPerson} from '@/lib/engine';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
-import {Consumed} from '@/components/budgets/parts';
+import {UsageCell} from '@/components/UsageCell';
 import {StatusChip} from '@/components/StatusChip';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
@@ -168,7 +168,7 @@ export function UsersTab({all}: {all: UserRow[]}) {
       header: 'Effective budget',
       width: proportional(1.5, {minWidth: 170}),
       // The status has its own column now, so the caption under the bar is the number alone.
-      renderCell: r => <Consumed name={r.name} percent={r.percent} caption={`${r.percent}% consumed`} />,
+      renderCell: r => <UsageCell name={r.name} percent={r.percent} />,
     },
     {
       key: 'limitUsd',

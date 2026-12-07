@@ -49,11 +49,20 @@ for (const file of files(join(root, 'src'))) {
       fail('Bar colour', `${rel}: its own 80%/100% colour rule ("${m[0].trim()}"). Use usageVariant() or colorForPercent()`);
     }
   }
-  // Rule 4: the words under a bar in a table row or an assistant card come from usageCaption (30 characters at most).
-  if (/ActiveTab\.tsx$|AssistantPanel\.tsx$/.test(rel)) {
+  // Rule 4: the words under a bar in a Pace Assistant card come from usageCaption (30 characters at most).
+  if (/AssistantPanel\.tsx$/.test(rel)) {
     for (const m of text.matchAll(/<Consumed\b[\s\S]*?\/>/g)) {
       if (!/caption=\{usageCaption\(/.test(m[0])) fail('Bar caption', `${rel}: a bar's caption skips usageCaption()`);
     }
+  }
+  // Rule 5: every bar in a table cell is the shared UsageCell (Dave, 2026-12-07), and the only words under it
+  // are "<N>% consumed". A table cell may not build its own bar from UsageBar, Consumed or ProgressBar.
+  for (const m of text.matchAll(/renderCell\s*:[\s\S]*?(?=\n\s*\{\s*\n?\s*key:|\n\s*\];|$)/g)) {
+    if (/<(UsageBar|Consumed|ProgressBar|BarRow)\b/.test(m[0])) fail('Table bar', `${rel}: a table cell builds its own bar. Use the shared UsageCell`);
+  }
+  if (rel.endsWith('UsageCell.tsx')) {
+    if (!/export const usageCellText = \(percent: number\) => `\$\{percent\}% consumed`;/.test(text)) fail('Table bar', `${rel}: the words under a table bar must be "<N>% consumed"`);
+    if ((text.match(/<Text\b/g) ?? []).length !== 1 || !/<Text[^>]*>\s*\{usageCellText\(percent\)\}\s*<\/Text>/.test(text)) fail('Table bar', `${rel}: a table bar shows text other than "<N>% consumed"`);
   }
   // Rule 3: every chip is Astryx's Token, sized and coloured only by the theme (Dave, 2026-12-01),
   // so a change to the chip in themes/pace/pace.theme.ts reaches every one. An icon goes through ChipIcon,
