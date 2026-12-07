@@ -65,6 +65,14 @@ for (const file of files(join(root, 'src'))) {
   for (const m of text.matchAll(/<Badge\b[^>]*label=(["'][^"']*["']|\{[^}]*\})/g)) {
     if (/^["']/.test(m[1]) && !/^["']\d+["']$/.test(m[1])) fail('Chip', `${rel}: a Badge holds words (${m[1]}). Use a Token for a chip`);
   }
+  // Rule 6: every info icon is Astryx's label info button (a field's labelTooltip, or CheckboxWithInfo), so it sits
+  // 12 px after its label (globals.css), and its text fits two lines: 80 characters at most (Dave, 2026-12-07).
+  if (/from '@astryxdesign\/core\/InfoTip'/.test(text)) fail('Info icon', `${rel}: uses InfoTip. Use a field's labelTooltip or CheckboxWithInfo`);
+  for (const m of text.matchAll(/\b(?:labelTooltip|info)="([^"]*)"/g)) {
+    if (m[1].length > 80) fail('Info icon', `${rel}: info text over 2 lines (${m[1].length} characters, 80 at most)`);
+  }
+  // Rule 5: one Tokenizer for the whole product (Dave, 2026-12-07). Screens use PickTokenizer from pickers.tsx.
+  if (!/editor\/pickers\.tsx$/.test(rel) && /from '@astryxdesign\/core\/Tokenizer'/.test(text)) fail('Tokenizer', `${rel}: uses Astryx's Tokenizer directly. Use PickTokenizer`);
   if (/from '@astryxdesign\/core\/(Tag|Chip|Pill|Lozenge)'/.test(text)) fail('Chip', `${rel}: a chip that is not Astryx's Token`);
 }
 

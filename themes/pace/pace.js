@@ -574,6 +574,14 @@ export const paceTheme = {
         "backgroundColor": "#e2e2e2"
       }
     },
+    "tokenizer": {
+      "base": {
+        "paddingBlock": "4px",
+        "paddingInlineStart": "4px",
+        "columnGap": "4px",
+        "rowGap": "4px"
+      }
+    },
     "metadata-list-item": {
       "base": {
         "--color-text-secondary": "var(--color-text-primary)",

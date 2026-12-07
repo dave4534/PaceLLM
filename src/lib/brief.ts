@@ -162,6 +162,6 @@ export function briefToDraft(d: BriefDraft): Partial<Draft> {
     limit: d.limitUsd && d.limitUsd > 0 ? Math.round(d.limitUsd) : null,
     hardCap: d.hardCap && d.type === 'per_user' && target?.kind === 'group',
     action: d.action === 'monitor' ? 'Monitor' : 'Block',
-    alerts: [...new Set(d.alertPercents.map(Math.round).filter(n => n > 0 && n < 100))].map(percent => ({percent, via: 'Slack DM' as const})),
+    alerts: [...new Set(d.alertPercents.map(Math.round).filter(n => n > 0 && n <= 999))].map(percent => ({percent, via: 'Slack DM' as const})),
   };
 }

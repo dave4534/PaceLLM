@@ -123,6 +123,8 @@ export const tools: ToolDef[] = [
         request: str(
           "What Alex wants, as one self-contained sentence in Alex's own words where possible, with any details from earlier in the chat: who it is for (a group, or a person for an override), the monthly amount in dollars, per user or shared pool, Monitor or Block at the limit, alert percents, hard cap. Example: \"Marketing gets $2,000 a month each, warn at 80%, block at the limit.\"",
         ),
+        alsoAppliesTo: {type: 'array', items: {type: 'string'}, description: 'When one budget is for several people or groups: the names of all but the first (the first goes in the request). Example: request "Maya Cohen and Daniel Levi share $500", alsoAppliesTo ["Daniel Levi"].'},
+        alertRecipients: {type: 'array', items: {type: 'string'}, description: 'Names of the people or groups who get the alerts, when Alex names them (e.g. "Alex Rivera" for alerts to Alex). Leave out for the usual recipients.'},
       },
       ['request'],
     ),

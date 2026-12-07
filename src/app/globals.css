@@ -103,6 +103,13 @@
   color: var(--color-text-error);
 }
 
+/* Info buttons (Dave, 2026-12-07): every info icon sits 12 px after its label's text. Astryx puts a field's
+   label and its info button (labelTooltip) side by side with a 4 px gap and has no setting for it, so this widens
+   that one gap wherever a field label has an info button. The extra :not()s match StyleX's own weight. */
+span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#):not(#\#) {
+  gap: 12px;
+}
+
 /* The Budget impact panel sits on the gray page, not on white like Pace Assistant.
    LayoutPanel has one theme target for every panel, so this picks it by its label. */
 .astryx-layout-panel[aria-label='Budget impact'] {
@@ -203,7 +210,7 @@
   bottom: 74px;
   left: 0;
   display: flex;
-  width: 360px;
+  width: 384px;
   max-width: calc(100vw - 16px);
 }
 .pace-wt-panel[data-below='true'] { top: 74px; bottom: auto; }
@@ -217,10 +224,22 @@
   min-height: 0;
 }
 .pace-wt-panel > * > * { flex: 1 1 auto; min-height: 0; }
+/* The Carlton dance on the last step: as tall as a line of text, 32 px right of the smiley (Dave, 2026-12-07). */
+.pace-wt-gif {
+  display: inline-block;
+  height: 1lh;
+  width: auto;
+  margin-left: 32px;
+  vertical-align: bottom;
+}
 .pace-wt-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  /* The card is 24 px wider than the text (Dave, 2026-12-07): the text keeps its 312 px and the
+     scrollbar runs in the room beside it, 12 px from the card's right edge, so it never covers text. */
+  margin-right: -12px;
+  padding-right: 36px;
 }
 .pace-wt-steps {
   display: flex;

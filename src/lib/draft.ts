@@ -4,13 +4,18 @@ import {poss, usd} from './format';
 import {consumedBy, refreshRow} from './engine';
 
 // `message` is set only when the admin wrote their own words. Without it the standard message is sent.
-export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'; message?: string};
+// `recipients` is set only when the admin picked who gets the alert. Without it the alert goes to the
+// budget's usual audience (alertAudience). Ids are people, groups, or one of RECIPIENT_ROLES.
+export type AlertDef = {percent: number; via: 'Slack DM' | 'Email'; message?: string; recipients?: string[]};
 export type Target = {kind: 'group' | 'person' | 'agent'; id: string};
 export type Draft = {
   id: string;
   name: string;
   nameEdited: boolean;
   target: Target | null;
+  // Applies to can hold several people and groups (Eyal, 2026-12-06). `target` is the first, `more` the rest.
+  // An agent's budget is always for that agent alone.
+  more?: Target[];
   type: 'Per user' | 'Shared pool';
   limit: number | null;
   hardCap: boolean;
@@ -32,6 +37,59 @@ export function emptyDraft(): Draft {
   };
 }
 
+// Everyone the budget applies to, in the order picked.
+export function targetsOf(d: Pick<Draft, 'target' | 'more'>): Target[] {
+  return d.target ? [d.target, ...(d.more ?? [])] : [];
+}
+
+// A budget for exactly one person is an override. With several people it is a group-style budget.
+export function isOverride(d: Pick<Draft, 'target' | 'more'>): boolean {
+  return d.target?.kind === 'person' && !d.more?.length;
+}
+
+// "Design", "Design and Maya Cohen", "Design, Data science and 2 more".
+export function targetsName(d: Pick<Draft, 'target' | 'more'>): string {
+  const names = targetsOf(d).map(targetName);
+  if (names.length <= 2) return names.join(' and ');
+  if (names.length === 3) return `${names[0]}, ${names[1]} and ${names[2]}`;
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}
+
+// Who an alert can go to besides people and groups (Eyal, 2026-12-06: the person, the FinOps admin, a department head).
+export const RECIPIENT_ROLES: Record<string, {label: string; description: string}> = {
+  'role:each': {label: 'Each person', description: 'Everyone the budget applies to, one by one'},
+  'role:members': {label: 'Every member', description: 'Everyone who shares the budget'},
+  'role:admins': {label: 'Budget admins', description: 'Alex and anyone else who manages budgets'},
+  'role:owner': {label: "Agent's owner", description: 'The person who runs the agent'},
+};
+
+// The recipient an alert starts with: who it reaches today (data/README.md, rule 6).
+export function defaultRecipient(d: Pick<Draft, 'target' | 'more' | 'type' | 'action'>): string {
+  if (d.target?.kind === 'agent') return 'role:owner';
+  if (isOverride(d)) return d.target!.id;
+  const a = alertAudience(d);
+  return a === 'the person' ? 'role:each' : a === 'every member' ? 'role:members' : 'role:admins';
+}
+
+export function recipientName(id: string): string {
+  if (RECIPIENT_ROLES[id]) return RECIPIENT_ROLES[id].label;
+  if (groups.has(id)) return groups.get(id)!.name;
+  if (agents.has(id)) return agents.get(id)!.name;
+  return personName(id);
+}
+
+// "Each person", "Each person and Alex Rivera", "Alex Rivera, Finance and 1 more".
+// `inSentence` lowercases the roles, for "Slack DM to each person".
+export function recipientsName(ids: string[], inSentence = false): string {
+  const names = ids.map(id => (inSentence && RECIPIENT_ROLES[id] ? recipientName(id).toLowerCase() : recipientName(id)));
+  if (names.length <= 2) return names.join(' and ');
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}
+
+export function recipientsOf(a: AlertDef, d: Pick<Draft, 'target' | 'more' | 'type' | 'action'>): string[] {
+  return a.recipients?.length ? a.recipients : [defaultRecipient(d)];
+}
+
 export function targetName(t: Target | null): string {
   if (!t) return '';
   if (t.kind === 'agent') return agents.get(t.id)?.name ?? t.id;
@@ -43,8 +101,8 @@ export function autoName(d: Draft): string {
   if (!d.target) return '';
   // An agent's name already says what it is, so its budget is named after it alone.
   // A budget for one person is named after the person alone (Dave, 2026-12-01).
-  if (d.target.kind === 'agent' || d.target.kind === 'person') return targetName(d.target);
-  return `${targetName(d.target)} · ${d.type}`;
+  if (d.target.kind === 'agent' || isOverride(d)) return targetName(d.target);
+  return `${targetsName(d)} · ${d.type}`;
 }
 
 export function draftFrom(b: BudgetRow): Draft {
@@ -52,12 +110,22 @@ export function draftFrom(b: BudgetRow): Draft {
     id: b.id,
     name: b.name,
     nameEdited: true,
-    target: b.agentIds?.[0] ? {kind: 'agent', id: b.agentIds[0]} : b.personIds[0] ? {kind: 'person', id: b.personIds[0]} : b.groupIds[0] ? {kind: 'group', id: b.groupIds[0]} : null,
+    ...(() => {
+      const all: Target[] = b.agentIds?.length
+        ? b.agentIds.map(id => ({kind: 'agent' as const, id}))
+        : [...b.groupIds.map(id => ({kind: 'group' as const, id})), ...b.personIds.map(id => ({kind: 'person' as const, id}))];
+      return {target: all[0] ?? null, ...(all.length > 1 ? {more: all.slice(1)} : {})};
+    })(),
     type: b.type,
     limit: b.limitUsd,
     hardCap: b.hardCap,
     action: b.action,
-    alerts: b.alerts.map(a => ({percent: a.at_percent, via: /email/i.test(a.to) ? 'Email' : 'Slack DM', ...(a.message ? {message: a.message} : {})})),
+    alerts: b.alerts.map(a => ({
+      percent: a.at_percent,
+      via: /email/i.test(a.to) ? 'Email' : 'Slack DM',
+      ...(a.message ? {message: a.message} : {}),
+      ...(a.recipients?.length ? {recipients: a.recipients} : {}),
+    })),
   };
 }
 
@@ -69,10 +137,10 @@ export function alertAudience(d: Pick<Draft, 'type' | 'action'>): string {
 
 // The standard alert message (language guidelines, decision 18). Words in braces fill in for each person.
 // The first sentence is the subject line.
-export function standardMessage(d: Pick<Draft, 'type' | 'action' | 'target'>): string {
+export function standardMessage(d: Pick<Draft, 'type' | 'action' | 'target' | 'more'>): string {
   const shared = d.type === 'Shared pool' && d.target?.kind === 'group';
   const subject = shared
-    ? `${poss(targetName(d.target))} shared pool is {percent}% consumed.`
+    ? `${poss(targetsName(d))} shared pool is {percent}% consumed.`
     : `You've consumed {percent}% of your monthly AI budget.`;
   const reset = shared ? 'It resets {reset date}.' : 'Your budget resets {reset date}.';
   const atLimit =
@@ -92,17 +160,19 @@ export function fillMessage(template: string, percent: number, limit: number): s
 }
 
 export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): BudgetRow {
-  const person = d.target?.kind === 'person';
+  const person = isOverride(d);
+  const all = targetsOf(d);
   // An agent's budget is one amount for that agent's own usage, so it works like a shared pool with no people.
   const agent = d.target?.kind === 'agent';
   const row: BudgetRow = {
     id: d.id,
     name: d.name.trim() || autoName(d),
     source: original?.source ?? (person ? 'override' : 'group'),
-    kind: original?.kind ?? (agent ? 'Agent' : person ? 'Person' : d.target?.id === 'g_everyone' ? 'Org-wide' : 'Group'),
-    appliesTo: targetName(d.target),
-    groupIds: d.target?.kind === 'group' ? [d.target.id] : [],
-    personIds: person && d.target ? [d.target.id] : [],
+    kind: original?.kind ?? (agent ? 'Agent' : person ? 'Person' : all.some(t => t.id === 'g_everyone') ? 'Org-wide' : 'Group'),
+    // The same "A, B" list the data gives a budget with several targets (data.ts).
+    appliesTo: agent || person ? targetName(d.target) : all.map(targetName).join(', '),
+    groupIds: all.filter(t => t.kind === 'group').map(t => t.id),
+    personIds: agent ? [] : all.filter(t => t.kind === 'person').map(t => t.id),
     ...(agent && d.target ? {agentIds: [d.target.id]} : {}),
     people: 0,
     type: person ? 'Per user' : agent ? 'Shared pool' : d.type,
@@ -116,8 +186,9 @@ export function toRow(d: Draft, list: BudgetRow[], original?: BudgetRow): Budget
     ranOutOn: original?.ranOutOn ?? null,
     alerts: d.alerts.map(a => ({
       at_percent: a.percent,
-      to: `${agent ? "the agent's owner" : alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`,
+      to: `${a.recipients?.length ? recipientsName(a.recipients, true) : agent ? "the agent's owner" : alertAudience(d)}${a.via === 'Email' ? ' by email' : ''}`,
       ...(a.message ? {message: a.message} : {}),
+      ...(a.recipients?.length ? {recipients: a.recipients} : {}),
     })),
     daily: original?.daily ?? [],
   };

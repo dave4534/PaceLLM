@@ -18,9 +18,8 @@ import {IconButton} from '@astryxdesign/core/IconButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
-import {Selector} from '@astryxdesign/core/Selector';
+import {CheckboxWithInfo} from '../CheckboxWithInfo';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
-import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 import {Breadcrumbs, BreadcrumbItem} from '@astryxdesign/core/Breadcrumbs';
 import {Popover} from '@astryxdesign/core/Popover';
@@ -28,15 +27,16 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {useToast} from '@astryxdesign/core/Toast';
 import {Spinner} from '@astryxdesign/core/Spinner';
-import {agentOwnerName, agents, firstName, groups, membersOf, people, type BudgetRow} from '@/lib/data';
+import {agents, firstName, groups, people, type BudgetRow} from '@/lib/data';
 import {impactOf} from '@/lib/engine';
 import {poss, tokens, usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
-import {alertAudience, autoName, fillMessage, presetsFor, savedDrafts, standardMessage, targetName, toRow, versionsOf, type AlertDef, type Draft} from '@/lib/draft';
+import {autoName, fillMessage, isOverride, presetsFor, recipientsName, recipientsOf, savedDrafts, standardMessage, targetName, targetsName, targetsOf, toRow, versionsOf, type AlertDef, type Draft, type Target} from '@/lib/draft';
 import type {BriefInfo} from '@/lib/brief';
 import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, ChevronDownIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
+import {PickTokenizer, agentItem, activePeople, groupItem, matches, personItem, type PickItem} from './pickers';
 import {ModeSwitch} from './BriefStep';
 import {BudgetImpact} from './BudgetImpact';
 import {AddAlertDialog} from './AddAlertDialog';
@@ -131,21 +131,31 @@ export function BudgetEditor({
   };
   const versions = useMemo(() => (original ? versionsOf(original) : []), [original]);
 
-  const person = draft.target?.kind === 'person';
+  const person = isOverride(draft);
   const agent = draft.target?.kind === 'agent';
+  const picked = targetsOf(draft);
   const isDefault = original?.source === 'default';
   const name = draft.nameEdited ? draft.name : autoName(draft);
-  const group = draft.target?.kind === 'group' ? draft.target.id : null;
+  // Presets come from one group's members, so they show only when Applies to holds a single group.
+  const group = draft.target?.kind === 'group' && !draft.more?.length ? draft.target.id : null;
   const presets = useMemo(() => (group && draft.type === 'Per user' ? presetsFor(group) : []), [group, draft.type]);
 
-  // A group has one budget of each type (Data model, decision 2).
+  // A group has one budget of each type (Data model, decision 2). With several people and groups picked,
+  // it is a duplicate only when a budget of the same type already applies to exactly the same set.
+  const sameSet = (b: BudgetRow) => {
+    const mine = new Set(picked.map(t => t.id));
+    const theirs = [...b.groupIds, ...b.personIds];
+    return theirs.length === mine.size && theirs.every(id => mine.has(id));
+  };
   const duplicate = agent
     ? (budgets.find(b => b.id !== draft.id && b.agentIds?.includes(draft.target!.id)) ?? null)
-    : !person && group
+    : group
       ? (budgets.find(
           b => b.id !== draft.id && b.source !== 'override' && b.type === draft.type && b.groupIds.includes(group),
         ) ?? null)
-      : null;
+      : !person && picked.length > 1
+        ? (budgets.find(b => b.id !== draft.id && b.source !== 'override' && b.type === draft.type && sameSet(b)) ?? null)
+        : null;
 
   const ready = Boolean(draft.target) && (draft.limit ?? 0) > 0;
   const {row, impact, after} = useMemo(() => {
@@ -178,41 +188,33 @@ export function BudgetEditor({
     return draft.hardCap !== original.hardCap;
   };
 
-  const targetOptions = useMemo(
-    () => [
-      {
-        type: 'section' as const,
-        title: 'Groups',
-        options: [...groups.values()].map(g => ({
-          value: `group:${g.id}`,
-          label: g.name,
-          icon: <EntityAvatar id={g.id} name={g.name} size={24} />,
-          description: `Group · ${membersOf(g.id).length.toLocaleString('en-US')} people`,
-        })),
+  // Applies to searches the whole organisation: every group, every active person and every agent.
+  // Before typing, it offers the groups, then the people an admin is likely to pick first.
+  // An agent's budget covers that agent alone, so agents and everyone else don't mix.
+  const hasPicked = Boolean(draft.target);
+  const targetSource = useMemo(
+    () => ({
+      search: (q: string) => {
+        if (agent) return [];
+        const all: PickItem[] = [
+          ...[...groups.keys()].map(groupItem),
+          ...activePeople().map(personItem),
+          ...(hasPicked ? [] : [...agents.keys()].map(agentItem)),
+        ];
+        return all.filter(i => matches(i.label, q));
       },
-      {
-        type: 'section' as const,
-        title: 'People',
-        options: suggestedPeople(budgets, initial.target?.kind === 'person' ? initial.target.id : undefined).map(id => ({
-          value: `person:${id}`,
-          label: people.get(id)!.name,
-          icon: <EntityAvatar id={id} name={people.get(id)!.name} size={24} />,
-          description: `Person · ${people.get(id)!.title}`,
-        })),
-      },
-      {
-        type: 'section' as const,
-        title: 'Agents',
-        options: [...agents.values()].map(a => ({
-          value: `agent:${a.id}`,
-          label: a.name,
-          icon: <EntityAvatar id={a.id} name={a.name} kind="agent" size={24} />,
-          description: `Agent · ${agentOwnerName(a.id) || 'No owner'}`,
-        })),
-      },
-    ],
-    [budgets, initial.target],
+      bootstrap: () =>
+        agent
+          ? []
+          : [
+              ...[...groups.keys()].map(groupItem),
+              ...suggestedPeople(budgets, initial.target?.kind === 'person' ? initial.target.id : undefined).map(personItem),
+              ...(hasPicked ? [] : [...agents.keys()].map(agentItem)),
+            ],
+    }),
+    [agent, hasPicked, budgets, initial.target],
   );
+  const pickedItems = picked.map(t => (t.kind === 'group' ? groupItem(t.id) : t.kind === 'person' ? personItem(t.id) : agentItem(t.id)));
 
   const submit = () => {
     if (blocked || !row || !impact) return;
@@ -259,17 +261,17 @@ export function BudgetEditor({
   const cut = shownAlert?.message ? -1 : shownText.indexOf('. ');
   const subject = cut > 0 ? shownText.slice(0, cut) : '';
   const body = cut > 0 ? shownText.slice(cut + 2) : shownText;
-  const recipient =
-    alertAudience(draft) === 'admins' ? 'Alex' : alertAudience(draft) === 'every member' ? 'every member' : person && draft.target ? firstName(draft.target.id) : 'each person';
+  const recipient = shownAlert ? recipientsName(recipientsOf(shownAlert, draft), true) : '';
 
   const primaryLabel = needsSignOff ? 'Submit request' : mode === 'edit' ? 'Save changes' : person ? 'Set override' : 'Create budget';
   // The main button stays off until the form can be saved, and this line says what is left.
   const missing = [errors.name && 'a name', errors.target && 'who it applies to', errors.limit && 'a monthly limit'].filter(Boolean) as string[];
   const missingList = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0];
+  const kindWord = agent ? '' : draft.type === 'Per user' ? 'per-user' : 'shared';
   const blockedReason = missing.length
     ? `To ${mode === 'edit' ? 'save' : person ? 'set this override' : 'create this budget'}, add ${missingList}.`
     : duplicate
-      ? `${targetName(draft.target)} already has a ${draft.type} budget. Edit that one instead.`
+      ? `${targetsName(draft)} already ${draft.more?.length ? 'have' : 'has'} a ${kindWord ? `${kindWord} ` : ''}budget. Edit that one instead.`
       : null;
 
   const openAlert = (editing?: AlertDef) => setAlertDialog(d => ({key: d.key + 1, isOpen: true, editing}));
@@ -287,12 +289,10 @@ export function BudgetEditor({
       before={budgets}
       after={after}
       original={original}
-      duplicate={duplicate}
       needsSignOff={needsSignOff}
       betterPreset={betterPreset}
       onUsePreset={amount => set({limit: amount})}
       onAddAlert={() => set({alerts: [...draft.alerts, {percent: 80, via: 'Slack DM'}]})}
-      onEditExisting={b => router.push(`/budgets/${b.id}/edit`)}
     />
   );
 
@@ -419,7 +419,18 @@ export function BudgetEditor({
         content={
           <LayoutContent padding={0} role="region" label="Budget form">
             <VStack gap={6} padding={6} paddingBlockStart={0}>
-              {brief && (
+              {/* A budget that already exists is a form error, not an impact, so it takes over the banner at the
+                  top of the form (Dave, 2026-12-06). The brief's banner comes back once it is fixed. */}
+              {duplicate ? (
+                <Banner
+                  status="warning"
+                  title={`${targetsName(draft)} already ${draft.more?.length ? 'have' : 'has'} a ${kindWord ? `${kindWord} ` : ''}budget`}
+                  description={`${duplicate.name} (${usd(duplicate.limitUsd)}${duplicate.type === 'Per user' ? ' each' : ''}). ${
+                    agent ? 'An agent can have one budget.' : 'Only one budget of each type can apply to the same people.'
+                  } Edit it, or change who this one applies to.`}
+                  endContent={<Button size="sm" label="Edit existing budget" onClick={() => router.push(`/budgets/${duplicate.id}/edit`)} />}
+                />
+              ) : brief && (
                 <Banner
                   status={brief.notFound ? 'warning' : 'info'}
                   icon={brief.notFound ? undefined : <Icon icon={SparkleIcon} />}
@@ -452,20 +463,24 @@ export function BudgetEditor({
                     status={touched.name && errors.name ? {type: 'error', message: errors.name} : undefined}
                   />
                   <VStack gap={1}>
-                    <Selector
+                    <PickTokenizer
                       label="Applies to"
-                      disabledMessage={isDefault ? 'Always applies to everyone.' : "Can't change after creation."}
-                      placeholder="Pick a group or a person"
-                      options={targetOptions}
-                      hasSearch
-                      searchPlaceholder="Search groups and people"
+                      placeholder={picked.length ? (agent ? '' : 'Add more') : 'Search people, groups and agents'}
+                      searchSource={targetSource}
+                      value={pickedItems}
+                      emptySearchText={agent ? "An agent's budget is for that agent alone." : 'No one by that name'}
                       isRequired
                       isDisabled={mode === 'edit'}
-                      value={draft.target ? `${draft.target.kind}:${draft.target.id}` : undefined}
-                      onChange={v => {
-                        if (!v) return;
-                        const [kind, id] = v.split(':') as ['group' | 'person' | 'agent', string];
-                        set({target: {kind, id}, ...(kind === 'person' ? {type: 'Per user' as const, hardCap: false} : kind === 'agent' ? {hardCap: false} : {})});
+                      disabledMessage={isDefault ? 'Always applies to everyone.' : "Can't change after creation."}
+                      onChange={items => {
+                        const ts: Target[] = items.map(i => ({kind: i.auxiliaryData!.kind as Target['kind'], id: i.auxiliaryData!.ref}));
+                        const [first, ...rest] = ts;
+                        const one = ts.length === 1;
+                        set({
+                          target: first ?? null,
+                          more: rest,
+                          ...(one && first.kind === 'person' ? {type: 'Per user' as const, hardCap: false} : first?.kind === 'agent' ? {hardCap: false} : {}),
+                        });
                       }}
                     />
                     {fromBrief(brief?.reasons.target)}
@@ -560,9 +575,11 @@ export function BudgetEditor({
                 </VStack>
 
                 {!person && !agent && draft.type === 'Per user' && !isDefault && (
-                  <CheckboxInput
+                  // Eyal didn't follow what a hard cap does (2026-12-06), so an info button beside it explains it in two lines.
+                  <CheckboxWithInfo
                     label="Make this a hard cap"
-                    description="Only an override can raise it."
+                    description="No other group budget can raise it."
+                    info="Holds even if another group gives more. Only an override can raise it."
                     value={draft.hardCap}
                     onChange={v => set({hardCap: v, ...(v ? {action: 'Block' as const} : {})})}
                   />
@@ -611,7 +628,7 @@ export function BudgetEditor({
                         <Item
                           startContent={<Icon icon={BellIcon} color="secondary" />}
                           label={`Alert at ${a.percent}%`}
-                          description={`${a.via} · ${a.message ? 'Custom message' : 'Standard message'}`}
+                          description={`${a.via} to ${recipientsName(recipientsOf(a, draft), true)} · ${a.message ? 'Custom message' : 'Standard message'}`}
                           endContent={
                             <HStack gap={1}>
                               <IconButton
@@ -717,6 +734,8 @@ export function BudgetEditor({
         taken={draft.alerts.map(a => a.percent).filter(p => p !== alertDialog.editing?.percent)}
         standard={standard}
         initial={alertDialog.editing}
+        draft={draft}
+        suggested={suggestedPeople(budgets)}
       />
       <DeleteRequestDialog
         key={`delete-${deleteDialog.key}`}
@@ -737,3 +756,4 @@ function TwoColumns({children}: {children: ReactNode}) {
     </Grid>
   );
 }
+

@@ -1,8 +1,8 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
+import {Layout, LayoutHeader, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Grid} from '@astryxdesign/core/Grid';
@@ -64,6 +64,31 @@ export function BriefStep({
     onDraft(brief, result);
   };
 
+  // Pinned only when the screen is tall enough to keep the brief box clear above them (760 px or more).
+  const [isTall, setTall] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-height: 760px)');
+    const on = () => setTall(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const suggestionBlock = (
+            <VStack hAlign="center" width="100%" padding={isTall ? 6 : 0} paddingBlockStart={0}>
+              <VStack gap={4} width="100%" maxWidth={1200}>
+                <VStack gap={0.5}>
+                  <Heading level={2}>Suggested budgets</Heading>
+                  <Text color="secondary">Based on recent activity</Text>
+                </VStack>
+                <Grid columns={{minWidth: 200, max: 4}} gap={6}>
+                  {suggestions.map(s => (
+                    <BudgetSuggestionCard key={s.id} suggestion={s} onUse={onSuggestion} />
+                  ))}
+                </Grid>
+              </VStack>
+            </VStack>
+  );
+
   return (
     <Layout
       header={
@@ -117,22 +142,18 @@ export function BriefStep({
               </VStack>
             </VStack>
 
-            {suggestions.length > 0 && (
-              // 100 px more space above the cards than the page's 40 px gap (Dave, 2026-12-02): 140 px in all.
-              <VStack gap={4} width="100%" maxWidth={1200} style={{marginBlockStart: 'calc(var(--spacing-5) * 5)'}}>
-                <VStack gap={0.5}>
-                  <Heading level={2}>Suggested budgets</Heading>
-                  <Text color="secondary">Based on recent activity</Text>
-                </VStack>
-                <Grid columns={{minWidth: 260, max: 4}} gap={6}>
-                  {suggestions.map(s => (
-                    <BudgetSuggestionCard key={s.id} suggestion={s} onUse={onSuggestion} />
-                  ))}
-                </Grid>
-              </VStack>
-            )}
+            {/* On a short screen there isn't room to pin them, so they sit under the brief and scroll with it. */}
+            {suggestions.length > 0 && !isTall && suggestionBlock}
           </VStack>
         </LayoutContent>
+      }
+      // Suggested budgets stay put, 24 px from the bottom of the screen, while the brief above scrolls (Dave, 2026-12-07).
+      footer={
+        suggestions.length > 0 && isTall ? (
+          <LayoutFooter padding={0} label="Suggested budgets">
+            {suggestionBlock}
+          </LayoutFooter>
+        ) : undefined
       }
     />
   );
