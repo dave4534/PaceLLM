@@ -7,7 +7,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {StackItem} from '@astryxdesign/core/Layout';
 import {Text} from '@astryxdesign/core/Text';
-import {Button} from '@astryxdesign/core/Button';
+import {Link} from '@astryxdesign/core/Link';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Card} from '@astryxdesign/core/Card';
 import {List} from '@astryxdesign/core/List';
@@ -35,6 +35,7 @@ import {useUi} from '@/lib/ui';
 import {BudgetsIcon, MoreIcon, ViewIcon, EditIcon, DeleteIcon} from '../icons';
 import {KindMark} from './parts';
 import {UsageCell} from '@/components/UsageCell';
+import {StatusChip} from '@/components/StatusChip';
 import {EntityAvatar} from '@/components/EntityAvatar';
 import {SortSelector} from '@/components/SortSelector';
 import {sortBudgets} from '@/lib/sorts';
@@ -95,11 +96,22 @@ export function ActiveTab({
       renderCell: b => (
         <HStack gap={3} vAlign="center">
           <KindMark budget={b} />
-          <HStack gap={2} vAlign="center" wrap="wrap">
-            <Button variant="ghost" size="sm" label={b.name} tooltip="View budget" onClick={() => open(b)} />
-            {b.source === 'default' && <Token size="sm" label="Default" />}
-            {b.hardCap && <Token size="sm" label="Hard cap" />}
-          </HStack>
+          <VStack gap={0} hAlign="start">
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              {/* A link, not a ghost button, so the name lines up with the member count under it (as on Groups). */}
+              <Link isStandalone color="primary" weight="medium" tooltip="View budget" onClick={() => open(b)}>
+                {b.name}
+              </Link>
+              {b.source === 'default' && <Token size="sm" label="Default" />}
+              {b.hardCap && <Token size="sm" label="Hard cap" />}
+            </HStack>
+            {/* Member count for a group or the whole org (Dave, 2026-12-07). One person's budget needs none. */}
+            {(b.kind === 'Group' || b.kind === 'Org-wide') && (
+              <Text type="supporting" color="secondary" hasTabularNumbers>
+                {b.people.toLocaleString('en-US')} {b.people === 1 ? 'member' : 'members'}
+              </Text>
+            )}
+          </VStack>
         </HStack>
       ),
     },
@@ -117,14 +129,6 @@ export function ActiveTab({
       ),
     },
     {
-      key: 'consumedPercent',
-      header: 'Consumed',
-      width: proportional(1.6, {minWidth: 200}),
-      renderCell: b => (
-        <UsageCell name={b.name} percent={b.consumedPercent} />
-      ),
-    },
-    {
       key: 'limitUsd',
       header: 'Limit',
       width: proportional(0.8, {minWidth: 76}),
@@ -134,6 +138,20 @@ export function ActiveTab({
           {b.type === 'Per user' && b.people > 1 ? ' each' : ''}
         </Text>
       ),
+    },
+    {
+      key: 'consumedPercent',
+      header: 'Consumed',
+      width: proportional(1.6, {minWidth: 200}),
+      renderCell: b => (
+        <UsageCell name={b.name} percent={b.consumedPercent} />
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: proportional(0.9, {minWidth: 150}),
+      renderCell: b => <StatusChip status={b.status} />,
     },
     {
       key: 'id',
