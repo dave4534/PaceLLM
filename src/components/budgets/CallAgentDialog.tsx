@@ -58,17 +58,16 @@ export function CallAgentDialog({count, isOpen, onClose}: {count: number; isOpen
     if (res.ok) onClose();
   };
 
-  const decisions = count === 1 ? '1 decision' : `${count} decisions`;
   return (
     <Dialog isOpen={isOpen} onOpenChange={open => !open && onClose()} width={520} purpose="form">
       <Layout
-        header={<DialogHeader title="Call agent" onOpenChange={() => onClose()} />}
+        header={<DialogHeader title="Get a call from the budget agent" onOpenChange={() => onClose()} />}
         content={
           <LayoutContent>
             <VStack gap={4}>
               <Text color="secondary">
-                The budget agent calls you and goes through your {decisions} one by one. You approve, decline or snooze each by voice, and it
-                shows here.
+                The budget agent calls you about your {count === 1 ? '1 open request' : `${count} open requests`}. Approve, decline or snooze
+                each by voice, or ask about any request.
               </Text>
               <TextInput
                 label="Your phone number"
