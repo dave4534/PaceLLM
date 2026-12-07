@@ -26,7 +26,7 @@ export default function PeoplePage() {
           <LayoutHeader padding={6} paddingBlockEnd={4}>
             <VStack gap={1}>
               <Heading level={1}>Users & groups</Heading>
-              <Text color="secondary">Who has which budget, after every rule · Amounts in USD</Text>
+              <Text color="secondary">Who has which budget, after every rule</Text>
             </VStack>
           </LayoutHeader>
         }

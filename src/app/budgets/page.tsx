@@ -55,7 +55,7 @@ export default function BudgetsPage() {
             <HStack hAlign="between" vAlign="start" gap={4}>
               <VStack gap={1}>
                 <Heading level={1}>Budgets</Heading>
-                <Text color="secondary">{budgets.length} budgets · All reset Dec 1 · Amounts in USD</Text>
+                <Text color="secondary">{budgets.length} budgets · All reset Dec 1</Text>
               </VStack>
               <HStack gap={2} vAlign="center">
                 <HeaderSearch />

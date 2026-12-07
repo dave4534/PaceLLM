@@ -32,7 +32,7 @@ export default function RequestsPage() {
             <HStack hAlign="between" vAlign="start" gap={3}>
               <VStack gap={1}>
                 <Heading level={1}>Requests</Heading>
-                <Text color="secondary">Budget requests the agent couldn’t decide alone · Amounts in USD</Text>
+                <Text color="secondary">Budget requests the agent couldn’t decide alone</Text>
               </VStack>
               <RequestActions count={review.length} />
             </HStack>
