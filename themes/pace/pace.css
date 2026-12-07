@@ -699,7 +699,10 @@
   }
 
   .astryx-tokenizer {
-    padding-block: 2px;
+    padding-block: 4px;
+    padding-inline-start: 4px;
+    column-gap: 4px;
+    row-gap: 4px;
   }
 
   .astryx-metadata-list-item {

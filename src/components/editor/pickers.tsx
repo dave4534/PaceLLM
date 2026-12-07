@@ -1,6 +1,8 @@
 'use client';
 
+import type {ComponentProps} from 'react';
 import {Item} from '@astryxdesign/core/Item';
+import {Tokenizer} from '@astryxdesign/core/Tokenizer';
 import type {SearchableItem} from '@astryxdesign/core/Typeahead';
 import {agentOwnerName, agents, groups, membersOf, people} from '@/lib/data';
 import type {Target} from '@/lib/draft';
@@ -43,3 +45,10 @@ export function PickRow({item}: {item: PickItem}) {
   );
 }
 
+
+// The one Tokenizer every picker in the product uses (Applies to, alert Recipients). It shows its choices on focus,
+// with an avatar left of each name. Spacing around the chips lives in the theme (`tokenizer`), so every instance matches.
+// `npm run check` fails if a screen imports Astryx's Tokenizer directly.
+export function PickTokenizer(props: Omit<ComponentProps<typeof Tokenizer<PickItem>>, 'renderItem' | 'hasEntriesOnFocus' | 'minQueryLength'>) {
+  return <Tokenizer<PickItem> hasEntriesOnFocus minQueryLength={0} maxMenuItems={12} emptySearchText="No one by that name" {...props} renderItem={item => <PickRow item={item} />} />;
+}

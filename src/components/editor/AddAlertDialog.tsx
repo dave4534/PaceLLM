@@ -10,11 +10,10 @@ import {Button} from '@astryxdesign/core/Button';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {TextArea} from '@astryxdesign/core/TextArea';
-import {Tokenizer} from '@astryxdesign/core/Tokenizer';
 import {groups} from '@/lib/data';
 import {usd} from '@/lib/format';
 import {RECIPIENT_ROLES, isOverride, recipientsOf, type AlertDef, type Draft} from '@/lib/draft';
-import {PickRow, activePeople, groupItem, matches, personItem, type PickItem} from './pickers';
+import {PickTokenizer, activePeople, groupItem, matches, personItem, type PickItem} from './pickers';
 
 // The roles that make sense for this budget: each person for a per-user budget, every member for a shared one,
 // the owner for an agent's, and budget admins always.
@@ -110,7 +109,7 @@ export function AddAlertDialog({
                 description={limit && percent ? `= ${usd((limit * percent) / 100)} of ${usd(limit)}` : 'A number from 1 to 999.'}
                 status={left.percent && errors.percent ? {type: 'error', message: errors.percent} : undefined}
               />
-              <Tokenizer<PickItem>
+              <PickTokenizer
                 label="Recipients"
                 placeholder={recipients.length ? 'Add more' : 'Search people and groups'}
                 searchSource={recipientSource}
@@ -120,10 +119,6 @@ export function AddAlertDialog({
                   setLeft(l => ({...l, recipients: true}));
                 }}
                 onBlur={() => setLeft(l => ({...l, recipients: true}))}
-                hasEntriesOnFocus
-                minQueryLength={0}
-                renderItem={item => <PickRow item={item} />}
-                emptySearchText="No one by that name"
                 isRequired
                 description="Who gets this alert."
                 status={left.recipients && errors.recipients ? {type: 'error', message: errors.recipients} : undefined}

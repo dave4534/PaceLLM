@@ -575,7 +575,10 @@ export const paceTheme = {
     },
     "tokenizer": {
       "base": {
-        "paddingBlock": "2px"
+        "paddingBlock": "4px",
+        "paddingInlineStart": "4px",
+        "columnGap": "4px",
+        "rowGap": "4px"
       }
     },
     "metadata-list-item": {

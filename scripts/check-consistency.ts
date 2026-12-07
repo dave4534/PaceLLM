@@ -63,6 +63,8 @@ for (const file of files(join(root, 'src'))) {
   for (const m of text.matchAll(/<Badge\b[^>]*label=(["'][^"']*["']|\{[^}]*\})/g)) {
     if (/^["']/.test(m[1]) && !/^["']\d+["']$/.test(m[1])) fail('Chip', `${rel}: a Badge holds words (${m[1]}). Use a Token for a chip`);
   }
+  // Rule 5: one Tokenizer for the whole product (Dave, 2026-12-07). Screens use PickTokenizer from pickers.tsx.
+  if (!/editor\/pickers\.tsx$/.test(rel) && /from '@astryxdesign\/core\/Tokenizer'/.test(text)) fail('Tokenizer', `${rel}: uses Astryx's Tokenizer directly. Use PickTokenizer`);
   if (/from '@astryxdesign\/core\/(Tag|Chip|Pill|Lozenge)'/.test(text)) fail('Chip', `${rel}: a chip that is not Astryx's Token`);
 }
 

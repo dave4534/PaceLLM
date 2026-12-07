@@ -18,7 +18,6 @@ import {IconButton} from '@astryxdesign/core/IconButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
-import {Tokenizer} from '@astryxdesign/core/Tokenizer';
 import {InfoTip} from '@astryxdesign/core/InfoTip';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
@@ -38,7 +37,7 @@ import type {BriefInfo} from '@/lib/brief';
 import {BellIcon, CheckIcon, CloseIcon, EditIcon, DeleteIcon, HistoryIcon, ChevronDownIcon, MoreIcon, PlusIcon, SlackIcon, SparkleIcon} from '../icons';
 import {EntityAvatar} from '../EntityAvatar';
 import {FormSection} from './FormSection';
-import {PickRow, agentItem, activePeople, groupItem, matches, personItem, type PickItem} from './pickers';
+import {PickTokenizer, agentItem, activePeople, groupItem, matches, personItem, type PickItem} from './pickers';
 import {ModeSwitch} from './BriefStep';
 import {BudgetImpact} from './BudgetImpact';
 import {AddAlertDialog} from './AddAlertDialog';
@@ -465,15 +464,11 @@ export function BudgetEditor({
                     status={touched.name && errors.name ? {type: 'error', message: errors.name} : undefined}
                   />
                   <VStack gap={1}>
-                    <Tokenizer<PickItem>
+                    <PickTokenizer
                       label="Applies to"
                       placeholder={picked.length ? (agent ? '' : 'Add more') : 'Search people, groups and agents'}
                       searchSource={targetSource}
                       value={pickedItems}
-                      hasEntriesOnFocus
-                      minQueryLength={0}
-                      maxMenuItems={12}
-                      renderItem={item => <PickRow item={item} />}
                       emptySearchText={agent ? "An agent's budget is for that agent alone." : 'No one by that name'}
                       isRequired
                       isDisabled={mode === 'edit'}
