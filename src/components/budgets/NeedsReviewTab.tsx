@@ -27,7 +27,7 @@ import {
   SlackIcon,
   SnoozeIcon,
   ReviewAllIcon,
-  SparkleIcon,
+  RuleIcon,
   ViewIcon,
   WarningIcon,
 } from '../icons';
@@ -35,6 +35,7 @@ import {ChipIcon} from '../chip';
 import {SortSelector} from '@/components/SortSelector';
 import {sortRequests} from '@/lib/sorts';
 import {useUi} from '@/lib/ui';
+import {useIsNarrow} from '@/lib/narrow';
 import {useState} from 'react';
 import {CallAgentDialog} from './CallAgentDialog';
 import {approvedText} from '@/lib/phone-call';
@@ -91,6 +92,7 @@ export function NeedsReviewTab({
   const toast = useToast();
   const {budgets} = useBudgets();
   const ui = useUi();
+  const isNarrow = useIsNarrow();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('All');
   const [impact, setImpact] = useState('All');
@@ -145,7 +147,10 @@ export function NeedsReviewTab({
                 {` • ${kindLabel[r.type]}`}
               </Text>
             </HStack>
-            <Text weight="semibold">{question(r)}</Text>
+            {/* Italic (Dave, 2026-12-07): Astryx Text has no italic option, so the question sits in an em. */}
+            <Text weight="semibold">
+              <em>{question(r)}</em>
+            </Text>
           </VStack>
         );
       },
@@ -154,7 +159,7 @@ export function NeedsReviewTab({
       key: 'why',
       header: 'Why it needs you',
       width: pixel(200),
-      renderCell: r => <Token size="sm" label={escalationTag(r)} />,
+      renderCell: r => <Text>{escalationTag(r)}</Text>,
     },
     {
       key: 'impact',
@@ -181,23 +186,27 @@ export function NeedsReviewTab({
       header: 'Agent suggests',
       width: pixel(190),
       renderCell: r => (
-        <Token size="sm" color="blue" icon={<ChipIcon icon={SparkleIcon} />} label={recommend(r, budgets).pick} />
+        <Token size="sm" color="blue" icon={<ChipIcon icon={RuleIcon} />} label={recommend(r, budgets).pick} />
       ),
     },
     {
       key: 'id',
       header: '',
-      width: pixel(200),
+      width: pixel(isNarrow ? 176 : 200),
       renderCell: r => {
         const who = firstName(r.requester);
+        const slack = () => toast({body: `Opened a Slack thread with ${who}.`});
         return (
           <HStack gap={2} vAlign="center" hAlign="end">
-            <Button
-              label={`Follow up with ${who} on Slack`}
-              isIconOnly
-              icon={<Icon icon={SlackIcon} />}
-              onClick={() => toast({body: `Opened a Slack thread with ${who}.`})}
-            />
+            {/* Under 1280 px the Slack button moves into the menu, so the row fits (Dave, 2026-12-07). */}
+            {!isNarrow && (
+              <Button
+                label={`Follow up with ${who} on Slack`}
+                isIconOnly
+                icon={<Icon icon={SlackIcon} />}
+                onClick={slack}
+              />
+            )}
             <Button
               variant="approve"
               label="Approve"
@@ -212,6 +221,7 @@ export function NeedsReviewTab({
               variant="secondary"
               alignment="end"
               items={[
+                ...(isNarrow ? [{label: `Follow up with ${who} on Slack`, icon: <Icon icon={SlackIcon} />, onClick: slack}] : []),
                 {
                   label: 'Approve a different amount',
                   icon: <Icon icon={AmountIcon} />,
