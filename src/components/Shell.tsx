@@ -72,8 +72,8 @@ function ShellFrame({children}: {children: ReactNode}) {
         <SideNav
           header={
             // The full logo (Dave, 2026-12-01), 22 px tall (80% of the first 28); its top lines up with the top of the page header buttons (24 px down), linking to the Overview.
-            // Search sits under the logo (Dave, 2026-12-07): 20 px below it and 16 px above the Gateway section.
-            // The nav adds 20 px of its own above the "Gateway" label; pulling up 4 px leaves the 16 px Dave asked for.
+            // Search sits under the logo (Dave, 2026-12-07): 20 px below it and 16 px above the first section.
+            // The nav adds 20 px of its own above the first section label; pulling up 4 px leaves the 16 px Dave asked for.
             <VStack gap={5} paddingBlockStart={4} style={{marginBlockEnd: 'calc(-1 * var(--spacing-1))'}}>
               <HStack paddingInline={2} vAlign="center">
                 <Link href="/" label="PaceLLM, reload on Overview" color="primary" onClick={reloadHome}>
@@ -97,7 +97,8 @@ function ShellFrame({children}: {children: ReactNode}) {
               </HStack>
             </VStack>
           }>
-          <SideNavSection title="Gateway">
+          {/* Grouped by what the admin does there (Dave, 2026-12-07): spend, then the gateway's own setup. */}
+          <SideNavSection title="Spend">
             <SideNavItem label="Overview" href="/" isSelected={onOverview} onClick={ui.closePanels} icon={<Icon icon={nav.overview.icon} />} selectedIcon={<Icon icon={nav.overview.selected} />} />
             <SideNavItem label="Budgets" href="/budgets" isSelected={onBudgets} icon={<Icon icon={nav.budgets.icon} />} selectedIcon={<Icon icon={nav.budgets.selected} />} onClick={ui.closePanels} />
             <SideNavItem
@@ -110,11 +111,11 @@ function ShellFrame({children}: {children: ReactNode}) {
               onClick={ui.closePanels}
             />
             <SideNavItem label="Users & groups" href="/people" isSelected={onPeople} icon={<Icon icon={nav.people.icon} />} selectedIcon={<Icon icon={nav.people.selected} />} onClick={ui.closePanels} />
+          </SideNavSection>
+          <SideNavSection title="Configure">
             <SideNavItem label="Models" icon={<Icon icon={nav.models.icon} />} selectedIcon={<Icon icon={nav.models.selected} />} onClick={noop} />
             <SideNavItem label="Providers" icon={<Icon icon={nav.providers.icon} />} selectedIcon={<Icon icon={nav.providers.selected} />} onClick={noop} />
             <SideNavItem label="Logs" icon={<Icon icon={nav.logs.icon} />} selectedIcon={<Icon icon={nav.logs.selected} />} onClick={noop} />
-          </SideNavSection>
-          <SideNavSection title="Access">
             <SideNavItem label="API keys" icon={<Icon icon={nav.keys.icon} />} selectedIcon={<Icon icon={nav.keys.selected} />} onClick={noop} />
           </SideNavSection>
         </SideNav>
