@@ -211,8 +211,11 @@ export const walkthroughSteps: WalkthroughStep<PlaceId>[] = [
   {
     title: 'Thank you',
     body: [
-      'Thanks for joining me on this journey! I hope you have a great {timeOfDay}, and I really look forward to hearing any thoughts or feedback :)',
-      {gif: '/walkthrough/carlton.gif', alt: 'Carlton dancing', width: 70, height: 100},
+      {
+        text: 'Thanks for joining me on this journey! I hope you have a great {timeOfDay}, and I really look forward to hearing any thoughts or feedback :)',
+        gif: '/walkthrough/carlton.gif',
+        alt: 'Carlton dancing',
+      },
     ],
   },
 ];
