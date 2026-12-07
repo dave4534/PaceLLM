@@ -224,9 +224,13 @@ span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#)
   min-height: 0;
 }
 .pace-wt-panel > * > * { flex: 1 1 auto; min-height: 0; }
-/* The Carlton dance on the last step, at its own size. Reduced motion is left to the browser's GIF handling. */
+/* The Carlton dance on the last step: as tall as a line of text, 32 px right of the smiley (Dave, 2026-12-07). */
 .pace-wt-gif {
-  display: block;
+  display: inline-block;
+  height: 1lh;
+  width: auto;
+  margin-left: 32px;
+  vertical-align: bottom;
 }
 .pace-wt-scroll {
   flex: 1 1 auto;
