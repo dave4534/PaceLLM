@@ -92,7 +92,8 @@ export function ActiveTab({
     {
       key: 'name',
       header: 'Name',
-      width: proportional(2.5, {minWidth: 240}),
+      // No Applies to column (Dave, 2026-12-08): the name already says who a budget is for.
+      width: proportional(1.8, {minWidth: 240}),
       renderCell: b => (
         <HStack gap={3} vAlign="center">
           <KindMark budget={b} />
@@ -113,19 +114,6 @@ export function ActiveTab({
             )}
           </VStack>
         </HStack>
-      ),
-    },
-    {
-      key: 'appliesTo',
-      header: 'Applies to',
-      width: proportional(1.05, {minWidth: 100}),
-      renderCell: b => (
-        <VStack gap={0}>
-          <Text maxLines={1}>{b.appliesTo}</Text>
-          <Text type="supporting" color="secondary">
-            {b.people === 1 ? '1 person' : `${b.people.toLocaleString('en-US')} people`}
-          </Text>
-        </VStack>
       ),
     },
     {

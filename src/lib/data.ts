@@ -111,7 +111,7 @@ for (const m of memberships) {
 const groupMonths = new Map(
   (summaryGroupsJson as {group: string; consumed_usd_by_month: Record<string, number>}[]).map(g => [g.group, g.consumed_usd_by_month]),
 );
-export function groupConsumed(groupId: string, month: '2026-10' | '2026-11'): number {
+export function groupConsumed(groupId: string, month: '2026-08' | '2026-09' | '2026-10' | '2026-11'): number {
   return groupMonths.get(groupId)?.[month] ?? 0;
 }
 // Groups that still exist (Hackathon was deleted on Nov 18).

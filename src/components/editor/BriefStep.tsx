@@ -112,7 +112,8 @@ export function BriefStep({
       }
       content={
         <LayoutContent padding={6}>
-          <VStack gap={10} hAlign="center" paddingBlockStart={8} paddingBlockEnd={6}>
+          {/* The brief sits centred between the AI brief toggle and Suggested budgets (Dave, 2026-12-08). */}
+          <VStack gap={10} hAlign="center" vAlign={isTall ? 'center' : 'start'} minHeight="100%" paddingBlockStart={isTall ? 0 : 8} paddingBlockEnd={isTall ? 0 : 6}>
             <VStack gap={5} hAlign="center" width="100%" maxWidth={720}>
               <VStack gap={2} hAlign="center">
                 <Heading level={2} type="display-2">

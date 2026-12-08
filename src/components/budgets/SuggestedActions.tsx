@@ -11,7 +11,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Token} from '@astryxdesign/core/Token';
-import {groups, leftCompany, people, requests, type BudgetRow} from '@/lib/data';
+import {groupConsumed, groups, leftCompany, people, requests, type BudgetRow} from '@/lib/data';
 import {useBudgets} from '@/lib/store';
 import {useAgentRules, type AgentRules, type SuggestedRule} from '@/lib/agent-rules';
 import {usd} from '@/lib/format';
@@ -97,6 +97,7 @@ export function SuggestionCard({
 //  1. Small asks Alex keeps approving by hand: suggest an agent rule so the agent approves them alone.
 //  2. People who left but still hold limits: suggest an agent rule to clean up after people leave.
 //  3. A group budget that sits mostly unused: suggest lowering it.
+//  4. A shared pool over its limit every month: suggest raising it.
 export function suggestionsFrom(
   rows: BudgetRow[],
   onOpen: (b: BudgetRow) => void,
@@ -154,7 +155,27 @@ export function suggestionsFrom(
 
   // Most serious first.
   const rank: Record<Level, number> = {critical: 0, warning: 1, info: 2};
-  return out.sort((a, z) => rank[a.level] - rank[z.level]).slice(0, MAX_SUGGESTIONS);
+  out.sort((a, z) => rank[a.level] - rank[z.level]);
+
+  // 4. A shared pool over its limit month after month (Dave, 2026-12-08: the fourth card, on the right).
+  // One month over is news; every month over says the limit is set too low for how the group works.
+  const months = ['2026-08', '2026-09', '2026-10', '2026-11'] as const;
+  const hot = rows
+    .filter(b => b.kind === 'Group' && b.type === 'Shared pool' && b.groupIds.length === 1)
+    .map(b => ({b, pct: months.map(m => Math.floor((groupConsumed(b.groupIds[0], m) / b.limitUsd) * 100))}))
+    .filter(x => x.pct.every(p => p >= 100))
+    .sort((a, z) => Math.min(...z.pct) - Math.min(...a.pct));
+  for (const {b, pct} of hot.slice(0, 1)) {
+    out.push({
+      id: `raise-${b.id}`,
+      level: 'warning',
+      title: cta('Raise', b),
+      body: `Over its limit ${pct.length} months running, ${Math.min(...pct)}% to ${Math.max(...pct)}% consumed.`,
+      primary: 'Review',
+      onPrimary: () => onOpen(b),
+    });
+  }
+  return out.slice(0, MAX_SUGGESTIONS);
 }
 
 // The agent rules a suggestion can lead to, opened in the Agent rules window. Once a rule is on, its card goes.
