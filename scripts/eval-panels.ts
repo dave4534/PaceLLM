@@ -13,7 +13,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium, type Page} from 'playwright';
 import {alertSentTo, budgets, people, personName, personSummaries, type BudgetRow} from '../src/lib/data';
-import {viewPerson} from '../src/lib/engine';
+import {leftToSpend, viewPerson} from '../src/lib/engine';
 import {limitSource, unusableLeft} from '../src/lib/explain';
 import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
@@ -158,7 +158,10 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
   if (!text.includes(source)) problems.push(`effective budget doesn't say where it comes from: "${source}"`);
   const stuck = unusableLeft(id, v, v.budget);
   if (stuck && !text.includes(stuck)) problems.push(`blocked by a shared pool, but doesn't say "${stuck}"`);
-  if (stuck && /consumed · \$[\d,]+ left/.test(text)) problems.push('says "$X left" while a shared pool blocks the person');
+  // The card leads with what the person can really spend (option A, Dave 2026-12-08), and a pool that sets it has its own bar.
+  const spend = leftToSpend(v);
+  if (!new RegExp(`\\${usd(spend.usd)}\\s+left to spend this month`).test(text)) problems.push(`doesn't lead with "${usd(spend.usd)} left to spend this month"`);
+  if (spend.by && spend.by.id !== v.budget.id && !text.includes(`${usd(spend.by.consumedUsd)} of ${usd(spend.by.limitUsd)} consumed`)) problems.push(`no bar for ${spend.by.name}, which sets what is left to spend`);
   problems.push(...(await chartProblems(page, personConsumption(id, budgets))));
   const headings = await page.evaluate(() => [...document.querySelectorAll('.pace-side-panel h2')].map(h => h.textContent?.trim() ?? ''));
   for (const want of ['Consumption', 'Effective budget', 'Per-user limit']) if (!headings.includes(want)) problems.push(`no "${want}" section heading`);

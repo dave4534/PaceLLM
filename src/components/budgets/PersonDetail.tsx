@@ -14,7 +14,7 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {Table, pixel, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {useToast} from '@astryxdesign/core/Toast';
 import {alertSentTo, firstName, people, personName, type BudgetRow} from '@/lib/data';
-import {viewPerson} from '@/lib/engine';
+import {leftToSpend, viewPerson} from '@/lib/engine';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {personConsumption} from '@/lib/forecast';
@@ -122,6 +122,9 @@ export function PersonDetail({
   ];
   const source = limitSource(personId, s, eff);
   const stuck = unusableLeft(personId, s, eff);
+  // The shared pool that leaves less to spend than the per-user limit, if any: it gets its own bar in the card.
+  const spend = leftToSpend(s);
+  const pool = spend.by && spend.by.id !== eff.id ? spend.by : null;
 
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
@@ -226,23 +229,39 @@ export function PersonDetail({
                       </HStack>
                     </Card>
                   )}
+                  {/* What the person can really spend, first (Dave, 2026-12-08, option A): the tightest of the money
+                      left on the per-user limit and on every shared pool that blocks. Below it, the limit or limits that set it. */}
                   <HStack gap={2} vAlign="center" wrap="wrap">
                     <Text type="display-3" hasTabularNumbers>
-                      {usd(eff.limitUsd)}
+                      {usd(spend.usd)}
                     </Text>
-                    <Text color="secondary">
-                      per month (≈ {tokens(eff.limitUsd)} tokens) · {action}
-                    </Text>
+                    <Text color="secondary">left to spend this month</Text>
                   </HStack>
-                  {/* Where the amount comes from (Dave, 2026-12-08). */}
-                  <Text color="secondary">{source}</Text>
+                  {stuck && <Text>{stuck}</Text>}
+                  <VStack gap={1}>
+                    <Text weight="semibold">
+                      Per-user limit: {usd(eff.limitUsd)} per month (≈ {tokens(eff.limitUsd)} tokens) · {action}
+                    </Text>
+                    {/* Where the amount comes from (Dave, 2026-12-08). */}
+                    <Text color="secondary">{source}</Text>
+                  </VStack>
                   <Consumed
                     name={`${name}'s effective budget`}
                     percent={s.consumedPercent}
-                    // When a shared pool blocks the person, the money left can't be used: say so instead of "$28 left".
-                    caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${stuck ? '' : `${usd(left)} left · `}Resets Dec 1`}
+                    caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
                   />
-                  {stuck && <Text>{stuck}</Text>}
+                  {pool && (
+                    <>
+                      <Text weight="semibold">
+                        {pool.name}: {usd(pool.limitUsd)} for {pool.people.toLocaleString('en-US')} people · {pool.action}
+                      </Text>
+                      <Consumed
+                        name={pool.name}
+                        percent={pool.consumedPercent}
+                        caption={`${usd(pool.consumedUsd)} of ${usd(pool.limitUsd)} consumed · ${usd(Math.max(pool.limitUsd - pool.consumedUsd, 0))} left · Resets Dec 1`}
+                      />
+                    </>
+                  )}
                 </VStack>
               </Card>
 

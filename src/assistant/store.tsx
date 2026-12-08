@@ -19,7 +19,7 @@ import {
   topConsumers,
   type BudgetRow,
 } from '@/lib/data';
-import {impactOf, viewPerson} from '@/lib/engine';
+import {impactOf, leftToSpend, viewPerson} from '@/lib/engine';
 import {budgetDecember, limitAdvice, personDecember} from '@/lib/forecast';
 import {explain} from '@/lib/explain';
 import {usd} from '@/lib/format';
@@ -309,6 +309,11 @@ export function AssistantProvider({children}: {children: ReactNode}) {
           why: explain(id, v, v.budget),
           replaced: v.replaced.map(b => `${b.name} ${usd(b.limitUsd)}`),
           consumed: `${usd(v.consumedUsd)} of ${usd(v.budget.limitUsd)} (${v.consumedPercent}%)`,
+          // Same number the person's panel and the Users table lead with (Dave, 2026-12-08).
+          leftToSpend: (() => {
+            const sp = leftToSpend(v);
+            return `${usd(sp.usd)}${sp.by && sp.by.id !== v.budget.id ? `, set by ${sp.by.name}` : ''}`;
+          })(),
           status: v.status,
           sharedBudgets: v.shared.map(b => `${b.name}: ${usd(b.consumedUsd)} of ${usd(b.limitUsd)}, ${b.status}, ${b.action}`),
           blockedBy: v.blocking.map(b => b.name),

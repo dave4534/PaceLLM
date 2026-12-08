@@ -54,6 +54,7 @@ export function limitSource(id: string, s: PersonView, eff: BudgetRow): string {
 export function unusableLeft(id: string, s: PersonView, eff: BudgetRow): string | null {
   const left = Math.max(eff.limitUsd - s.consumedUsd, 0);
   const pools = s.blocking.filter(b => b.id !== eff.id);
+  // Same rule as leftToSpend(): only a pool that blocks takes the money away.
   if (!left || !pools.length || s.blocking.some(b => b.id === eff.id)) return null;
   const names = pools.map(b => `${poss(b.appliesTo)} shared pool`).join(' and ');
   return `${usd(left)} left on ${poss(firstName(id))} per-user limit, unusable while ${names} ${pools.length > 1 ? 'are' : 'is'} used up.`;

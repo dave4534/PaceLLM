@@ -97,6 +97,21 @@ export function viewPerson(personId: string, list: BudgetRow[]): PersonView {
   };
 }
 
+// What the person can really spend this month (Dave, 2026-12-08: "86% on one hand, blocked on the other").
+// The tightest of the money left on their per-user limit and on every shared pool that blocks at its limit.
+// For example Maya: $28 left on her $200, but Platform squad's pool has $0 left, so she has $0 to spend.
+// `by` is the limit that sets the number: the per-user limit, or the shared pool that leaves less.
+export function leftToSpend(v: PersonView): {usd: number; by: BudgetRow | null} {
+  if (!v.budget) return {usd: 0, by: null};
+  let best = {usd: Math.max(v.budget.limitUsd - v.consumedUsd, 0), by: v.budget as BudgetRow};
+  for (const b of v.shared) {
+    if (b.action !== 'Block') continue;
+    const left = Math.max(b.limitUsd - b.consumedUsd, 0);
+    if (left < best.usd) best = {usd: left, by: b};
+  }
+  return best;
+}
+
 // Recompute a budget's own row after it is created or edited.
 export function refreshRow(b: BudgetRow, list: BudgetRow[]): BudgetRow {
   // An agent's own budget: the agent's usage since Nov 1 against one amount. It covers no people.

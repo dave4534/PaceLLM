@@ -12,7 +12,7 @@
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {budgets, leftCompany, openRequests, countByStatus, people, personSummaries, alertSentTo, type BudgetRow, type BudgetStatus} from '../src/lib/data';
-import {coveredPeople, refreshRow, resolve, viewPerson} from '../src/lib/engine';
+import {coveredPeople, leftToSpend, refreshRow, resolve, viewPerson} from '../src/lib/engine';
 import {daily, decemberForecastUsd, kpis, limitOverlay, topUsers} from '../src/lib/overview';
 import {DEC_1, type ConsumptionSeries} from '../src/lib/overview';
 import {budgetConsumption, budgetDecember, limitAdvice, personConsumption, personDecember} from '../src/lib/forecast';
@@ -197,6 +197,12 @@ for (const r of rows) {
   const src = limitSource(r.id, v, v.budget);
   const group = r.limitFrom.replace(/^Hard cap · /, '');
   if (v.why !== 'override' && v.why !== 'org_default' && !src.startsWith(`From ${group} · `)) fail('Effective budget', `${r.name}: panel says "${src}", Users table says "${r.limitFrom}"`);
+  // Left to spend: the Users table and the panel use one function; a blocked person has $0, and it is never more
+  // than what is left on the per-user limit.
+  const spend = leftToSpend(v);
+  if (r.leftUsd !== spend.usd) fail('Left to spend', `${r.name}: table $${r.leftUsd}, panel $${spend.usd}`);
+  if (v.status === 'Blocked' && spend.usd !== 0) fail('Left to spend', `${r.name}: blocked but $${spend.usd} left to spend`);
+  if (spend.usd > Math.max(v.budget.limitUsd - v.consumedUsd, 0)) fail('Left to spend', `${r.name}: more than the per-user limit leaves`);
   const stuck = unusableLeft(r.id, v, v.budget);
   const poolOnly = v.status === 'Blocked' && !v.blocking.some(b => b.id === v.budget!.id) && v.consumedUsd < v.budget.limitUsd;
   if (!!stuck !== poolOnly) fail('Effective budget', `${r.name}: unusable-money sentence ${stuck ? 'shown' : 'missing'}, blocked only by a shared pool: ${poolOnly}`);

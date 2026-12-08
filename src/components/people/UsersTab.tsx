@@ -22,7 +22,7 @@ import {
   type BudgetRow,
   type BudgetStatus,
 } from '@/lib/data';
-import {viewPerson} from '@/lib/engine';
+import {leftToSpend, viewPerson} from '@/lib/engine';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
@@ -46,6 +46,10 @@ export type UserRow = {
   percent: number;
   limitUsd: number;
   limitFrom: string;
+  /** What the person can really spend this month: the tightest of the per-user limit and blocking shared pools. */
+  leftUsd: number;
+  /** The shared pool that sets leftUsd, when it leaves less than the per-user limit. */
+  leftBy: string | null;
   thisMonth: number;
   lastMonth: number;
 };
@@ -66,6 +70,7 @@ export function userRows(budgets: BudgetRow[]): UserRow[] {
       const v = viewPerson(p.id, budgets);
       if (!v.budget) return [];
       const b = v.budget;
+      const spend = leftToSpend(v);
       const limitFrom =
         v.why === 'override'
           ? 'Override'
@@ -85,6 +90,8 @@ export function userRows(budgets: BudgetRow[]): UserRow[] {
           percent: v.consumedPercent,
           limitUsd: b.limitUsd,
           limitFrom,
+          leftUsd: spend.usd,
+          leftBy: spend.by && spend.by.id !== b.id ? `${spend.by.appliesTo} shared pool` : null,
           thisMonth: v.consumedUsd,
           lastMonth: personSummaries.get(p.id)?.consumed_last_month_usd ?? 0,
         },
@@ -178,6 +185,23 @@ export function UsersTab({all}: {all: UserRow[]}) {
       width: proportional(1.5, {minWidth: 170}),
       // The status has its own column now, so the caption under the bar is the number alone.
       renderCell: r => <UsageCell name={r.name} percent={r.percent} />,
+    },
+    // Left to spend (Dave, 2026-12-08): the same number the person's panel leads with. When a shared pool leaves
+    // less than the per-user limit, the pool is named under it, for example "$0 / Platform squad shared pool".
+    {
+      key: 'leftUsd',
+      header: 'Left to spend',
+      width: proportional(1, {minWidth: 120}),
+      renderCell: r => (
+        <VStack gap={0}>
+          <Text hasTabularNumbers>{usd(r.leftUsd)}</Text>
+          {r.leftBy && (
+            <Text type="supporting" color="secondary" maxLines={2}>
+              {r.leftBy}
+            </Text>
+          )}
+        </VStack>
+      ),
     },
     {
       key: 'status',
