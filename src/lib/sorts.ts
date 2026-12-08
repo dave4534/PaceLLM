@@ -51,9 +51,9 @@ export function sortBudgets(rows: BudgetRow[], by: string): BudgetRow[] {
   return [...rows].sort((a, z) => (k ? k(z) - k(a) || z.consumedUsd - a.consumedUsd : 0) || byName(a, z));
 }
 
-type PersonLike = {name: string; percent: number; limitUsd: number; thisMonth: number};
+type PersonLike = {name: string; percent: number; limitUsd: number; thisMonth: number; shown?: {percent: number}};
 export function sortUsers<T extends PersonLike>(rows: T[], by: string): T[] {
-  const key: Record<string, (r: T) => number> = {over: r => r.percent, limit: r => r.limitUsd};
+  const key: Record<string, (r: T) => number> = {over: r => r.shown?.percent ?? r.percent, limit: r => r.limitUsd};
   const k = key[by];
   return [...rows].sort((a, z) => (k ? k(z) - k(a) || z.thisMonth - a.thisMonth : 0) || byName(a, z));
 }

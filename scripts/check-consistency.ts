@@ -195,6 +195,12 @@ for (const r of rows) {
   const v = viewPerson(r.id, budgets);
   if (!v.budget) continue;
   const spend = leftToSpend(v);
+  // Users row Budget column (Dave, 2026-12-08): the per-user limit, unless only shared pools block the person;
+  // then a blocking pool, at 100% or more, so a Blocked row never shows a bar under 100%.
+  const poolBlocks = v.status === 'Blocked' && !v.blocking.some(x => x.id === v.budget!.id);
+  if (r.shown.isPool !== poolBlocks) fail('Users', `${r.name}: Budget column shows ${r.shown.from}, but blocked only by a pool is ${poolBlocks}`);
+  if (r.status === 'Blocked' && r.shown.percent < 100) fail('Users', `${r.name}: Blocked, but the bar shows ${r.shown.percent}%`);
+  if (!r.shown.isPool && (r.shown.usd !== r.limitUsd || r.shown.percent !== r.percent)) fail('Users', `${r.name}: Budget column differs from the per-user limit`);
   if (v.status === 'Blocked' && spend.usd !== 0) fail('Left to spend', `${r.name}: blocked but $${spend.usd} left to spend`);
   if (spend.usd > Math.max(v.budget.limitUsd - v.consumedUsd, 0)) fail('Left to spend', `${r.name}: more than the per-user limit leaves`);
   const stuck = unusableLeft(r.id, v, v.budget);

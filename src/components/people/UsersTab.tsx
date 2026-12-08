@@ -22,7 +22,7 @@ import {
   type BudgetRow,
   type BudgetStatus,
 } from '@/lib/data';
-import {viewPerson} from '@/lib/engine';
+import {viewPerson, type PersonView} from '@/lib/engine';
 import {usd} from '@/lib/format';
 import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
@@ -46,6 +46,9 @@ export type UserRow = {
   percent: number;
   limitUsd: number;
   limitFrom: string;
+  /** The Budget column (Dave, 2026-12-08): the per-user limit, unless a shared pool blocks the person, then that pool.
+   *  For example Maya: $4,000 · Platform squad · Shared pool · 103% consumed, instead of her own $200 at 86%. */
+  shown: {usd: number; from: string; percent: number; isPool: boolean};
   thisMonth: number;
   lastMonth: number;
 };
@@ -85,11 +88,21 @@ export function userRows(budgets: BudgetRow[]): UserRow[] {
           percent: v.consumedPercent,
           limitUsd: b.limitUsd,
           limitFrom,
+          shown: shownBudget(v, b.limitUsd, limitFrom),
           thisMonth: v.consumedUsd,
           lastMonth: personSummaries.get(p.id)?.consumed_last_month_usd ?? 0,
         },
       ];
     });
+}
+
+// Which budget the row shows. Blocked by the per-user limit itself (alone or with a pool): the per-user limit, it is
+// spent anyway. Blocked only by shared pools: the fullest one, the same budget the panel's banner names first.
+export function shownBudget(v: PersonView, limitUsd: number, limitFrom: string): UserRow['shown'] {
+  const own = {usd: limitUsd, from: limitFrom, percent: v.consumedPercent, isPool: false};
+  if (!v.budget || v.blocking.some(x => x.id === v.budget!.id)) return own;
+  const pool = [...v.blocking].sort((a, z) => z.consumedPercent - a.consumedPercent)[0];
+  return pool ? {usd: pool.limitUsd, from: pool.name, percent: pool.consumedPercent, isPool: true} : own;
 }
 
 export function UsersTab({all}: {all: UserRow[]}) {
@@ -161,13 +174,13 @@ export function UsersTab({all}: {all: UserRow[]}) {
     },
     {
       key: 'limitUsd',
-      header: 'Limit',
+      header: 'Budget',
       width: proportional(0.9, {minWidth: 100}),
       renderCell: r => (
         <VStack gap={0}>
-          <Text hasTabularNumbers>{usd(r.limitUsd)}</Text>
-          <Text type="supporting" color="secondary" maxLines={1}>
-            {r.limitFrom}
+          <Text hasTabularNumbers>{usd(r.shown.usd)}</Text>
+          <Text type="supporting" color="secondary" maxLines={2}>
+            {r.shown.from}
           </Text>
         </VStack>
       ),
@@ -177,7 +190,7 @@ export function UsersTab({all}: {all: UserRow[]}) {
       header: 'Consumed',
       width: proportional(1.5, {minWidth: 170}),
       // The status has its own column now, so the caption under the bar is the number alone.
-      renderCell: r => <UsageCell name={r.name} percent={r.percent} />,
+      renderCell: r => <UsageCell name={r.shown.isPool ? `${r.name}, ${r.shown.from}` : r.name} percent={r.shown.percent} />,
     },
     {
       key: 'status',
