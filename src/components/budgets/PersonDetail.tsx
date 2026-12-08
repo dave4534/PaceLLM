@@ -19,6 +19,7 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {personConsumption} from '@/lib/forecast';
 import {resumesIn} from '@/lib/overview';
+import {limitSource, unusableLeft} from '@/lib/explain';
 import {PanelConsumption} from './PanelParts';
 import {percent, tokens, usd} from '@/lib/format';
 import {ChevronIcon, InfoIcon, SlackIcon, WarningIcon} from '../icons';
@@ -36,13 +37,15 @@ function levelOf(b: BudgetRow): number {
   return 4;
 }
 
+// The chip names the row's level in the same words as the strip above the table (Dave, 2026-12-08): three group
+// budgets are all "Group", one level, not priorities 1, 2 and 3.
 function tagOf(b: BudgetRow): string {
   if (b.source === 'override') return 'Override';
-  if (b.source === 'default') return 'Default';
+  if (b.source === 'default') return 'Org default';
   return b.hardCap ? 'Hard cap' : 'Group';
 }
 
-type OwnRow = {id: string; level: number; rank: number; budget: BudgetRow; applies: boolean; consumed: number};
+type OwnRow = {id: string; level: number; budget: BudgetRow; applies: boolean; consumed: number};
 type SharedRow = {id: string; budget: BudgetRow; first: boolean};
 
 export function PersonDetail({
@@ -110,19 +113,19 @@ export function PersonDetail({
           ? {variant: 'orange' as const, icon: WarningIcon, text: `Near the limit at ${s.consumedPercent}%. ${who} got the ${alertSent.at_percent}% alert.`}
           : null;
 
-  // Only the limits this person really has, ranked 1, 2, 3 in the order they apply (Dave, 2026-12-01:
-  // "she has no override, so Contractors is the first priority"). No empty rows for levels they lack.
+  // Only the limits this person really has, in the order they apply (Dave, 2026-12-01). No empty rows for levels
+  // they lack. No Priority numbers (Dave, 2026-12-08): the chip under each name says its level, as the strip does.
+  // The winner is always first: within the Group level the highest wins, within Hard cap the lowest (resolve()).
   const own: OwnRow[] = [
-    {id: eff.id, level: levelOf(eff), rank: 0, budget: eff, applies: true, consumed},
-    ...s.replaced.map(b => ({id: b.id, level: levelOf(b), rank: 0, budget: b, applies: false, consumed})),
-  ]
-    .sort((a, z) => a.level - z.level || z.budget.limitUsd - a.budget.limitUsd)
-    .map((r, i) => ({...r, rank: i + 1}));
+    {id: eff.id, level: levelOf(eff), budget: eff, applies: true, consumed},
+    ...s.replaced.map(b => ({id: b.id, level: levelOf(b), budget: b, applies: false, consumed})),
+  ];
+  const source = limitSource(personId, s, eff);
+  const stuck = unusableLeft(personId, s, eff);
 
   const shared: SharedRow[] = s.shared.map(b => ({id: b.id, budget: b, first: s.blocksFirst?.id === b.id}));
 
   const ownColumns: TableColumn<OwnRow>[] = [
-    {key: 'rank', header: 'Priority', width: pixel(84)},
     {
       key: 'name',
       header: 'Name',
@@ -134,7 +137,8 @@ export function PersonDetail({
               {r.budget.name}
             </Text>
             <HStack gap={1} vAlign="center" wrap="wrap">
-              <Token size="sm" label={tagOf(r.budget)} />
+              {/* The org default's name already says its level, so it gets no chip that repeats it. */}
+              {tagOf(r.budget) !== r.budget.name && <Token size="sm" label={tagOf(r.budget)} />}
               {r.applies && s.blocksFirst?.id === r.budget.id && <Token size="sm" color="red" label="Blocks first" />}
             </HStack>
             {!r.applies && (
@@ -150,7 +154,8 @@ export function PersonDetail({
       header: 'Consumed',
       width: proportional(2, {minWidth: 130}),
       renderCell: r => (
-          <UsageCell name={r.budget.name} percent={percent(r.consumed, r.budget.limitUsd)} />
+          // A replaced limit doesn't apply, so its bar is muted gray, not an alarm (Dave, 2026-12-08).
+          <UsageCell name={r.budget.name} percent={percent(r.consumed, r.budget.limitUsd)} isReplaced={!r.applies} />
         ),
     },
     // A View button to the right of each bar, as on the Overview (Dave, 2026-12-01).
@@ -229,11 +234,15 @@ export function PersonDetail({
                       per month (≈ {tokens(eff.limitUsd)} tokens) · {action}
                     </Text>
                   </HStack>
+                  {/* Where the amount comes from (Dave, 2026-12-08). */}
+                  <Text color="secondary">{source}</Text>
                   <Consumed
                     name={`${name}'s effective budget`}
                     percent={s.consumedPercent}
-                    caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
+                    // When a shared pool blocks the person, the money left can't be used: say so instead of "$28 left".
+                    caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${stuck ? '' : `${usd(left)} left · `}Resets Dec 1`}
                   />
+                  {stuck && <Text>{stuck}</Text>}
                 </VStack>
               </Card>
 

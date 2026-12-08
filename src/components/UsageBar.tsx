@@ -34,7 +34,7 @@ export function UsageBar({
   max?: number;
   /** Draws a mark at 100% on the track: the limit. */
   limitMark?: boolean;
-  /** A limit that no longer applies (Cheat sheet illustration only): light gray instead of a usage colour. */
+  /** A limit that no longer applies (replaced rows in a person's panel, the Cheat sheet): light gray instead of a usage colour. */
   isReplaced?: boolean;
 }) {
   return (

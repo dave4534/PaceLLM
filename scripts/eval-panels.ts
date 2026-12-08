@@ -14,6 +14,7 @@ import {join} from 'node:path';
 import {chromium, type Page} from 'playwright';
 import {alertSentTo, budgets, people, personName, personSummaries, type BudgetRow} from '../src/lib/data';
 import {viewPerson} from '../src/lib/engine';
+import {limitSource, unusableLeft} from '../src/lib/explain';
 import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
 import {limitSuggestion} from '../src/lib/recommend';
@@ -128,14 +129,36 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
   const nearSent = v.status === 'Near limit' && alertSentTo(id, v.budget.id);
   if (nearSent && !/Near the limit/.test(text)) problems.push('near the limit with an alert sent, but no banner');
   if (!nearSent && /Near the limit/.test(text)) problems.push('says "Near the limit" without an alert sent');
-  // Priority column: only the limits this person has, ranked 1, 2, 3 (Dave, 2026-12-01). No empty rows.
-  const levels = await page.evaluate(() => {
+  // Per-user limit table (Dave, 2026-12-08): no Priority numbers. The applying limit is the first row, the rest follow
+  // in level order, each with a level chip in the strip's words, and every replaced row's bar is muted gray.
+  const rows = await page.evaluate(() => {
     const table = document.querySelector('.pace-side-panel table');
-    return [...(table?.querySelectorAll('tbody tr') ?? [])].map(tr => tr.querySelector('td')?.textContent?.trim() ?? '');
+    const head = [...(table?.querySelectorAll('thead th') ?? [])].map(th => th.textContent?.trim() ?? '');
+    const body = [...(table?.querySelectorAll('tbody tr') ?? [])].map(tr => ({
+      text: tr.textContent ?? '',
+      bar: tr.querySelector('.astryx-progress-bar')?.getAttribute('data-variant') ?? '',
+    }));
+    return {head, body};
   });
-  const want = levels.map((_, i) => String(i + 1)).join(',');
-  if (!levels.length || levels.join(',') !== want) problems.push(`priority column shows ${levels.join(', ') || 'nothing'}, expected ${want || '1'}`);
+  if (rows.head.includes('Priority')) problems.push('the per-user limit table still has a Priority column');
+  const order = [v.budget, ...v.replaced];
+  if (rows.body.length !== order.length) problems.push(`per-user limit table has ${rows.body.length} rows, expected ${order.length}`);
+  rows.body.forEach((r, i) => {
+    const b = order[i];
+    if (!b) return;
+    if (!r.text.includes(b.name)) problems.push(`row ${i + 1} should be ${b.name}`);
+    const level = b.source === 'override' ? 'Override' : b.source === 'default' ? 'Org default' : b.hardCap ? 'Hard cap' : 'Group';
+    if (!r.text.includes(level)) problems.push(`row ${b.name} has no "${level}" chip or name`);
+    if (i > 0 && r.bar !== 'neutral') problems.push(`replaced row ${b.name} has a usage-coloured bar, not a muted one`);
+    if (i === 0 && r.bar === 'neutral') problems.push(`the applying row ${b.name} has a muted bar`);
+  });
   if (/No override|No hard cap|No group limit|No org default/.test(text)) problems.push('shows an empty priority row');
+  // Where the amount comes from, and no "$X left" while a shared pool blocks the person (Dave, 2026-12-08).
+  const source = limitSource(id, v, v.budget);
+  if (!text.includes(source)) problems.push(`effective budget doesn't say where it comes from: "${source}"`);
+  const stuck = unusableLeft(id, v, v.budget);
+  if (stuck && !text.includes(stuck)) problems.push(`blocked by a shared pool, but doesn't say "${stuck}"`);
+  if (stuck && /consumed · \$[\d,]+ left/.test(text)) problems.push('says "$X left" while a shared pool blocks the person');
   problems.push(...(await chartProblems(page, personConsumption(id, budgets))));
   const headings = await page.evaluate(() => [...document.querySelectorAll('.pace-side-panel h2')].map(h => h.textContent?.trim() ?? ''));
   for (const want of ['Consumption', 'Effective budget', 'Per-user limit']) if (!headings.includes(want)) problems.push(`no "${want}" section heading`);

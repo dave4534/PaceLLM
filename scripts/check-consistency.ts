@@ -22,6 +22,7 @@ import {usageCaption, usageVariant, USAGE_CAPTION_MAX, type UsageVariant} from '
 import {budgetSuggestions} from '../src/lib/suggestions';
 import {bannerText, BANNER_MAX_WORDS} from '../src/components/overview/ToolSwitchBanner';
 import {userRows} from '../src/components/people/UsersTab';
+import {limitSource, unusableLeft} from '../src/lib/explain';
 import {liveGroups, membersOf, groupConsumed} from '../src/lib/data';
 
 const failures: string[] = [];
@@ -186,6 +187,19 @@ for (const r of rows) {
   if (r.status !== s.status) fail('Users', `${r.name}: ${r.status}, data ${s.status}`);
   if (!near(r.thisMonth, s.consumed_usd, 0.01)) fail('Users', `${r.name}: this month $${r.thisMonth}, data $${s.consumed_usd}`);
   if (!near(r.lastMonth, s.consumed_last_month_usd, 0.01)) fail('Users', `${r.name}: last month $${r.lastMonth}, data $${s.consumed_last_month_usd}`);
+}
+// Effective budget source line (Dave, 2026-12-08): the person panel's "From <group>" names the same group as the
+// Users table's line under the amount, and "$X left" is replaced by the unusable-money sentence only when a
+// shared pool (not the per-user limit) blocks the person.
+for (const r of rows) {
+  const v = viewPerson(r.id, budgets);
+  if (!v.budget) continue;
+  const src = limitSource(r.id, v, v.budget);
+  const group = r.limitFrom.replace(/^Hard cap · /, '');
+  if (v.why !== 'override' && v.why !== 'org_default' && !src.startsWith(`From ${group} · `)) fail('Effective budget', `${r.name}: panel says "${src}", Users table says "${r.limitFrom}"`);
+  const stuck = unusableLeft(r.id, v, v.budget);
+  const poolOnly = v.status === 'Blocked' && !v.blocking.some(b => b.id === v.budget!.id) && v.consumedUsd < v.budget.limitUsd;
+  if (!!stuck !== poolOnly) fail('Effective budget', `${r.name}: unusable-money sentence ${stuck ? 'shown' : 'missing'}, blocked only by a shared pool: ${poolOnly}`);
 }
 // Groups: a group's pool counts the same members as the Groups table, and Everyone's month is the company's month.
 for (const g of liveGroups) {
