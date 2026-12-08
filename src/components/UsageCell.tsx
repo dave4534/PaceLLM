@@ -8,11 +8,15 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {Text} from '@astryxdesign/core/Text';
 import {UsageBar} from '@/components/UsageBar';
 
+// A bar in a table is never wider than 270 px: the Budgets bar was 310 px and Dave asked for 40 px less (2026-12-08).
+export const USAGE_CELL_MAX_PX = 270;
+
 export const usageCellText = (percent: number) => `${percent}% consumed`;
 
 export function UsageCell({name, percent}: {name: string; percent: number}) {
   return (
-    <VStack gap={1}>
+    // 32 px of extra room after the bar, before the next column (Status) (Dave, 2026-12-08).
+    <VStack gap={1} paddingInlineEnd={8} maxWidth={USAGE_CELL_MAX_PX + 32}>
       <UsageBar label={`${name}: ${usageCellText(percent)}`} percent={percent} />
       <Text type="supporting" hasTabularNumbers>
         {usageCellText(percent)}
