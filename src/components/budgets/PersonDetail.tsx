@@ -19,9 +19,8 @@ import {useBudgets} from '@/lib/store';
 import {useUi} from '@/lib/ui';
 import {personConsumption} from '@/lib/forecast';
 import {resumesIn} from '@/lib/overview';
-import {limitSource, unusableLeft} from '@/lib/explain';
 import {PanelConsumption} from './PanelParts';
-import {percent, tokens, usd} from '@/lib/format';
+import {percent, usd} from '@/lib/format';
 import {ChevronIcon, InfoIcon, SlackIcon, WarningIcon} from '../icons';
 import {Consumed} from './parts';
 import {UsageCell} from '@/components/UsageCell';
@@ -98,7 +97,6 @@ export function PersonDetail({
 
   const consumed = s.consumedUsd;
   const left = Math.max(eff.limitUsd - consumed, 0);
-  const action = eff.action;
   // "Near limit" is only shown once an alert was really sent to this person.
   const alertSent = alertSentTo(personId, eff.id);
   // Who stops them, in words (Dave, 2026-12-01): their own limit is "the per-user limit", never their own name.
@@ -120,8 +118,6 @@ export function PersonDetail({
     {id: eff.id, level: levelOf(eff), budget: eff, applies: true, consumed},
     ...s.replaced.map(b => ({id: b.id, level: levelOf(b), budget: b, applies: false, consumed})),
   ];
-  const source = limitSource(personId, s, eff);
-  const stuck = unusableLeft(personId, s, eff);
   // The shared pool that leaves less to spend than the per-user limit, if any: it gets its own bar in the card.
   const spend = leftToSpend(s);
   const pool = spend.by && spend.by.id !== eff.id ? spend.by : null;
@@ -237,30 +233,25 @@ export function PersonDetail({
                     </Text>
                     <Text color="secondary">left to spend this month</Text>
                   </HStack>
-                  {stuck && <Text>{stuck}</Text>}
-                  <VStack gap={1}>
-                    <Text weight="semibold">
-                      Per-user limit: {usd(eff.limitUsd)} per month (≈ {tokens(eff.limitUsd)} tokens) · {action}
-                    </Text>
-                    {/* Where the amount comes from (Dave, 2026-12-08). */}
-                    <Text color="secondary">{source}</Text>
+                  {/* Under the big number, only the limit or limits that set it (Dave, 2026-12-08): a name, a bar, and
+                      consumed, left and reset date. No other text. */}
+                  <VStack gap={2}>
+                    <Text weight="semibold">Per-user limit</Text>
+                    <Consumed
+                      name={`${name}'s effective budget`}
+                      percent={s.consumedPercent}
+                      caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
+                    />
                   </VStack>
-                  <Consumed
-                    name={`${name}'s effective budget`}
-                    percent={s.consumedPercent}
-                    caption={`${usd(consumed)} of ${usd(eff.limitUsd)} consumed · ${usd(left)} left · Resets Dec 1`}
-                  />
                   {pool && (
-                    <>
-                      <Text weight="semibold">
-                        {pool.name}: {usd(pool.limitUsd)} for {pool.people.toLocaleString('en-US')} people · {pool.action}
-                      </Text>
+                    <VStack gap={2}>
+                      <Text weight="semibold">{pool.name}</Text>
                       <Consumed
                         name={pool.name}
                         percent={pool.consumedPercent}
                         caption={`${usd(pool.consumedUsd)} of ${usd(pool.limitUsd)} consumed · ${usd(Math.max(pool.limitUsd - pool.consumedUsd, 0))} left · Resets Dec 1`}
                       />
-                    </>
+                    </VStack>
                   )}
                 </VStack>
               </Card>

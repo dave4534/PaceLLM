@@ -30,25 +30,6 @@ export function explain(id: string, s: PersonView, eff: BudgetRow): string {
   return first + also + (stuck ? ` ${stuck}` : '');
 }
 
-// Where the effective budget comes from, in one line under its amount (Dave, 2026-12-08), for example
-// "From Platform squad · Per-user limit, the highest of Maya's 3 group limits". The group name is the same one
-// the Users & groups table shows under the amount (userRows), so the two always agree.
-export function limitSource(id: string, s: PersonView, eff: BudgetRow): string {
-  const who = firstName(id);
-  const groupLimits = [eff, ...s.replaced].filter(b => b.source === 'group' && !b.hardCap).length;
-  const caps = [eff, ...s.replaced].filter(b => b.source === 'group' && b.hardCap).length;
-  switch (s.why) {
-    case 'override':
-      return `From ${poss(who)} override · Set just for ${who}, so it wins over group limits`;
-    case 'hard_cap':
-      return `From ${eff.appliesTo} · Hard cap, ${caps > 1 ? `the lowest of ${poss(who)} ${caps} hard caps` : 'so it wins over group limits'}`;
-    case 'highest_group':
-      return `From ${eff.appliesTo} · Per-user limit, ${groupLimits > 1 ? `the highest of ${poss(who)} ${groupLimits} group limits` : `${poss(who)} only group limit`}`;
-    default:
-      return `From the org default · None of ${poss(who)} groups has a limit`;
-  }
-}
-
 // Money left on the per-user limit that a shared pool stops the person from using (Dave, 2026-12-08:
 // "$28 left" next to "Blocked" read as a contradiction). Null when nothing is left, or when nothing else blocks.
 export function unusableLeft(id: string, s: PersonView, eff: BudgetRow): string | null {

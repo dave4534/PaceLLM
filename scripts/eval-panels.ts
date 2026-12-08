@@ -14,7 +14,6 @@ import {join} from 'node:path';
 import {chromium, type Page} from 'playwright';
 import {alertSentTo, budgets, people, personName, personSummaries, type BudgetRow} from '../src/lib/data';
 import {leftToSpend, viewPerson} from '../src/lib/engine';
-import {limitSource, unusableLeft} from '../src/lib/explain';
 import {topUsers} from '../src/lib/overview';
 import {percent, usd} from '../src/lib/format';
 import {limitSuggestion} from '../src/lib/recommend';
@@ -153,11 +152,6 @@ async function personProblems(page: Page, id: string): Promise<string[]> {
     if (i === 0 && r.bar === 'neutral') problems.push(`the applying row ${b.name} has a muted bar`);
   });
   if (/No override|No hard cap|No group limit|No org default/.test(text)) problems.push('shows an empty priority row');
-  // Where the amount comes from, and no "$X left" while a shared pool blocks the person (Dave, 2026-12-08).
-  const source = limitSource(id, v, v.budget);
-  if (!text.includes(source)) problems.push(`effective budget doesn't say where it comes from: "${source}"`);
-  const stuck = unusableLeft(id, v, v.budget);
-  if (stuck && !text.includes(stuck)) problems.push(`blocked by a shared pool, but doesn't say "${stuck}"`);
   // The card leads with what the person can really spend (option A, Dave 2026-12-08), and a pool that sets it has its own bar.
   const spend = leftToSpend(v);
   if (!new RegExp(`\\${usd(spend.usd)}\\s+left to spend this month`).test(text)) problems.push(`doesn't lead with "${usd(spend.usd)} left to spend this month"`);
