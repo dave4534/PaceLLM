@@ -31,7 +31,7 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 - **Surfaces.** The page is the lightest gray (neutral 95); cards, the menu and Pace Assistant are white. Every card has 24 px of padding on all sides, set once in the theme. Scrollbars show only the thumb, only while scrolling (`globals.css`, `src/lib/scrollbars.ts`).
 - **Overview layout.** Rows of 1, 2 or 3 equal columns across the middle pane. Every stat is the shared `StatTile` (label, value, change, supporting); every Top list is the shared `RankList` (`src/components/overview/parts.tsx`). Charts are data visualisations, not plain bar lists. Every legend is centred in its card and uses three words or fewer per item.
 - **Accessibility.** Meet WCAG 2.2 AA at least, AAA where practical: text contrast 4.5:1 or better, full keyboard use, visible focus, labels on every control, status never shown by colour alone.
-- **Words.** Every label and message follows `docs/language-guidelines.md`, which lives in this repo and is edited here (the copy in the Cato folder is old). Help text under a field label is 35 characters at most (decision 31). Layout and menu names follow the wireframes.
+- **Words.** Every label and message follows `docs/language-guidelines.md`, which lives in this repo and is edited here (the copy in the brief folder is old). Help text under a field label is 35 characters at most (decision 31). Layout and menu names follow the wireframes.
 - **Menu.** Overview, Budgets, Requests and Users & groups open. Models, Providers, Logs, API keys and Settings show a hover state and do nothing.
 - **Requests and Users & groups** (Dave, 2026-12-06, from Eyal K's feedback). Budgets shows only budgets, with no tabs. Requests (`/requests`) has Needs review and Decided tabs; the menu badge and Overview's "Waiting for you" card count the same waiting requests. Users & groups (`/people`) shows every person's effective budget after all rules, and every live group with its per-user limit and shared pool.
 - **Narrow screens** (Dave, 2026-12-07; raised from 1280 to 1440, then to 1750 px the same day, so a 1512 px MacBook starts with the chat closed and a large monitor shows the chat plus the full Needs review row). Under 1750 px (`src/lib/narrow.ts`) Pace Assistant starts closed, and each Needs review row moves its Slack button into its row menu.
@@ -40,7 +40,7 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 
 ## Where things live
 
-- **The brief, research, wireframes and every design decision** sit outside this repo, in `/Users/dave/Documents/daves-workspace/Work/Design Job Search/Interview Processes/Cato/`. This is company material: keep it out of git. Read:
+- **The brief, research, wireframes and every design decision** sit outside this repo, in a private folder on Dave's Mac (the "brief folder"; ask Dave for the path). This is company material: keep it, and the company's name, out of git. Read:
   - `Wireframes/`: the basis for every screen.
   - `PRD context.md`: the screens. `Policy logic.md`: budget rules and conflicts. `Data model.md`: the mock data decisions.
 - **Mock data:** `data/`. Read `data/README.md` first. Regenerate with `python3 data/generate.py`; never edit the JSON by hand.
@@ -48,5 +48,5 @@ Dave is a designer, new to AI gateways. Use very simple everyday words, short se
 ## Working rules
 
 - Fetch current docs with context7 (and `npx astryx component <Name>`) before using a library API.
-- After each change, commit and push to GitHub (`dave4534/PaceLLM`, public). Nothing from the Cato folder goes in, except the language guidelines, which Dave moved here.
+- After each change, commit and push to GitHub (`dave4534/PaceLLM`, public). Nothing from the brief folder goes in, except the language guidelines, which Dave moved here.
 - **Design review every pass.** Before calling a change done, look at it in the browser and check it against its neighbours: same container style, heights, spacing, alignment, wording and contrast. Fix what is off, and tell Dave what was found.

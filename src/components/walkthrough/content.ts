@@ -1,7 +1,7 @@
-// The walkthrough's words, from Dave's deck outline (Cato Deck.md), and where each chip goes.
+// The walkthrough's words, from Dave's deck outline (his deck notes), and where each chip goes.
 // - A plain string is a paragraph; an {icon, text} entry is a bullet.
 // - [text](url) opens a new tab. [text](image:/path.png) opens the image in a lightbox.
-// The images are the Claude design artboards the outline links to, captured into public/walkthrough/cato,
+// The images are the Claude design artboards the outline links to, captured into public/walkthrough/images,
 // because reviewers can't open Dave's private artifacts.
 import {
   Binoculars,
@@ -33,7 +33,7 @@ import {regular, SlackIcon} from '@/components/icons';
 import type {WalkthroughStep} from './types';
 import type {PlaceId} from './places';
 
-const img = (name: string) => `image:/walkthrough/cato/${name}.png`;
+const img = (name: string) => `image:/walkthrough/images/${name}.png`;
 
 export const walkthroughSteps: WalkthroughStep<PlaceId>[] = [
   {

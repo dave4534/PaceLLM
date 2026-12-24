@@ -1,4 +1,4 @@
-// Dave's three Pace Assistant start-screen states (Cato/Animation/AI Chat/1-3.svg, 2026-12-01), split into parts.
+// Dave's three Pace Assistant start-screen states (Animation/AI Chat/1-3.svg, 2026-12-01), split into parts.
 // Each part keeps its shape from state 1; `s` gives its centre and turn (degrees) in states 1, 2 and 3, fitted exactly
 // from the three files. `c` is the part's centre in state 1. `ink` paths are the black lines, `paper` the white insides.
 export type FlowerPart = {c: [number, number]; s: [number, number, number][]; p: [string, 'ink' | 'paper'][]};

@@ -1,4 +1,4 @@
-// Dave's logo animation, version 2 (Dave, 2026-12-01): the flower mark from Cato/Animation/Logo + Logotype2.svg.
+// Dave's logo animation, version 2 (Dave, 2026-12-01): the flower mark from Animation/Logo + Logotype2.svg.
 // The letters drop away left to right while the flower rolls into the centre making one clockwise turn,
 // quick at first then easing out, and settles upright at 2.3 s (data-settled-ms). A soft moving rainbow, like version 1's coin, tints
 // the inside of the flower faintly and spills just past its edge while it moves, then fades as it lands. Plays once.

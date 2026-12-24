@@ -1,10 +1,10 @@
 # Language guidelines
 
-Single source of truth for every word in the Cato AI budgets prototype: object names, labels, statuses, messages and tone. This file is the only reference for the app's wording. Terminology.md is a general industry glossary, not a decision source.
+Single source of truth for every word in the PaceLLM prototype: object names, labels, statuses, messages and tone. This file is the only reference for the app's wording. Terminology.md is a general industry glossary, not a decision source.
 
-This file lives in the PaceLLM repo (`docs/language-guidelines.md`) since 2026-11-30 and is edited here. The older copy in the Cato folder is out of date.
+This file lives in the PaceLLM repo (`docs/language-guidelines.md`) since 2026-11-30 and is edited here. The older copy in the brief folder is out of date.
 
-Source of truth: this file wins over every other file in the Cato folder (PRD context.md, Policy logic.md, Story + 6qs.md, wireframes) on any wording. When another file disagrees, this file is right and the other file is out of date. Every language decision lives here, with its reason.
+Source of truth: this file wins over every other file in the brief folder (PRD context.md, Policy logic.md, Story + 6qs.md, wireframes) on any wording. When another file disagrees, this file is right and the other file is out of date. Every language decision lives here, with its reason.
 
 Principle: use the words admins already know from other AI gateways. Where products disagree, prefer the brief's words, then the plainest option.
 
@@ -14,7 +14,7 @@ Every decision is logged here with its reason. Status: ✅ decided, 🟠 propose
 
 | # | Topic | Decision | Why | Status |
 |---|---|---|---|---|
-| 1 | Name of the object an admin creates | **Budget** (plural Budgets). "Rule" is never a UI label. It only appears in explanations, like "which budget applies". | 9 of 13 audited products call it a budget (Kong, Requesty, LiteLLM, Databricks, Vercel, TrueFoundry, LangWatch, Prisma AIRS/Portkey, Snowflake Budgets). Only OpenRouter (Guardrail) and Cloudflare (Spend limit rule) differ. The brief uses "budget" as its main word. "Policy" is avoided because Cato uses it for security controls. | ✅ 2026-11-29 |
+| 1 | Name of the object an admin creates | **Budget** (plural Budgets). "Rule" is never a UI label. It only appears in explanations, like "which budget applies". | 9 of 13 audited products call it a budget (Kong, Requesty, LiteLLM, Databricks, Vercel, TrueFoundry, LangWatch, Prisma AIRS/Portkey, Snowflake Budgets). Only OpenRouter (Guardrail) and Cloudflare (Spend limit rule) differ. The brief uses "budget" as its main word. "Policy" is avoided because the company uses it for security controls. | ✅ 2026-11-29 |
 | 2 | Names of the two budget types | **Per user** (each person in scope gets their own allowance) and **Shared pool** (one allowance for the whole group; "Shared" until Dave renamed it on 2026-12-07, everywhere "shared budget" appeared too). In the walkthrough, map them once to the brief: Per user = Individual, Shared = Collective. | Market majority: "per user" or "user" in 10 of 12 products, "shared" is the most common pooled word (4). "Shared" names the risk that one person can drain it for everyone. "Collective" isn't a label in any product. Team-style names fail because a group can hold either type. | ✅ 2026-11-29 |
 | 3 | Wording when a limit is hit | Statuses: **Within budget**, **Near limit**, **Exceeded** (Monitor budgets past 100%), **Blocked** (Block budgets at 100%). Messages to people use "reached", e.g. "You've reached your monthly budget." | "Exceeded" is the top status and error word (8 products). "Reached" is the top word for the moment it happens (5). Following Databricks, the only product with both modes plus statuses, the spend state is kept separate from the enforcement state, so the admin sees whether requests are still served. | ✅ 2026-11-29 |
 | 4 | Names of the two enforcement actions | **Monitor** and **Block**, each with a helper line: "Requests continue and are logged" / "Requests are rejected until Dec 1" (date per decision 7). | "Block" is the label in all 6 products that name a stop action. The keep-serving word has no consensus (Warn 3, Observe only 1, Audit 1, Report-only 1), so the brief's word wins. "Warn" was rejected because it collides with threshold alerts. | ✅ 2026-11-29 |
