@@ -39,7 +39,7 @@ export const walkthroughSteps: WalkthroughStep<PlaceId>[] = [
   {
     title: 'Hi there!',
     body: [
-      'Welcome to my prototype. I had a lot of fun working on it. I hope this guide finds you well and is useful for showing you context-specific key decisions I made according to the [assignment](https://drive.google.com/file/d/1786IGtVo7YPMaiamkrP21jPRF2fuD8e1/view?usp=sharing). You’ll see little text chips in some steps, these are my way of showing you examples of what I’m talking about.',
+      'Welcome to my prototype. I had a lot of fun working on it. I hope this guide finds you well and is useful for showing you context-specific key decisions I made. You’ll see little text chips in some steps, these are my way of showing you examples of what I’m talking about.',
     ],
   },
   {
