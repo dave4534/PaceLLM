@@ -1,8 +1,10 @@
 import type {Metadata, Viewport} from 'next';
 import {Suspense} from 'react';
+import {VStack} from '@astryxdesign/core/VStack';
 import './globals.css';
 import {Providers} from './providers';
 import {Shell} from '@/components/Shell';
+import {DesktopOnly} from '@/components/DesktopOnly';
 import {LogoIntro} from '@/components/intro/LogoIntro';
 
 export const metadata: Metadata = {
@@ -22,9 +24,12 @@ export default function RootLayout({children}: LayoutProps<'/'>) {
       <body>
         <LogoIntro />
         <Providers>
-          <Suspense>
-            <Shell>{children}</Shell>
-          </Suspense>
+          <VStack className="pace-app">
+            <Suspense>
+              <Shell>{children}</Shell>
+            </Suspense>
+          </VStack>
+          <DesktopOnly />
         </Providers>
       </body>
     </html>
