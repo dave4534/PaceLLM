@@ -390,3 +390,22 @@ span:has(> .astryx-field-label + button[aria-label^='About ']):not(#\#):not(#\#)
 .astryx-card:has(.pace-sticky-tabs) {
   overflow-clip-margin: var(--spacing-1);
 }
+
+/* Desktop only (Dave, 2026-12-25): under 1200 px (phones and tablets) DesktopOnly replaces the app.
+   The app stays loaded but hidden, with its dialogs and toasts, so widening the window brings it back
+   as it was. The same width is in src/lib/narrow.ts; change both together. */
+.pace-app { display: contents; }
+.pace-desktop-only { display: none; }
+@media (max-width: 1199px) {
+  .pace-app,
+  body > :not(.pace-intro):not(:has(.pace-desktop-only)) { display: none !important; }
+  .pace-desktop-only {
+    display: flex;
+    min-height: 100dvh;
+    background: var(--color-background-surface);
+  }
+}
+/* A phone held sideways: no flower, so the button fits without scrolling. */
+@media (max-height: 480px) {
+  .pace-desktop-only-flower { display: none; }
+}

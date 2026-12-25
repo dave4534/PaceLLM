@@ -19,3 +19,22 @@ export function useIsNarrow(): boolean {
     () => false,
   );
 }
+
+// Phones and tablets (Dave, 2026-12-25): under 1200 px the DesktopOnly screen replaces the app.
+// The same width is in globals.css (.pace-desktop-only); change both together.
+const TOO_SMALL_QUERY = '(max-width: 1199px)';
+
+const subscribeTooSmall = (cb: () => void) => {
+  const m = window.matchMedia(TOO_SMALL_QUERY);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
+
+// True on the server, so a phone gets the full screen in the first paint.
+export function useIsTooSmall(): boolean {
+  return useSyncExternalStore(
+    subscribeTooSmall,
+    () => window.matchMedia(TOO_SMALL_QUERY).matches,
+    () => true,
+  );
+}
